@@ -1,0 +1,93 @@
+import type { LoginInput, SignupInput } from "@/lib/auth";
+import { isLogStatus, MAX_RATING } from "@/lib/log";
+import type { LogInput, ProfileInput } from "@/lib/social";
+
+export const MAX_SLUG_LENGTH = 200;
+export const MAX_USERNAME_LENGTH = 30;
+export const MAX_EMAIL_LENGTH = 254;
+export const MAX_PASSWORD_LENGTH = 128;
+export const MAX_DISPLAY_NAME_LENGTH = 50;
+export const MAX_BIO_LENGTH = 300;
+export const MAX_REVIEW_LENGTH = 10000;
+
+export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
+
+const RATING_PATTERN = /^\d{1,2}$/;
+
+function field(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+function lengthError(label: string, value: string, max: number, required = true): string | null {
+  if (required && value === "") return `${label} is required`;
+  if (value.length > max) return `${label} must be at most ${max} characters`;
+  return null;
+}
+
+function parsed<T>(value: T, ...errors: (string | null)[]): Parsed<T> {
+  const error = errors.find((candidate) => candidate !== null);
+  return error === undefined ? { ok: true, value } : { ok: false, error };
+}
+
+export function parseLogin(formData: FormData): Parsed<LoginInput> {
+  const login = field(formData, "login").trim();
+  const password = field(formData, "password");
+  return parsed(
+    { login, password },
+    lengthError("Login", login, MAX_EMAIL_LENGTH),
+    lengthError("Password", password, MAX_PASSWORD_LENGTH),
+  );
+}
+
+export function parseSignup(formData: FormData): Parsed<SignupInput> {
+  const username = field(formData, "username").trim();
+  const email = field(formData, "email").trim();
+  const password = field(formData, "password");
+  return parsed(
+    { username, email, password },
+    lengthError("Username", username, MAX_USERNAME_LENGTH),
+    lengthError("Email", email, MAX_EMAIL_LENGTH),
+    lengthError("Password", password, MAX_PASSWORD_LENGTH),
+  );
+}
+
+export function parseLogInput(formData: FormData): Parsed<LogInput> {
+  const status = field(formData, "status");
+  const ratingText = field(formData, "rating");
+  const review = field(formData, "review").trim();
+  const rating = ratingText === "" ? null : Number(ratingText);
+  const ratingInvalid =
+    rating !== null && !(RATING_PATTERN.test(ratingText) && rating >= 1 && rating <= MAX_RATING);
+
+  if (!isLogStatus(status)) return { ok: false, error: "Status is invalid" };
+  return parsed(
+    { status, rating, review },
+    ratingInvalid ? "Rating is invalid" : null,
+    lengthError("Review", review, MAX_REVIEW_LENGTH, false),
+  );
+}
+
+export function parseProfileInput(formData: FormData): Parsed<ProfileInput> {
+  const displayName = field(formData, "displayName").trim();
+  const bio = field(formData, "bio").trim();
+  return parsed(
+    { displayName, bio },
+    lengthError("Display name", displayName, MAX_DISPLAY_NAME_LENGTH),
+    lengthError("Bio", bio, MAX_BIO_LENGTH, false),
+  );
+}
+
+export function assertLogId(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) {
+    throw new Error("Invalid log id");
+  }
+  return value;
+}
+
+export function assertText(value: unknown, label: string, max: number): string {
+  if (typeof value !== "string" || value === "" || value.length > max) {
+    throw new Error(`Invalid ${label}`);
+  }
+  return value;
+}

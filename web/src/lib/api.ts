@@ -1,9 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 export type User = {
   id: number;
   username: string;
+  email: string;
   displayName: string;
   bio: string;
   avatarUrl: string;
@@ -23,7 +25,12 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+type ApiResult<T> = { data: T; headers: Headers };
+
+export async function apiWithHeaders<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<ApiResult<T>> {
   const baseUrl = process.env.API_URL;
   if (!baseUrl) throw new Error("API_URL is not set");
   const session = (await cookies()).get("session");
@@ -47,15 +54,19 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     );
   }
 
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  const data = response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+  return { data, headers: response.headers };
 }
 
-export async function getCurrentUser(): Promise<User | null> {
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await apiWithHeaders<T>(path, init)).data;
+}
+
+export const getCurrentUser = cache(async (): Promise<User | null> => {
   try {
     return await api<User>("/v1/me");
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
   }
-}
+});

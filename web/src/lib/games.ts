@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { api, ApiError } from "@/lib/api";
+import type { GameStats, Log } from "@/lib/social";
 
 export type GameSummary = {
   id: number;
@@ -18,6 +19,8 @@ export type Game = {
   releaseDate: string | null;
   genres: string[];
   platforms: string[];
+  stats: GameStats;
+  viewerLog: Log | null;
 };
 
 export async function searchGames(query: string): Promise<GameSummary[]> {

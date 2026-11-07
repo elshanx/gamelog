@@ -1,4 +1,4 @@
-import { api, ApiError, getCurrentUser } from "@/lib/api";
+import { api, ApiError, apiWithHeaders, getCurrentUser } from "@/lib/api";
 
 jest.mock("server-only", () => ({}));
 
@@ -89,6 +89,35 @@ describe("api", () => {
 
     await expect(api("/v1/x")).rejects.toThrow("API_URL is not set");
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("apiWithHeaders", () => {
+  it("returns the parsed body together with the response headers", async () => {
+    mockGet.mockReturnValue(undefined);
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 201,
+        headers: [
+          ["Content-Type", "application/json"],
+          ["Set-Cookie", "session=abc; Max-Age=60"],
+        ],
+      }),
+    );
+
+    const { data, headers } = await apiWithHeaders<{ ok: boolean }>("/v1/thing");
+
+    expect(data).toEqual({ ok: true });
+    expect(headers.getSetCookie()).toEqual(["session=abc; Max-Age=60"]);
+  });
+
+  it("returns undefined data for 204 responses", async () => {
+    mockGet.mockReturnValue(undefined);
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await expect(apiWithHeaders("/v1/thing", { method: "DELETE" })).resolves.toMatchObject({
+      data: undefined,
+    });
   });
 });
 
