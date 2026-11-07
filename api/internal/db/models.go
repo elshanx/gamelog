@@ -6,7 +6,21 @@ package db
 
 import (
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type Game struct {
+	ID          int64
+	Slug        string
+	Name        string
+	Summary     string
+	CoverUrl    string
+	ReleaseDate pgtype.Date
+	Genres      []string
+	Platforms   []string
+	FetchedAt   time.Time
+}
 
 type Session struct {
 	TokenHash []byte

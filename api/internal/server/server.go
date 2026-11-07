@@ -8,6 +8,7 @@ import (
 	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/config"
 	"github.com/elshanx/gamelog/api/internal/db"
+	"github.com/elshanx/gamelog/api/internal/igdb"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -16,11 +17,12 @@ type Server struct {
 	pool      *pgxpool.Pool
 	queries   *db.Queries
 	sessions  *auth.Sessions
+	igdb      *igdb.Client
 	logger    *slog.Logger
 	dummyHash string
 }
 
-func New(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) (*Server, error) {
+func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, logger *slog.Logger) (*Server, error) {
 	dummyHash, err := auth.HashPassword("dummy-password-for-timing-equalization")
 	if err != nil {
 		return nil, fmt.Errorf("hash dummy password: %w", err)
@@ -32,6 +34,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, logger *slog.Logger) (*Server, e
 		pool:      pool,
 		queries:   queries,
 		sessions:  auth.NewSessions(queries, cfg.CookieSecure),
+		igdb:      igdbClient,
 		logger:    logger,
 		dummyHash: dummyHash,
 	}, nil
@@ -44,6 +47,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/auth/login", s.handleLogin)
 	mux.HandleFunc("POST /v1/auth/logout", s.handleLogout)
 	mux.HandleFunc("GET /v1/me", s.handleMe)
+	mux.HandleFunc("GET /v1/games/search", s.handleSearchGames)
+	mux.HandleFunc("GET /v1/games/{slug}", s.handleGetGame)
 
 	return s.recoverPanics(s.logRequests(s.cors(s.authenticate(mux))))
 }
