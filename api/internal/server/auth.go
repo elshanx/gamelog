@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -10,6 +11,7 @@ import (
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const uniqueViolation = "23505"
@@ -146,10 +148,46 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
-	user, ok := auth.UserFromContext(r.Context())
+	user, ok := s.requireUser(w, r)
 	if !ok {
-		s.writeError(w, http.StatusUnauthorized, "unauthenticated", "authentication required")
 		return
 	}
 	s.writeJSON(w, http.StatusOK, newSelfResponse(user))
+}
+
+func (s *Server) handlePatchMe(w http.ResponseWriter, r *http.Request) {
+	user, ok := s.requireUser(w, r)
+	if !ok {
+		return
+	}
+	var req updateProfileRequest
+	if !s.decodeJSON(w, r, &req) {
+		return
+	}
+	if req.DisplayName != nil {
+		trimmed := strings.TrimSpace(*req.DisplayName)
+		req.DisplayName = &trimmed
+	}
+	if err := req.validate(); err != nil {
+		s.writeError(w, http.StatusBadRequest, "validation_error", err.Error())
+		return
+	}
+
+	updated, err := s.queries.UpdateUserProfile(r.Context(), db.UpdateUserProfileParams{
+		ID:          user.ID,
+		DisplayName: optionalText(req.DisplayName),
+		Bio:         optionalText(req.Bio),
+	})
+	if err != nil {
+		s.writeInternalError(w, r, fmt.Errorf("update profile: %w", err))
+		return
+	}
+	s.writeJSON(w, http.StatusOK, newSelfResponse(updated))
+}
+
+func optionalText(value *string) pgtype.Text {
+	if value == nil {
+		return pgtype.Text{}
+	}
+	return pgtype.Text{String: *value, Valid: true}
 }

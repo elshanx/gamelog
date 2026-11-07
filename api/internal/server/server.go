@@ -49,6 +49,17 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/me", s.handleMe)
 	mux.HandleFunc("GET /v1/games/search", s.handleSearchGames)
 	mux.HandleFunc("GET /v1/games/{slug}", s.handleGetGame)
+	mux.HandleFunc("PUT /v1/games/{slug}/log", s.handlePutLog)
+	mux.HandleFunc("DELETE /v1/games/{slug}/log", s.handleDeleteLog)
+	mux.HandleFunc("GET /v1/games/{slug}/logs", s.handleGameLogs)
+	mux.HandleFunc("PUT /v1/logs/{id}/like", s.handlePutLike)
+	mux.HandleFunc("DELETE /v1/logs/{id}/like", s.handleDeleteLike)
+	mux.HandleFunc("GET /v1/users/{username}", s.handleGetProfile)
+	mux.HandleFunc("GET /v1/users/{username}/logs", s.handleUserLogs)
+	mux.HandleFunc("PUT /v1/users/{username}/follow", s.handlePutFollow)
+	mux.HandleFunc("DELETE /v1/users/{username}/follow", s.handleDeleteFollow)
+	mux.HandleFunc("GET /v1/feed", s.handleFeed)
+	mux.HandleFunc("PATCH /v1/me", s.handlePatchMe)
 
 	return s.recoverPanics(s.logRequests(s.cors(s.authenticate(mux))))
 }

@@ -9,11 +9,14 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+var errUpstream = errors.New("game data source unavailable")
 
 const (
 	maxSearchQueryLen = 100
@@ -34,14 +37,16 @@ type searchGamesResponse struct {
 }
 
 type gameResponse struct {
-	ID          int64    `json:"id"`
-	Slug        string   `json:"slug"`
-	Name        string   `json:"name"`
-	Summary     string   `json:"summary"`
-	CoverURL    string   `json:"coverUrl"`
-	ReleaseDate *string  `json:"releaseDate"`
-	Genres      []string `json:"genres"`
-	Platforms   []string `json:"platforms"`
+	ID          int64             `json:"id"`
+	Slug        string            `json:"slug"`
+	Name        string            `json:"name"`
+	Summary     string            `json:"summary"`
+	CoverURL    string            `json:"coverUrl"`
+	ReleaseDate *string           `json:"releaseDate"`
+	Genres      []string          `json:"genres"`
+	Platforms   []string          `json:"platforms"`
+	Stats       gameStatsResponse `json:"stats"`
+	ViewerLog   *logResponse      `json:"viewerLog"`
 }
 
 func newGameSummaryResponse(game db.Game) gameSummaryResponse {
@@ -101,35 +106,66 @@ func (s *Server) handleSearchGames(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleGetGame(w http.ResponseWriter, r *http.Request) {
-	slug := r.PathValue("slug")
-
-	cached, err := s.queries.GetGameBySlug(r.Context(), slug)
-	hasCached := err == nil
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		s.writeInternalError(w, r, err)
-		return
-	}
-	if hasCached && time.Since(cached.FetchedAt) < gameCacheTTL {
-		s.writeJSON(w, http.StatusOK, newGameResponse(cached))
+	game, err := s.resolveGame(r.Context(), r.PathValue("slug"))
+	if err != nil {
+		s.writeGameError(w, r, err)
 		return
 	}
 
-	fetched, err := s.igdb.GameBySlug(r.Context(), slug)
-	switch {
-	case err == nil:
-		saved, err := s.saveGames(r.Context(), []igdb.Game{fetched})
+	stats, err := s.queries.GetGameStats(r.Context(), game.ID)
+	if err != nil {
+		s.writeInternalError(w, r, fmt.Errorf("get game stats: %w", err))
+		return
+	}
+	response := newGameResponse(game)
+	response.Stats = newGameStatsResponse(stats)
+
+	if viewer, ok := auth.UserFromContext(r.Context()); ok {
+		response.ViewerLog, err = s.findLog(r.Context(), viewer.ID, game.ID)
 		if err != nil {
 			s.writeInternalError(w, r, err)
 			return
 		}
-		s.writeJSON(w, http.StatusOK, newGameResponse(saved[0]))
+	}
+	s.writeJSON(w, http.StatusOK, response)
+}
+
+func (s *Server) resolveGame(ctx context.Context, slug string) (db.Game, error) {
+	cached, err := s.queries.GetGameBySlug(ctx, slug)
+	hasCached := err == nil
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return db.Game{}, fmt.Errorf("get cached game: %w", err)
+	}
+	if hasCached && time.Since(cached.FetchedAt) < gameCacheTTL {
+		return cached, nil
+	}
+
+	fetched, err := s.igdb.GameBySlug(ctx, slug)
+	switch {
+	case err == nil:
+		saved, err := s.saveGames(ctx, []igdb.Game{fetched})
+		if err != nil {
+			return db.Game{}, err
+		}
+		return saved[0], nil
 	case hasCached:
 		s.logger.Warn("serving stale game", "slug", slug, "error", err)
-		s.writeJSON(w, http.StatusOK, newGameResponse(cached))
+		return cached, nil
+	case errors.Is(err, igdb.ErrNotFound):
+		return db.Game{}, err
+	default:
+		return db.Game{}, fmt.Errorf("%w: %w", errUpstream, err)
+	}
+}
+
+func (s *Server) writeGameError(w http.ResponseWriter, r *http.Request, err error) {
+	switch {
 	case errors.Is(err, igdb.ErrNotFound):
 		s.writeError(w, http.StatusNotFound, "not_found", "game not found")
-	default:
+	case errors.Is(err, errUpstream):
 		s.writeUpstreamError(w, r, err)
+	default:
+		s.writeInternalError(w, r, err)
 	}
 }
 

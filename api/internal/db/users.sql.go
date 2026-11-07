@@ -7,6 +7,8 @@ package db
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createUser = `-- name: CreateUser :one
@@ -50,6 +52,36 @@ where username = $1::citext or email = $1::citext
 
 func (q *Queries) GetUserByLogin(ctx context.Context, login string) (User, error) {
 	row := q.db.QueryRow(ctx, getUserByLogin, login)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Username,
+		&i.Email,
+		&i.PasswordHash,
+		&i.DisplayName,
+		&i.Bio,
+		&i.AvatarUrl,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateUserProfile = `-- name: UpdateUserProfile :one
+update users set
+    display_name = coalesce($1, display_name),
+    bio = coalesce($2, bio)
+where id = $3
+returning id, username, email, password_hash, display_name, bio, avatar_url, created_at
+`
+
+type UpdateUserProfileParams struct {
+	DisplayName pgtype.Text
+	Bio         pgtype.Text
+	ID          int64
+}
+
+func (q *Queries) UpdateUserProfile(ctx context.Context, arg UpdateUserProfileParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUserProfile, arg.DisplayName, arg.Bio, arg.ID)
 	var i User
 	err := row.Scan(
 		&i.ID,

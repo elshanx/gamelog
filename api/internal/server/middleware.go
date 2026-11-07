@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/elshanx/gamelog/api/internal/auth"
+	"github.com/elshanx/gamelog/api/internal/db"
 )
 
 type statusRecorder struct {
@@ -80,4 +81,12 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (s *Server) requireUser(w http.ResponseWriter, r *http.Request) (db.User, bool) {
+	user, ok := auth.UserFromContext(r.Context())
+	if !ok {
+		s.writeError(w, http.StatusUnauthorized, "unauthenticated", "authentication required")
+	}
+	return user, ok
 }

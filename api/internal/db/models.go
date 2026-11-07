@@ -10,6 +10,12 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Follow struct {
+	FollowerID int64
+	FolloweeID int64
+	CreatedAt  time.Time
+}
+
 type Game struct {
 	ID          int64
 	Slug        string
@@ -20,6 +26,23 @@ type Game struct {
 	Genres      []string
 	Platforms   []string
 	FetchedAt   time.Time
+}
+
+type Log struct {
+	ID        int64
+	UserID    int64
+	GameID    int64
+	Status    string
+	Rating    pgtype.Int2
+	Review    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type LogLike struct {
+	UserID    int64
+	LogID     int64
+	CreatedAt time.Time
 }
 
 type Session struct {

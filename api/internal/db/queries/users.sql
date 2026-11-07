@@ -6,3 +6,10 @@ returning *;
 -- name: GetUserByLogin :one
 select * from users
 where username = @login::citext or email = @login::citext;
+
+-- name: UpdateUserProfile :one
+update users set
+    display_name = coalesce(sqlc.narg('display_name'), display_name),
+    bio = coalesce(sqlc.narg('bio'), bio)
+where id = @id
+returning *;

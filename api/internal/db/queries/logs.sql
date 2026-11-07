@@ -1,0 +1,59 @@
+-- name: UpsertLog :exec
+insert into logs (user_id, game_id, status, rating, review)
+values ($1, $2, $3, $4, $5)
+on conflict (user_id, game_id) do update set
+    status = excluded.status,
+    rating = excluded.rating,
+    review = excluded.review,
+    updated_at = now();
+
+-- name: DeleteLogByGameSlug :execrows
+delete from logs l
+using games g
+where g.id = l.game_id and g.slug = $1 and l.user_id = $2;
+
+-- name: LogExists :one
+select exists (select 1 from logs where id = $1);
+
+-- name: ListLogs :many
+select
+    sqlc.embed(l),
+    sqlc.embed(u),
+    sqlc.embed(g),
+    (select count(*) from log_likes ll where ll.log_id = l.id) as like_count,
+    exists (
+        select 1 from log_likes ll
+        where ll.log_id = l.id and ll.user_id = sqlc.narg('viewer_id')
+    ) as liked_by_viewer
+from logs l
+join users u on u.id = l.user_id
+join games g on g.id = l.game_id
+left join follows f
+    on f.follower_id = sqlc.narg('followed_by') and f.followee_id = l.user_id
+where (sqlc.narg('user_id')::bigint is null or l.user_id = sqlc.narg('user_id'))
+  and (sqlc.narg('game_id')::bigint is null or l.game_id = sqlc.narg('game_id'))
+  and (sqlc.narg('status')::text is null or l.status = sqlc.narg('status'))
+  and (sqlc.narg('followed_by')::bigint is null or f.follower_id is not null)
+  and (not @reviewed_only::boolean or l.rating is not null or l.review <> '')
+  and (
+      sqlc.narg('cursor_updated_at')::timestamptz is null
+      or (l.updated_at, l.id) < (sqlc.narg('cursor_updated_at')::timestamptz, sqlc.narg('cursor_id')::bigint)
+  )
+order by l.updated_at desc, l.id desc
+limit @page_size;
+
+-- name: GetGameStats :one
+select
+    count(rating) as rating_count,
+    count(*) as log_count,
+    coalesce(sum(rating), 0)::bigint as rating_sum
+from logs
+where game_id = $1;
+
+-- name: PutLogLike :exec
+insert into log_likes (user_id, log_id)
+values ($1, $2)
+on conflict do nothing;
+
+-- name: DeleteLogLike :exec
+delete from log_likes where user_id = $1 and log_id = $2;
