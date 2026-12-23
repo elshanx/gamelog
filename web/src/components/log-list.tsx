@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonClass } from "@/components/class-names";
 import { LogEntry } from "@/components/log-entry";
 import type { Log, Page } from "@/lib/social";
 
@@ -12,17 +13,21 @@ type LogListProps = {
 };
 
 export function LogList({ page, olderHref, emptyMessage, ...entryProps }: LogListProps) {
-  if (page.items.length === 0) return <p>{emptyMessage}</p>;
+  if (page.items.length === 0) return <p className="py-4 text-ink-muted">{emptyMessage}</p>;
   return (
     <div className="space-y-4">
-      <ul className="space-y-4">
-        {page.items.map((log) => (
-          <li key={log.id}>
-            <LogEntry log={log} {...entryProps} />
+      <ul className="divide-y divide-rule border-b border-rule">
+        {page.items.map((log, index) => (
+          <li key={log.id} className="relative isolate before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 hover:before:bg-tint">
+            <LogEntry log={log} eagerCover={index === 0} {...entryProps} />
           </li>
         ))}
       </ul>
-      {olderHref && <Link href={olderHref}>Older</Link>}
+      {olderHref && (
+        <Link href={olderHref} className={buttonClass("secondary")}>
+          Older
+        </Link>
+      )}
     </div>
   );
 }

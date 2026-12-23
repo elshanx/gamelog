@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { NarrowColumn } from "@/components/narrow-column";
+import { FormSkeleton } from "@/components/skeleton";
 import { requireUser } from "@/lib/auth";
 import { updateProfileAction } from "./actions";
 import { SettingsForm } from "./settings-form";
@@ -13,11 +15,10 @@ async function Settings() {
 
 export default function SettingsPage() {
   return (
-    <main className="space-y-6 p-6">
-      <h1>Settings</h1>
-      <Suspense fallback={<p>Loading...</p>}>
+    <NarrowColumn title="Settings">
+      <Suspense fallback={<FormSkeleton fields={["name", "bio"]} />}>
         <Settings />
       </Suspense>
-    </main>
+    </NarrowColumn>
   );
 }

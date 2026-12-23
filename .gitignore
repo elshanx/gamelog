@@ -2,3 +2,4 @@
 .env
 .env.local
 .dev-account
+.impeccable/mocks/

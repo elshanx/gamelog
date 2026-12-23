@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
-import { AccountNav } from "@/components/account-nav";
+import { Archivo } from "next/font/google";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
+
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-archivo" });
 
 export const metadata: Metadata = {
   title: "gamelog",
@@ -10,18 +11,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={archivo.variable}>
       <body>
-        <header>
-          <nav aria-label="Main" className="flex items-center gap-4 p-6">
-            <Link href="/">gamelog</Link>
-            <Link href="/games">Games</Link>
-            <Suspense fallback={null}>
-              <AccountNav />
-            </Suspense>
-          </nav>
-        </header>
-        {children}
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="page-width py-6 focus:outline-none sm:py-8">
+          {children}
+        </main>
       </body>
     </html>
   );

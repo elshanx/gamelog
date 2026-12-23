@@ -32,6 +32,7 @@ describe("updateProfileAction", () => {
   it("rejects an empty display name without calling the API", async () => {
     await expect(updateProfileAction(initial, form({ displayName: " ", bio: "" }))).resolves.toEqual({
       error: "Display name is required",
+      values: { displayName: " ", bio: "" },
     });
     expect(mockUpdateProfile).not.toHaveBeenCalled();
   });
@@ -41,6 +42,7 @@ describe("updateProfileAction", () => {
 
     await expect(updateProfileAction(initial, form({ displayName: "Bob", bio: "x" }))).resolves.toEqual({
       error: "bio is too long",
+      values: { displayName: "Bob", bio: "x" },
     });
   });
 

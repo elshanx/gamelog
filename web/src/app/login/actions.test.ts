@@ -32,6 +32,7 @@ describe("loginAction", () => {
   it("rejects invalid input without calling the API", async () => {
     await expect(loginAction(initial, form({ login: "bob" }))).resolves.toEqual({
       error: "Password is required",
+      values: { login: "bob" },
     });
     expect(mockLogin).not.toHaveBeenCalled();
   });
@@ -41,6 +42,7 @@ describe("loginAction", () => {
 
     await expect(loginAction(initial, form({ login: "bob", password: "pw" }))).resolves.toEqual({
       error: "invalid login or password",
+      values: { login: "bob" },
     });
   });
 

@@ -1,1 +1,98 @@
 @import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-paper: #fbfbfc;
+  --color-ink: #141416;
+  --color-ink-muted: #54565c;
+  --color-rule: #d5d6da;
+  --color-tint: #e9effb;
+  --color-blue: #2b59c3;
+  --color-blue-deep: #1d418f;
+  --color-red: #d8261c;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), sans-serif;
+}
+
+@utility condensed {
+  font-stretch: 75%;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+@utility page-width {
+  margin-inline: auto;
+  max-width: 68.75rem;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@utility link {
+  color: var(--color-blue);
+  text-decoration-line: underline;
+
+  &:hover {
+    color: var(--color-blue-deep);
+  }
+}
+
+@utility title-link {
+  text-underline-offset: 0.15em;
+
+  &:hover {
+    color: var(--color-blue);
+    text-decoration-line: underline;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    accent-color: var(--color-blue);
+    caret-color: var(--color-blue);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  ::placeholder {
+    color: var(--color-ink-muted);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  [data-tone="blue"] :focus-visible {
+    outline-color: var(--color-white);
+  }
+
+  [data-tone="blue"] ::selection {
+    background: var(--color-white);
+    color: var(--color-blue);
+  }
+}

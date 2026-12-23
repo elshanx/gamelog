@@ -41,7 +41,10 @@ describe("saveLogAction", () => {
   it("rejects invalid input without calling the API", async () => {
     const state = await saveLogAction("zelda", initial, form({ status: "bogus", rating: "", review: "" }));
 
-    expect(state).toEqual({ error: "Status is invalid" });
+    expect(state).toEqual({
+      error: "Status is invalid",
+      values: { status: "bogus", rating: "", review: "" },
+    });
     expect(mockSaveLog).not.toHaveBeenCalled();
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
@@ -58,7 +61,10 @@ describe("saveLogAction", () => {
 
     const state = await saveLogAction("zelda", initial, form({ status: "backlog", rating: "5", review: "" }));
 
-    expect(state).toEqual({ error: "backlog games cannot be rated" });
+    expect(state).toEqual({
+      error: "backlog games cannot be rated",
+      values: { status: "backlog", rating: "5", review: "" },
+    });
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 });

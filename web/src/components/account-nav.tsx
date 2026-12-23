@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { logoutAction } from "@/app/actions";
+import { NavLink } from "@/components/nav-link";
+import { SubmitButton } from "@/components/submit-button";
 import { getCurrentUser } from "@/lib/api";
 
 export async function AccountNav() {
@@ -7,18 +8,20 @@ export async function AccountNav() {
   if (!user) {
     return (
       <>
-        <Link href="/login">Log in</Link>
-        <Link href="/signup">Sign up</Link>
+        <NavLink href="/login" label="Log in" />
+        <NavLink href="/signup" label="Sign up" />
       </>
     );
   }
   return (
     <>
-      <Link href="/">Feed</Link>
-      <Link href={`/u/${encodeURIComponent(user.username)}`}>Profile</Link>
-      <Link href="/settings">Settings</Link>
+      <NavLink href="/" label="Feed" />
+      <NavLink href={`/u/${encodeURIComponent(user.username)}`} label="Profile" />
+      <NavLink href="/settings" label="Settings" />
       <form action={logoutAction}>
-        <button type="submit">Log out</button>
+        <SubmitButton variant="nav" pendingLabel="Logging out">
+          Log out
+        </SubmitButton>
       </form>
     </>
   );

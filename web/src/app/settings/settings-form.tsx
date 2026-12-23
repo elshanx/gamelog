@@ -1,34 +1,28 @@
 "use client";
 
-import { useActionState } from "react";
+import { Field, TextAreaField } from "@/components/field";
+import { FormError } from "@/components/form-error";
+import { SubmitButton } from "@/components/submit-button";
 import type { FormAction } from "@/lib/form-state";
+import { useFormAction } from "@/lib/use-form-action";
 import { MAX_BIO_LENGTH, MAX_DISPLAY_NAME_LENGTH } from "@/lib/validation";
 
 type SettingsFormProps = { action: FormAction; displayName: string; bio: string };
 
 export function SettingsForm({ action, displayName, bio }: SettingsFormProps) {
-  const [state, formAction, pending] = useActionState(action, { error: null });
+  const { error, formAction, keptValue } = useFormAction(action);
   return (
     <form action={formAction} className="space-y-4">
-      <div className="flex flex-col gap-1">
-        <label htmlFor="displayName">Display name</label>
-        <input
-          id="displayName"
-          name="displayName"
-          defaultValue={displayName}
-          required
-          maxLength={MAX_DISPLAY_NAME_LENGTH}
-          className="border"
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="bio">Bio</label>
-        <textarea id="bio" name="bio" defaultValue={bio} maxLength={MAX_BIO_LENGTH} rows={4} className="border" />
-      </div>
-      {state.error && <p role="alert">{state.error}</p>}
-      <button type="submit" disabled={pending}>
-        Save
-      </button>
+      <Field
+        label="Display name"
+        name="displayName"
+        defaultValue={keptValue("displayName", displayName)}
+        required
+        maxLength={MAX_DISPLAY_NAME_LENGTH}
+      />
+      <TextAreaField label="Bio" name="bio" defaultValue={keptValue("bio", bio)} maxLength={MAX_BIO_LENGTH} rows={4} />
+      <FormError message={error} />
+      <SubmitButton pendingLabel="Saving">Save</SubmitButton>
     </form>
   );
 }

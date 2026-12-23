@@ -17,9 +17,14 @@ export function formatStars(rating: number): string {
   return String(Number((rating / 2).toFixed(1)));
 }
 
-export function starGlyphs(rating: number): string {
-  const halves = Math.min(MAX_RATING, Math.max(0, Math.round(rating)));
-  const full = Math.floor(halves / 2);
-  const half = halves % 2;
-  return "★".repeat(full) + (half ? "½" : "") + "☆".repeat(MAX_RATING / 2 - full - half);
+export function isTopScore(rating: number): boolean {
+  return Number(formatStars(rating)) >= 4.5;
+}
+
+export function recentScores<T extends { rating: number | null }>(logs: T[], limit = 4) {
+  return logs.filter((log): log is T & { rating: number } => log.rating !== null).slice(0, limit);
+}
+
+export function showsAverage(shownScores: number, ratingCount: number): boolean {
+  return !(shownScores === 1 && ratingCount === 1);
 }

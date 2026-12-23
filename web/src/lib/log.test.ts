@@ -1,4 +1,4 @@
-import { formatStars, isLogStatus, RATING_OPTIONS, starGlyphs } from "@/lib/log";
+import { formatStars, isLogStatus, isTopScore, RATING_OPTIONS, recentScores, showsAverage } from "@/lib/log";
 
 describe("formatStars", () => {
   it.each([
@@ -9,20 +9,6 @@ describe("formatStars", () => {
     [7.4, "3.7"],
   ])("formats %d as %s", (rating, expected) => {
     expect(formatStars(rating)).toBe(expected);
-  });
-});
-
-describe("starGlyphs", () => {
-  it.each([
-    [1, "½☆☆☆☆"],
-    [6, "★★★☆☆"],
-    [7, "★★★½☆"],
-    [10, "★★★★★"],
-    [7.4, "★★★½☆"],
-    [0, "☆☆☆☆☆"],
-    [12, "★★★★★"],
-  ])("renders %d as %s", (rating, expected) => {
-    expect(starGlyphs(rating)).toBe(expected);
   });
 });
 
@@ -39,5 +25,37 @@ describe("isLogStatus", () => {
     expect(isLogStatus("playing")).toBe(true);
     expect(isLogStatus("dropped")).toBe(false);
     expect(isLogStatus(undefined)).toBe(false);
+  });
+});
+
+describe("isTopScore", () => {
+  it.each([
+    [8, false],
+    [8.8, false],
+    [8.96, true],
+    [9, true],
+    [10, true],
+  ])("judges %d by the score it displays", (rating, expected) => {
+    expect(isTopScore(rating)).toBe(expected);
+  });
+});
+
+describe("recentScores", () => {
+  it("keeps the first rated logs up to the limit", () => {
+    const logs = [{ rating: 3 }, { rating: null }, { rating: 9 }, { rating: 1 }, { rating: 5 }, { rating: 7 }];
+
+    expect(recentScores(logs)).toEqual([{ rating: 3 }, { rating: 9 }, { rating: 1 }, { rating: 5 }]);
+  });
+});
+
+describe("showsAverage", () => {
+  it.each([
+    [1, 1, false],
+    [0, 1, true],
+    [1, 2, true],
+    [4, 9, true],
+    [0, 3, true],
+  ])("with %d shown of %d ratings", (shown, total, expected) => {
+    expect(showsAverage(shown, total)).toBe(expected);
   });
 });

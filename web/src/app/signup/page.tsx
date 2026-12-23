@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/auth-form";
+import { NarrowColumn } from "@/components/narrow-column";
+import { FormSkeleton } from "@/components/skeleton";
 import { redirectIfSignedIn } from "@/lib/auth";
 import { signupAction } from "./actions";
 
@@ -15,19 +17,21 @@ const fields = [
 
 async function SignupForm() {
   await redirectIfSignedIn();
-  return <AuthForm action={signupAction} fields={fields} submitLabel="Sign up" />;
+  return <AuthForm action={signupAction} fields={fields} submitLabel="Sign up" pendingLabel="Signing up" />;
 }
 
 export default function SignupPage() {
   return (
-    <main className="space-y-6 p-6">
-      <h1>Sign up</h1>
-      <Suspense fallback={<p>Loading...</p>}>
+    <NarrowColumn title="Sign up">
+      <Suspense fallback={<FormSkeleton fields={["username", "email", "password"]} />}>
         <SignupForm />
       </Suspense>
       <p>
-        Have an account? <Link href="/login">Log in</Link>
+        Have an account?{" "}
+        <Link href="/login" className="link">
+          Log in
+        </Link>
       </p>
-    </main>
+    </NarrowColumn>
   );
 }
