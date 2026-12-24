@@ -1,5 +1,5 @@
-import { parseSort, shelfGroups, sortGames, toShelfGame, type ShelfGame } from "@/lib/shelf";
-import type { Log } from "@/lib/social";
+import { leadGame, parseSort, shelfGroups, sortGames, toShelfGame, type ShelfGame } from "@/lib/shelf";
+import type { Library, Log } from "@/lib/social";
 
 function game(name: string, rating: number | null, date = "2026-03-01T00:00:00Z"): ShelfGame {
   return { slug: name.toLowerCase(), name, coverUrl: "", artworkUrl: "", theme: null, rating, date, review: "" };
@@ -76,5 +76,27 @@ describe("shelfGroups", () => {
 
   it("has no groups without games", () => {
     expect(shelfGroups([], "title")).toEqual([]);
+  });
+});
+
+describe("leadGame", () => {
+  const backdrop = (slug: string) => ({ slug, coverUrl: "", artworkUrl: "", theme: null });
+  const library = (playing: string[], played: string[]) =>
+    ({
+      playing: { items: playing.map((name) => ({ game: backdrop(name) })) },
+      played: { items: played.map((name) => ({ game: backdrop(name) })) },
+    }) as unknown as Library;
+
+  it.each([
+    [["Favourite"], ["Playing"], ["Played"], "Favourite"],
+    [[], ["Playing"], ["Played"], "Playing"],
+    [[], [], ["Played"], "Played"],
+    [[], [], [], undefined],
+  ])("picks from favourites %j, playing %j, played %j", (favourites, playing, played, expected) => {
+    expect(leadGame(favourites.map(backdrop), library(playing, played))?.slug).toBe(expected);
+  });
+
+  it("has nothing for a missing library", () => {
+    expect(leadGame([], null)).toBeUndefined();
   });
 });

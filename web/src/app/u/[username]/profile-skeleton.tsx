@@ -1,5 +1,5 @@
 import { Bar, Loading } from "@/components/skeleton";
-import { EmptyLedge } from "./empty-ledge";
+import { EmptyLedge } from "@/components/empty-ledge";
 
 const CASES = ["a", "b", "c", "d"];
 

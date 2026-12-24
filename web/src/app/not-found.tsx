@@ -1,23 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NarrowColumn } from "@/components/narrow-column";
+import { buttonClass } from "@/components/class-names";
+import { LostScreen } from "@/components/lost-screen";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <NarrowColumn title="Page not found">
-      <p>There is nothing at this address. The game or player may have a different name.</p>
-      <p>
-        <Link href="/games" className="link">
-          Search games
-        </Link>{" "}
-        or{" "}
-        <Link href="/" className="link">
-          go home
-        </Link>
-        .
-      </p>
-    </NarrowColumn>
+    <LostScreen mark="404" title="Not on the shelf" message="There is nothing at this address. The game or player may have a different name.">
+      <Link href="/games" className={`${buttonClass("primary")} min-h-13`}>
+        Search games
+      </Link>
+      <Link href="/" className={`${buttonClass("secondary")} min-h-13`}>
+        Go home
+      </Link>
+    </LostScreen>
   );
 }

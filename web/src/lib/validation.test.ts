@@ -129,6 +129,13 @@ describe("parseProfileInput", () => {
       ok: false,
     });
   });
+
+  it("counts characters the way the server does, so an emoji is one", () => {
+    const bio = "🎮".repeat(MAX_BIO_LENGTH);
+
+    expect(parseProfileInput(form({ displayName: "Bob", bio }))).toMatchObject({ ok: true });
+    expect(parseProfileInput(form({ displayName: "Bob", bio: `${bio}🎮` }))).toMatchObject({ ok: false });
+  });
 });
 
 describe("assertLogId", () => {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { buttonClass } from "@/components/class-names";
-import { EmptyLedge } from "./empty-ledge";
+import { EmptyLedge } from "@/components/empty-ledge";
 
 export function ShelfEmpty({ name, own }: { name: string; own: boolean }) {
   return (

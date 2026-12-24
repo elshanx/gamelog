@@ -1,4 +1,4 @@
-import { authHref, gamePath, returnPath } from "@/lib/return-path";
+import { authHref, gamePath, returnPath, gameSlugFrom } from "@/lib/return-path";
 
 describe("returnPath", () => {
   it.each(["/games/hades", gamePath("a b/c?d")])("accepts the game page %s", (path) => {
@@ -26,5 +26,16 @@ describe("authHref", () => {
 
   it("drops an unsafe one", () => {
     expect(authHref("/signup", "//evil.example")).toBe("/signup");
+  });
+});
+
+describe("gameSlugFrom", () => {
+  it("decodes the slug of a game path", () => {
+    expect(gameSlugFrom("/games/hollow-knight")).toBe("hollow-knight");
+    expect(gameSlugFrom(null)).toBeNull();
+  });
+
+  it("gives up on broken percent encoding", () => {
+    expect(gameSlugFrom("/games/%FF")).toBeNull();
   });
 });

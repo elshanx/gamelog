@@ -1,0 +1,39 @@
+"use client";
+
+import { useLayoutEffect, useState, type ComponentProps } from "react";
+import { Field } from "@/components/field";
+
+function EyeIcon({ crossed }: { crossed: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current" strokeWidth={2.2} strokeLinecap="round">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+      {crossed && <path d="M4 20 20 4" />}
+    </svg>
+  );
+}
+
+export function PasswordField(props: ComponentProps<typeof Field>) {
+  const [shown, setShown] = useState(false);
+  useLayoutEffect(() => () => setShown(false), []);
+  return (
+    <Field
+      {...props}
+      type={shown ? "text" : "password"}
+      autoCapitalize="none"
+      spellCheck={false}
+      className="pr-13"
+      trailing={
+        <button
+          type="button"
+          className="icon-button absolute top-0.5 right-1"
+          aria-label="Show password"
+          aria-pressed={shown}
+          onClick={() => setShown((current) => !current)}
+        >
+          <EyeIcon crossed={shown} />
+        </button>
+      }
+    />
+  );
+}

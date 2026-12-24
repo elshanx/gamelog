@@ -12,3 +12,12 @@ export function authHref(page: "/login" | "/signup", next: unknown): string {
   const path = returnPath(next);
   return path ? `${page}?next=${encodeURIComponent(path)}` : page;
 }
+
+export function gameSlugFrom(path: string | null): string | null {
+  if (!path) return null;
+  try {
+    return decodeURIComponent(path.slice("/games/".length));
+  } catch {
+    return null;
+  }
+}

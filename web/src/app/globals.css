@@ -14,6 +14,10 @@
 @import "./styles/shelf-items.css";
 @import "./styles/pile.css";
 @import "./styles/picker.css";
+@import "./styles/search.css";
+@import "./styles/auth.css";
+@import "./styles/settings.css";
+@import "./styles/lost.css";
 
 @property --deep {
   syntax: "<color>";

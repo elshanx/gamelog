@@ -1,6 +1,7 @@
 import { buttonClass, fieldClass } from "@/components/class-names";
+import { MAX_QUERY_LENGTH } from "@/lib/validation";
 
-type SearchFormProps = { id: string; tone: "header" | "page"; defaultValue?: string };
+type SearchFormProps = { id: string; tone: "header" | "page"; defaultValue?: string; autoFocus?: boolean };
 
 function SearchIcon() {
   return (
@@ -11,12 +12,12 @@ function SearchIcon() {
   );
 }
 
-export function SearchForm({ id, tone, defaultValue }: SearchFormProps) {
+export function SearchForm({ id, tone, defaultValue, autoFocus }: SearchFormProps) {
   const isHeader = tone === "header";
   return (
-    <form action="/games" method="get" role="search" className="flex flex-col gap-1">
-      <label htmlFor={id} className={isHeader ? "sr-only" : "font-semibold"}>
-        Search games
+    <form action="/games" method="get" role="search" className={isHeader ? "" : "max-w-2xl"}>
+      <label htmlFor={id} className="sr-only">
+        {isHeader ? "Search games" : "Game title"}
       </label>
       <div className={`flex gap-2 ${isHeader ? "relative" : ""}`}>
         <input
@@ -24,17 +25,19 @@ export function SearchForm({ id, tone, defaultValue }: SearchFormProps) {
           name="q"
           type="search"
           required
-          maxLength={100}
+          maxLength={MAX_QUERY_LENGTH}
+          autoFocus={autoFocus}
+          enterKeyHint="search"
           defaultValue={defaultValue}
-          placeholder={isHeader ? "Search games" : undefined}
-          className={`${fieldClass} min-w-0 ${isHeader ? "rounded-full! bg-deep/88! pr-12 pl-4 text-sm" : ""}`}
+          placeholder={isHeader ? "Search games" : "Type a game title"}
+          className={`${fieldClass} min-w-0 rounded-full! ${isHeader ? "bg-deep/88! pr-12 pl-4 text-sm" : "min-h-14 bg-deep/90! px-6 text-lg"}`}
         />
         <button
           type="submit"
-          className={isHeader ? "absolute top-0 right-0 flex size-11 cursor-pointer items-center justify-center rounded-full" : buttonClass("primary")}
+          className={isHeader ? "absolute top-0 right-0 flex size-11 cursor-pointer items-center justify-center rounded-full" : `${buttonClass("primary")} min-h-14`}
         >
-          {isHeader ? <SearchIcon /> : "Search"}
-          {isHeader && <span className="sr-only">Search</span>}
+          <SearchIcon />
+          <span className={isHeader ? "sr-only" : "max-sm:sr-only"}>Search</span>
         </button>
       </div>
     </form>

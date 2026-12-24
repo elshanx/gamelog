@@ -23,9 +23,10 @@ export function parseView(query: ProfileQuery): ProfileView {
 }
 
 export function profileMetadata({ user, favourites }: Profile): Metadata {
-  const title = `${user.displayName} (@${user.username}) on gamelog`;
+  const name = `${user.displayName} (@${user.username})`;
+  const title = `${name} on gamelog`;
   const description = truncate(user.bio, 160) || `The games ${user.displayName} has played, is playing and wants to play.`;
   const lead = favourites[0];
   const image = lead?.artworkUrl || lead?.coverUrl;
-  return { title, description, openGraph: { title, description, images: image ? [image] : [] } };
+  return { title: name, description, openGraph: { title, description, images: image ? [image] : [] } };
 }

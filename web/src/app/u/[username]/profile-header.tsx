@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Avatar } from "@/components/avatar";
 import { buttonClass } from "@/components/class-names";
+import { ProfileIdentity } from "@/components/profile-identity";
 import { SubmitButton } from "@/components/submit-button";
-import { longestWordLength } from "@/lib/format";
 import { formatHearts } from "@/lib/log";
 import type { Library, Profile } from "@/lib/social";
 import { followAction } from "./actions";
@@ -54,16 +53,7 @@ export function ProfileHeader({ profile, library, own, canFollow }: ProfileHeade
   const { user, viewerFollows } = profile;
   return (
     <header className="who pool">
-      <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-        <Avatar name={user.displayName} src={user.avatarUrl} size="xl" className="shadow-[0_18px_40px_-16px_#000] ring-4" />
-        <div className="min-w-0">
-          <h1 className="display who-name" data-long={longestWordLength(user.displayName) > 14 || undefined}>
-            {user.displayName}
-          </h1>
-          <p className="wrap-anywhere text-mute">@{user.username}</p>
-        </div>
-      </div>
-      {user.bio && <p className="max-w-[34ch] text-lg wrap-anywhere whitespace-pre-line">{user.bio}</p>}
+      <ProfileIdentity user={user} />
       <Counts profile={profile} library={library} />
       {canFollow && <FollowButton username={user.username} name={user.displayName} following={viewerFollows} />}
       {own && (

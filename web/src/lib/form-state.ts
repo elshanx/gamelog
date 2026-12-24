@@ -3,7 +3,9 @@ import { ApiError } from "@/lib/api";
 
 const KEPT_FIELDS = ["login", "username", "email", "displayName", "bio", "status", "rating", "review"];
 
-export type FormState = { error: string | null; values?: Record<string, string> };
+const UNREACHABLE = "Could not reach the server. What you typed is still here, so try again.";
+
+export type FormState = { error: string | null; values?: Record<string, string>; saved?: boolean };
 
 export type FormAction = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -15,9 +17,13 @@ export function failedForm(error: string, formData: FormData): FormState {
   return { error, values: Object.fromEntries(entries) };
 }
 
+function unreachable(error: unknown): boolean {
+  if (error instanceof ApiError) return error.status >= 500;
+  return error instanceof TypeError && error.message === "fetch failed";
+}
+
 export function toFormState(error: unknown, formData: FormData): FormState {
-  if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
-    return failedForm(error.message, formData);
-  }
+  if (unreachable(error)) return failedForm(UNREACHABLE, formData);
+  if (error instanceof ApiError) return failedForm(error.message, formData);
   throw error;
 }

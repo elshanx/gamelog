@@ -9,6 +9,7 @@ export const MAX_PASSWORD_LENGTH = 128;
 export const MAX_DISPLAY_NAME_LENGTH = 50;
 export const MAX_BIO_LENGTH = 300;
 export const MAX_REVIEW_LENGTH = 10000;
+export const MAX_QUERY_LENGTH = 100;
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -19,9 +20,13 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value.replace(/\r\n/g, "\n") : "";
 }
 
+export function charCount(value: string): number {
+  return [...value].length;
+}
+
 function lengthError(label: string, value: string, max: number, required = true): string | null {
   if (required && value === "") return `${label} is required`;
-  if (value.length > max) return `${label} must be at most ${max} characters`;
+  if (charCount(value) > max) return `${label} must be at most ${max} characters`;
   return null;
 }
 

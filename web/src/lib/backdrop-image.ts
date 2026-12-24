@@ -11,7 +11,7 @@ export type BackdropSource = {
   image: ImageProps | null;
 };
 
-type BackdropGame = Pick<GameSummary, "slug" | "theme" | "artworkUrl" | "coverUrl">;
+export type BackdropGame = Pick<GameSummary, "slug" | "theme" | "artworkUrl" | "coverUrl">;
 
 function backdropImage({ artworkUrl, coverUrl }: BackdropGame): Pick<BackdropSource, "kind" | "image"> {
   if (artworkUrl) {

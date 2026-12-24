@@ -4,7 +4,7 @@ import { profilePath } from "@/lib/params";
 import { SHELF_SORTS, shelfGroups, toShelfGame, type ShelfSort } from "@/lib/shelf";
 import type { Library } from "@/lib/social";
 import { BacklogPile } from "./backlog-pile";
-import { EmptyLedge } from "./empty-ledge";
+import { EmptyLedge } from "@/components/empty-ledge";
 import { NowPlaying } from "./now-playing";
 import { PlayedShelf } from "./played-shelf";
 import { diaryHref } from "./profile-info";

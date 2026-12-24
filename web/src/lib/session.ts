@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { authHref } from "@/lib/return-path";
 
+export const SESSION_ENDED = "Your session has ended. Log in in another tab, then press Save again.";
+
 export async function redirectOnExpiredSession<T>(request: () => Promise<T>, returnTo?: string): Promise<T> {
   try {
     return await request();

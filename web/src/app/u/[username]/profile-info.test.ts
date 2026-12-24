@@ -32,7 +32,8 @@ describe("profileMetadata", () => {
 
   it("names the player and describes a profile without a bio", () => {
     expect(profileMetadata(profile)).toMatchObject({
-      title: "Mara (@mara) on gamelog",
+      title: "Mara (@mara)",
+      openGraph: { title: "Mara (@mara) on gamelog" },
       description: "The games Mara has played, is playing and wants to play.",
     });
   });

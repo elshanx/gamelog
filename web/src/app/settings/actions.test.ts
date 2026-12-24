@@ -46,13 +46,24 @@ describe("updateProfileAction", () => {
     });
   });
 
-  it("revalidates and redirects to the profile on success", async () => {
+  it("revalidates and returns the saved values on success", async () => {
     mockUpdateProfile.mockResolvedValue({ username: "bob" });
 
-    await expect(updateProfileAction(initial, form({ displayName: "Bob", bio: "hi" }))).rejects.toThrow(
-      "redirect:/u/bob",
-    );
+    await expect(updateProfileAction(initial, form({ displayName: "Bob", bio: "hi" }))).resolves.toEqual({
+      error: null,
+      saved: true,
+      values: { displayName: "Bob", bio: "hi" },
+    });
     expect(mockUpdateProfile).toHaveBeenCalledWith({ displayName: "Bob", bio: "hi" });
     expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("keeps the typed values when the session has ended", async () => {
+    mockUpdateProfile.mockRejectedValue(new ApiError(401, "unauthorized", "login required"));
+
+    await expect(updateProfileAction(initial, form({ displayName: "Bob", bio: "hi" }))).resolves.toEqual({
+      error: "Your session has ended. Log in in another tab, then press Save again.",
+      values: { displayName: "Bob", bio: "hi" },
+    });
   });
 });

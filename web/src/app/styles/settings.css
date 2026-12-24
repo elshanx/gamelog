@@ -1,0 +1,87 @@
+@layer components {
+  .settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    align-items: start;
+    gap: 3rem;
+  }
+
+  .settings-editor {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .settings-preview {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 2rem;
+    padding-top: 0.5rem;
+  }
+
+  .settings-tag {
+    position: relative;
+    z-index: 1;
+    padding: 0.25rem 0.875rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--deep) 86%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 22%, transparent);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .settings-saved {
+    color: var(--soft);
+    font-weight: 600;
+  }
+
+  .settings-saved:empty {
+    position: absolute;
+  }
+
+  .settings-preview .favourites {
+    width: fit-content;
+    padding-inline: 1rem;
+  }
+
+  .settings-preview .favourites > ul {
+    display: flex;
+    gap: 0.875rem;
+  }
+
+  .settings-preview :is(.fav, .fav-slot) {
+    --fav-w: min(6.5rem, 18vw);
+  }
+
+  .settings-preview .fav .case-noart {
+    font-size: calc(var(--fav-w) * 0.13);
+    line-height: 1.1;
+  }
+
+  @media (width < 60rem) {
+    .settings {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 30rem;
+      margin-inline: auto;
+    }
+
+    .settings-editor {
+      grid-column: 1;
+    }
+
+    .settings-preview {
+      position: relative;
+      top: 0;
+      grid-row: 2;
+    }
+  }
+}

@@ -1,46 +1,32 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { AuthForm } from "@/components/auth-form";
-import { NarrowColumn } from "@/components/narrow-column";
-import { FormSkeleton } from "@/components/skeleton";
-import { redirectIfSignedIn } from "@/lib/auth";
-import { firstParam } from "@/lib/params";
-import { authHref, returnPath } from "@/lib/return-path";
+import { AuthScreen, type AuthSearchParams } from "@/components/auth-screen";
+import { AuthSkeleton } from "@/components/auth-skeleton";
 import { signupAction } from "./actions";
 
 export const metadata: Metadata = { title: "Sign up" };
 
 const fields = [
-  { name: "username", label: "Username", type: "text", autoComplete: "username" },
+  { name: "username", label: "Username", type: "text", autoComplete: "username", hint: "3 to 30 lowercase letters, digits or underscores. It is your page address." },
   { name: "email", label: "Email", type: "email", autoComplete: "email" },
-  { name: "password", label: "Password", type: "password", autoComplete: "new-password" },
+  { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: "At least 8 characters." },
 ];
 
-type SignupProps = { searchParams: Promise<{ next?: string | string[] }> };
-
-async function SignupForm({ searchParams }: SignupProps) {
-  const next = returnPath(firstParam((await searchParams).next));
-  await redirectIfSignedIn(next);
+export default function SignupPage({ searchParams }: { searchParams: AuthSearchParams }) {
   return (
-    <>
-      <AuthForm action={signupAction} fields={fields} submitLabel="Sign up" pendingLabel="Signing up" next={next} />
-      <p>
-        Have an account?{" "}
-        <Link href={authHref("/login", next)} className="link">
-          Log in
-        </Link>
-      </p>
-    </>
-  );
-}
-
-export default function SignupPage({ searchParams }: SignupProps) {
-  return (
-    <NarrowColumn title="Sign up">
-      <Suspense fallback={<FormSkeleton fields={["username", "email", "password"]} />}>
-        <SignupForm searchParams={searchParams} />
+    <div className="page-frame">
+      <Suspense fallback={<AuthSkeleton fields={["username", "email", "password"]} />}>
+        <AuthScreen
+          searchParams={searchParams}
+          title="Sign up"
+          intro="Put your name on the box and start your diary."
+          other={{ page: "/login", question: "Have an account?", label: "Log in" }}
+          action={signupAction}
+          fields={fields}
+          submitLabel="Sign up"
+          pendingLabel="Signing up"
+        />
       </Suspense>
-    </NarrowColumn>
+    </div>
   );
 }

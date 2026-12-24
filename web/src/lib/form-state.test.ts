@@ -36,8 +36,18 @@ describe("toFormState", () => {
     });
   });
 
-  it("rethrows server errors", () => {
-    const error = new ApiError(500, "internal", "boom");
+  it.each([new ApiError(500, "internal", "boom"), new TypeError("fetch failed")])(
+    "keeps the values when the server cannot be reached",
+    (error) => {
+      expect(toFormState(error, form({ username: "bob", password: "secret" }))).toEqual({
+        error: "Could not reach the server. What you typed is still here, so try again.",
+        values: { username: "bob" },
+      });
+    },
+  );
+
+  it("rethrows anything else", () => {
+    const error = new Error("redirect");
 
     expect(() => toFormState(error, form({}))).toThrow(error);
   });

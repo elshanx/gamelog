@@ -46,11 +46,11 @@ describe("loginAction", () => {
     });
   });
 
-  it("rethrows server errors", async () => {
+  it("keeps the typed login when the server fails", async () => {
     mockLogin.mockRejectedValue(new ApiError(500, "internal", "boom"));
 
-    await expect(loginAction(initial, form({ login: "bob", password: "pw" }))).rejects.toMatchObject({
-      status: 500,
+    await expect(loginAction(initial, form({ login: "bob", password: "pw" }))).resolves.toMatchObject({
+      values: { login: "bob" },
     });
   });
 

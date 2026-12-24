@@ -1,52 +1,40 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FormError } from "@/components/form-error";
-import { PageTitle } from "@/components/page-title";
 import { SearchForm } from "@/components/search-form";
-import { ApiError } from "@/lib/api";
-import { searchGames, type GameSummary } from "@/lib/games";
+import { truncate } from "@/lib/format";
 import { firstParam } from "@/lib/params";
-import { GameGrid, GameGridSkeleton } from "./game-grid";
+import { parseQuery } from "./query";
+import { Results } from "./results";
+import { SearchSkeleton } from "./search-skeleton";
 
 type SearchParams = Promise<{ q?: string | string[] }>;
 
-export const metadata: Metadata = { title: "Search games" };
+type Props = { searchParams: SearchParams };
 
-async function Search({ searchParams }: { searchParams: SearchParams }) {
-  const query = firstParam((await searchParams).q);
-  return <SearchForm key={query} id="games-q" tone="page" defaultValue={query} />;
+const rawQuery = async (searchParams: SearchParams) => firstParam((await searchParams).q);
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const query = parseQuery(await rawQuery(searchParams));
+  return { title: query.kind === "ok" ? `Search: ${truncate(query.text, 40)}` : "Search games" };
 }
 
-async function Results({ searchParams }: { searchParams: SearchParams }) {
-  const query = firstParam((await searchParams).q);
-  if (query === undefined) return <p className="text-mute">Search by title to find a game and log it.</p>;
-
-  let games: GameSummary[];
-  try {
-    games = await searchGames(query);
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "invalid_query") {
-      return <FormError message="Enter a game title of 1 to 100 characters." />;
-    }
-    throw error;
-  }
-
-  if (games.length === 0) {
-    return <p className="wrap-anywhere">No games match “{query}”. Check the spelling or try a shorter title.</p>;
-  }
-  return <GameGrid games={games} />;
+async function Search({ searchParams }: Props) {
+  const raw = await rawQuery(searchParams);
+  return <SearchForm key={raw} id="games-q" tone="page" defaultValue={raw} autoFocus={parseQuery(raw).kind === "blank"} />;
 }
 
-export default function GamesPage({ searchParams }: { searchParams: SearchParams }) {
+export default function GamesPage({ searchParams }: Props) {
   return (
-    <div className="page-frame space-y-6">
-      <PageTitle>Games</PageTitle>
-      <div className="max-w-md">
-        <Suspense fallback={<SearchForm id="games-q" tone="page" />}>
-          <Search searchParams={searchParams} />
-        </Suspense>
+    <div className="find">
+      <div className="page-width">
+        <div className="relative z-10 w-full max-w-2xl space-y-4">
+          <h1 className="display text-3xl sm:text-4xl">Search games</h1>
+          <Suspense fallback={<SearchForm id="games-q" tone="page" />}>
+            <Search searchParams={searchParams} />
+          </Suspense>
+        </div>
       </div>
-      <Suspense fallback={<GameGridSkeleton />}>
+      <Suspense fallback={<SearchSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
     </div>

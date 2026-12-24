@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/api";
 import { pickableGames } from "@/lib/favourites";
+import { leadGame } from "@/lib/shelf";
 import { getLibrary, getProfile } from "@/lib/social";
 import { DiaryView } from "./diary-view";
 import { Favourites } from "./favourites";
@@ -30,7 +31,7 @@ async function ProfileScreen({ params, searchParams }: Props) {
   const visitor = viewer !== null && !own;
   const current = parseView(query);
   const { played, playing, backlog } = library;
-  const lead = favourites[0] ?? playing.items[0]?.game ?? played.items[0]?.game;
+  const lead = leadGame(favourites, library);
   const pickable = own ? pickableGames([...played.items, ...playing.items, ...backlog.items]) : [];
   return (
     <ProfileStage key={user.username} lead={lead}>

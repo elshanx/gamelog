@@ -1,5 +1,7 @@
 import { plural, truncate } from "@/lib/format";
+import type { BackdropGame } from "@/lib/backdrop-image";
 import type { GameSummary } from "@/lib/games";
+import type { Library } from "@/lib/social";
 import { formatHearts } from "@/lib/log";
 import type { Log } from "@/lib/social";
 
@@ -49,4 +51,8 @@ export function shelfGroups(games: ShelfGame[], sort: ShelfSort): ShelfGroup[] {
     else groups.push({ label, games: [game] });
   }
   return groups;
+}
+
+export function leadGame(favourites: BackdropGame[], library: Library | null): BackdropGame | undefined {
+  return favourites[0] ?? library?.playing.items[0]?.game ?? library?.played.items[0]?.game;
 }

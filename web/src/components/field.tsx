@@ -1,31 +1,64 @@
-import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+"use client";
+
+import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { fieldClass } from "@/components/class-names";
 
-type Named = { name: string; label: string };
+type FieldProps = {
+  name: string;
+  label: string;
+  hint?: ReactNode;
+  error?: string | null;
+  invalid?: boolean;
+  describedBy?: string;
+  trailing?: ReactNode;
+};
 
-function FieldShell({ name, label, children }: Named & { children: ReactNode }) {
+const INVALID = "aria-invalid:ring-2 aria-invalid:ring-danger";
+
+function useControl({ name, hint, error, invalid, describedBy }: FieldProps) {
+  const id = useId();
+  const described = [hint && `${id}-hint`, error ? `${id}-error` : invalid && describedBy].filter(Boolean).join(" ");
+  return { id, name, "aria-invalid": error || invalid ? true : undefined, "aria-describedby": described || undefined };
+}
+
+function FieldShell({ id, label, hint, error, trailing, children }: FieldProps & { id: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={name} className="font-semibold">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-semibold">
         {label}
       </label>
-      {children}
+      <div className="relative">
+        {children}
+        {trailing}
+      </div>
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-sm font-semibold text-danger first-letter:uppercase">
+          {error}
+        </p>
+      )}
+      {hint && (
+        <p id={`${id}-hint`} className="text-sm text-mute">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
 
-export function Field({ label, name, ...input }: Named & InputHTMLAttributes<HTMLInputElement>) {
+export function Field({ label, hint, error, invalid, describedBy, trailing, name, className = "", ...input }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+  const control = useControl({ name, label, hint, error, invalid, describedBy });
   return (
-    <FieldShell name={name} label={label}>
-      <input {...input} id={name} name={name} className={fieldClass} />
+    <FieldShell id={control.id} name={name} label={label} hint={hint} error={error} trailing={trailing}>
+      <input {...input} {...control} className={`${fieldClass} min-h-12 ${INVALID} ${className}`} />
     </FieldShell>
   );
 }
 
-export function TextAreaField({ label, name, ...textarea }: Named & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextAreaField({ label, hint, error, invalid, describedBy, name, ...textarea }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const control = useControl({ name, label, hint, error, invalid, describedBy });
   return (
-    <FieldShell name={name} label={label}>
-      <textarea {...textarea} id={name} name={name} className={`${fieldClass} py-2.5`} />
+    <FieldShell id={control.id} name={name} label={label} hint={hint} error={error}>
+      <textarea {...textarea} {...control} className={`${fieldClass} block py-2.5 ${INVALID}`} />
     </FieldShell>
   );
 }
