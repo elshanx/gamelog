@@ -101,6 +101,15 @@ describe("parseLogInput", () => {
 });
 
 describe("parseProfileInput", () => {
+  it("counts a submitted CRLF line break as one character", () => {
+    const bio = "a\r\n".repeat(MAX_BIO_LENGTH / 2);
+
+    expect(parseProfileInput(form({ displayName: "Bob", bio }))).toMatchObject({
+      ok: true,
+      value: { bio: "a\n".repeat(MAX_BIO_LENGTH / 2).trim() },
+    });
+  });
+
   it("accepts a display name with an empty bio", () => {
     expect(parseProfileInput(form({ displayName: " Bob ", bio: "" }))).toEqual({
       ok: true,

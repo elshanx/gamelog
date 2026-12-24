@@ -14,7 +14,7 @@ export function Byline({ entry: { log, own, when } }: { entry: StageEntry }) {
           {status === "playing" ? "You are playing it, updated" : "Added to your backlog"} {when}
         </span>
       ) : (
-        <span>
+        <span className="min-w-0 wrap-anywhere">
           <Link href={`/u/${encodeURIComponent(user.username)}`} className="title-link font-bold text-ink">
             {user.displayName}
           </Link>{" "}

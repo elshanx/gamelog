@@ -24,19 +24,38 @@ const userPath = (username: string) => `/v1/users/${encodeURIComponent(username)
 
 const toggleMethod = (on: boolean) => (on ? "PUT" : "DELETE");
 
+async function getLogPage(path: string, params: { status?: LogStatus; cursor?: string }): Promise<LogPage> {
+  try {
+    return await api(withQuery(path, params));
+  } catch (error) {
+    if (params.cursor && error instanceof ApiError && error.code === "invalid_cursor") {
+      return api(withQuery(path, { ...params, cursor: undefined }));
+    }
+    throw error;
+  }
+}
+
+async function ignoreMissing(request: Promise<void>): Promise<void> {
+  try {
+    await request;
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404)) throw error;
+  }
+}
+
 export function getFeed(cursor?: string): Promise<LogPage> {
-  return api(withQuery("/v1/feed", { cursor }));
+  return getLogPage("/v1/feed", { cursor });
 }
 
 export function getGameLogs(slug: string, cursor?: string): Promise<LogPage> {
-  return api(withQuery(`${gamePath(slug)}/logs`, { cursor }));
+  return getLogPage(`${gamePath(slug)}/logs`, { cursor });
 }
 
 export function getUserLogs(
   username: string,
   { status, cursor }: { status?: LogStatus; cursor?: string },
 ): Promise<LogPage> {
-  return api(withQuery(`${userPath(username)}/logs`, { status, cursor }));
+  return getLogPage(`${userPath(username)}/logs`, { status, cursor });
 }
 
 export async function getProfile(username: string): Promise<Profile | null> {
@@ -53,11 +72,11 @@ export function saveLog(slug: string, input: LogInput): Promise<Log> {
 }
 
 export function removeLog(slug: string): Promise<void> {
-  return api(`${gamePath(slug)}/log`, { method: "DELETE" });
+  return ignoreMissing(api(`${gamePath(slug)}/log`, { method: "DELETE" }));
 }
 
 export function setLike(logId: number, liked: boolean): Promise<void> {
-  return api(`/v1/logs/${logId}/like`, { method: toggleMethod(liked) });
+  return ignoreMissing(api(`/v1/logs/${logId}/like`, { method: toggleMethod(liked) }));
 }
 
 export function setFollow(username: string, following: boolean): Promise<void> {

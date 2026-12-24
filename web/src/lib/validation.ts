@@ -16,7 +16,7 @@ const RATING_PATTERN = /^\d{1,2}$/;
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
-  return typeof value === "string" ? value : "";
+  return typeof value === "string" ? value.replace(/\r\n/g, "\n") : "";
 }
 
 function lengthError(label: string, value: string, max: number, required = true): string | null {

@@ -58,7 +58,7 @@ export function LogEntry({ log, showUser, showGame, canLike, eagerCover, compact
           {showUser && showGame ? (
             <>
               <Avatar name={user.displayName} src={user.avatarUrl} size="s" />
-              <span>
+              <span className="min-w-0 wrap-anywhere">
                 {player} {STATUS_VERB[status]}
               </span>
             </>

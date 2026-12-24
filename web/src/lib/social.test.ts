@@ -101,3 +101,26 @@ describe("mutations", () => {
     });
   });
 });
+
+describe("stale pages", () => {
+  it("shows the first page when the cursor is invalid", async () => {
+    mockApi.mockRejectedValueOnce(new ApiError(400, "invalid_cursor", "cursor is invalid"));
+
+    await getUserLogs("bob", { status: "playing", cursor: "junk" });
+
+    expect(mockApi).toHaveBeenLastCalledWith("/v1/users/bob/logs?status=playing");
+  });
+
+  it("treats removing or liking a log that is gone as done", async () => {
+    mockApi.mockRejectedValue(new ApiError(404, "not_found", "log not found"));
+
+    await expect(removeLog("zelda")).resolves.toBeUndefined();
+    await expect(setLike(5, true)).resolves.toBeUndefined();
+  });
+
+  it("still reports an expired session", async () => {
+    mockApi.mockRejectedValue(new ApiError(401, "unauthorized", "log in"));
+
+    await expect(removeLog("zelda")).rejects.toMatchObject({ status: 401 });
+  });
+});

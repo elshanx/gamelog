@@ -29,7 +29,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
   }
 
   if (games.length === 0) {
-    return <p>No games match “{query}”. Check the spelling or try a shorter title.</p>;
+    return <p className="wrap-anywhere">No games match “{query}”. Check the spelling or try a shorter title.</p>;
   }
   return <GameGrid games={games} />;
 }

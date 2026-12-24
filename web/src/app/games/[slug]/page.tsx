@@ -21,7 +21,7 @@ type SearchParams = Promise<{ cursor?: string | string[] }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const game = await getGame(slug);
-  return { title: game?.name };
+  return game ? { title: game.name } : {};
 }
 
 async function GameDetails({ params, searchParams }: { params: Params; searchParams: SearchParams }) {

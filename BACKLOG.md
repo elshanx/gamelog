@@ -9,3 +9,7 @@
 - Delete expired sessions. Each login adds a row and nothing removes old ones.
 - Decide whether players can GG their own logs. They can today.
 - Saving a log again without changes moves it to the top of the feed.
+- Game page redesign: keep the typed review when the session has ended or the log changed in another tab. Both lose it today.
+- Search redesign: when search is unavailable, keep the search box and show the message inline. Today the whole page is replaced by an error.
+- Home lists show 20 games with no sign of more. Load more or link to the shelf.
+- Name the pages: home, profile and search are all titled "gamelog". Name the unfollow button for what it does.

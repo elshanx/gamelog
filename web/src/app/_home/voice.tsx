@@ -9,7 +9,7 @@ export function Voice({ entry: { log, voice } }: { entry: StageEntry }) {
     <blockquote className="voice">
       <ClampedText text={source.review} clamp="line-clamp-3" openClass="max-h-[34svh] overflow-y-auto" />
       {source !== log && (
-        <footer className="mt-1.5 flex items-center gap-2.5 text-[0.9375rem] text-mute">
+        <footer className="mt-1.5 flex items-center gap-2.5 text-[0.9375rem] text-mute wrap-anywhere">
           {source.user.displayName}
           {source.rating !== null && <Hearts rating={source.rating} size="s" />}
         </footer>

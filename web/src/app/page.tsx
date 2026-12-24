@@ -36,7 +36,7 @@ async function Diary({ user, cursor }: { user: User; cursor: string | undefined 
 
 async function Content({ searchParams }: { searchParams: SearchParams }) {
   const [user, { cursor }] = await Promise.all([getCurrentUser(), searchParams]);
-  return user ? <Diary user={user} cursor={firstParam(cursor)} /> : <Welcome />;
+  return user ? <Diary user={user} cursor={firstParam(cursor) || undefined} /> : <Welcome />;
 }
 
 export default function Home({ searchParams }: { searchParams: SearchParams }) {
