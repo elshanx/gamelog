@@ -1,6 +1,10 @@
-export const LOG_STATUSES = ["played", "playing", "backlog"] as const;
+import type { components } from "@/lib/api-types.gen";
 
-export type LogStatus = (typeof LOG_STATUSES)[number];
+export type LogStatus = components["schemas"]["LogStatus"];
+
+const statuses = { played: true, playing: true, backlog: true } satisfies Record<LogStatus, true>;
+
+export const LOG_STATUSES = Object.keys(statuses) as LogStatus[];
 
 export const MAX_RATING = 10;
 

@@ -1,43 +1,22 @@
 import "server-only";
 import { api, ApiError, type User } from "@/lib/api";
-import type { GameSummary } from "@/lib/games";
+import type { components } from "@/lib/api-types.gen";
 import type { LogStatus } from "@/lib/log";
 import { withQuery } from "@/lib/params";
 
-export type PublicUser = Omit<User, "email">;
+export type PublicUser = components["schemas"]["PublicUser"];
 
-export type Log = {
-  id: number;
-  status: LogStatus;
-  rating: number | null;
-  review: string;
-  createdAt: string;
-  updatedAt: string;
-  likeCount: number;
-  likedByViewer: boolean;
-  user: PublicUser;
-  game: GameSummary;
-};
+export type Log = components["schemas"]["Log"];
 
-export type Page<T> = { items: T[]; nextCursor: string | null };
+export type LogPage = components["schemas"]["LogPage"];
 
-export type Profile = {
-  user: PublicUser;
-  followerCount: number;
-  followingCount: number;
-  logCount: number;
-  viewerFollows: boolean;
-};
+export type Profile = components["schemas"]["Profile"];
 
-export type GameStats = {
-  averageRating: number | null;
-  ratingCount: number;
-  logCount: number;
-};
+export type GameStats = components["schemas"]["GameStats"];
 
-export type LogInput = { status: LogStatus; rating: number | null; review: string };
+export type LogInput = Required<components["schemas"]["LogInput"]>;
 
-export type ProfileInput = { displayName: string; bio: string };
+export type ProfileInput = Required<components["schemas"]["ProfileInput"]>;
 
 const gamePath = (slug: string) => `/v1/games/${encodeURIComponent(slug)}`;
 
@@ -45,18 +24,18 @@ const userPath = (username: string) => `/v1/users/${encodeURIComponent(username)
 
 const toggleMethod = (on: boolean) => (on ? "PUT" : "DELETE");
 
-export function getFeed(cursor?: string): Promise<Page<Log>> {
+export function getFeed(cursor?: string): Promise<LogPage> {
   return api(withQuery("/v1/feed", { cursor }));
 }
 
-export function getGameLogs(slug: string, cursor?: string): Promise<Page<Log>> {
+export function getGameLogs(slug: string, cursor?: string): Promise<LogPage> {
   return api(withQuery(`${gamePath(slug)}/logs`, { cursor }));
 }
 
 export function getUserLogs(
   username: string,
   { status, cursor }: { status?: LogStatus; cursor?: string },
-): Promise<Page<Log>> {
+): Promise<LogPage> {
   return api(withQuery(`${userPath(username)}/logs`, { status, cursor }));
 }
 

@@ -1,30 +1,13 @@
 import { cache } from "react";
 import { api, ApiError } from "@/lib/api";
-import type { GameStats, Log } from "@/lib/social";
+import type { components } from "@/lib/api-types.gen";
 
-export type GameSummary = {
-  id: number;
-  slug: string;
-  name: string;
-  coverUrl: string;
-  releaseYear: number | null;
-};
+export type GameSummary = components["schemas"]["GameSummary"];
 
-export type Game = {
-  id: number;
-  slug: string;
-  name: string;
-  summary: string;
-  coverUrl: string;
-  releaseDate: string | null;
-  genres: string[];
-  platforms: string[];
-  stats: GameStats;
-  viewerLog: Log | null;
-};
+export type Game = components["schemas"]["Game"];
 
 export async function searchGames(query: string): Promise<GameSummary[]> {
-  const { games } = await api<{ games: GameSummary[] }>(
+  const { games } = await api<components["schemas"]["GameSearchResult"]>(
     `/v1/games/search?q=${encodeURIComponent(query)}`,
   );
   return games;

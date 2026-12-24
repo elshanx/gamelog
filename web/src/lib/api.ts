@@ -1,18 +1,11 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import type { components } from "@/lib/api-types.gen";
 
-export type User = {
-  id: number;
-  username: string;
-  email: string;
-  displayName: string;
-  bio: string;
-  avatarUrl: string;
-  createdAt: string;
-};
+export type User = components["schemas"]["User"];
 
-type ApiErrorBody = { error: { code: string; message: string } };
+type ApiErrorBody = components["schemas"]["ErrorBody"];
 
 export class ApiError extends Error {
   constructor(

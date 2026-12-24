@@ -2,12 +2,13 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, apiWithHeaders, getCurrentUser, type User } from "@/lib/api";
+import type { components } from "@/lib/api-types.gen";
 
 const SESSION_COOKIE = "session";
 
-export type SignupInput = { username: string; email: string; password: string };
+export type SignupInput = components["schemas"]["SignupInput"];
 
-export type LoginInput = { login: string; password: string };
+export type LoginInput = components["schemas"]["LoginInput"];
 
 type SessionCookie = { value: string; maxAge: number | undefined };
 

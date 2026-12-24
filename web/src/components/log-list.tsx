@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { buttonClass } from "@/components/class-names";
 import { LogEntry } from "@/components/log-entry";
-import type { Log, Page } from "@/lib/social";
+import type { LogPage } from "@/lib/social";
 
 type LogListProps = {
-  page: Page<Log>;
+  page: LogPage;
   olderHref: string | null;
   emptyMessage: string;
   showUser: boolean;
