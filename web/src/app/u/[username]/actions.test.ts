@@ -37,7 +37,7 @@ describe("followAction", () => {
     mockSetFollow.mockRejectedValue(new ApiError(401, "unauthorized", "expired"));
 
     await expect(followAction("bob", true)).rejects.toThrow("redirect:/login");
-    expect(mockRevalidatePath).not.toHaveBeenCalled();
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
   it.each(["", "x".repeat(31)])("rejects username %j", async (username) => {

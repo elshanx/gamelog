@@ -9,15 +9,19 @@ jest.mock("next/navigation", () => ({
   },
 }));
 
+const mockRevalidatePath = jest.fn();
+jest.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args) }));
+
 describe("redirectOnExpiredSession", () => {
   it("returns the request result", async () => {
     await expect(redirectOnExpiredSession(async () => "ok")).resolves.toBe("ok");
   });
 
-  it("redirects to /login on a 401", async () => {
+  it("drops the signed-in layout and redirects to /login on a 401", async () => {
     await expect(
       redirectOnExpiredSession(() => Promise.reject(new ApiError(401, "unauthorized", "expired"))),
     ).rejects.toThrow("redirect:/login");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
   it("rethrows other API errors unchanged", async () => {

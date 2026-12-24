@@ -9,5 +9,6 @@ export function readableError(message: string | null): string | null {
   if (!message) return message;
   return message
     .replace(/^displayName\b/, "Display name")
-    .replace(/\b(\d+)s\b/, (_, seconds) => `${seconds} ${seconds === "1" ? "second" : "seconds"}`);
+    .replace(/\b(\d+)s\b/, (_, seconds) => `${seconds} ${seconds === "1" ? "second" : "seconds"}`)
+    .replace(/^./, (first) => first.toUpperCase());
 }

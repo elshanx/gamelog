@@ -59,3 +59,15 @@ func TestSearchWithOneSlugTwiceSavesBoth(t *testing.T) {
 		t.Errorf("games = %+v", games)
 	}
 }
+
+func TestMalformedSlugIsNotLookedUpUpstream(t *testing.T) {
+	ts, _, fake := newGameTestApp(t)
+
+	for _, slug := range []string{"a%252F..%252Fme", "Upper-Case", "with%20space"} {
+		expectStatus(t, send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil), http.StatusNotFound)
+	}
+
+	if calls := fake.callCount(); calls != 0 {
+		t.Errorf("igdb calls = %d, want none", calls)
+	}
+}

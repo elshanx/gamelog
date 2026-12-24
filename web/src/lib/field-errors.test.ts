@@ -22,8 +22,12 @@ describe("namedFields", () => {
 
 describe("readableError", () => {
   it("spells out the retry delay", () => {
-    expect(readableError("too many attempts, try again in 4s")).toBe("too many attempts, try again in 4 seconds");
-    expect(readableError("too many attempts, try again in 1s")).toBe("too many attempts, try again in 1 second");
+    expect(readableError("too many attempts, try again in 4s")).toBe("Too many attempts, try again in 4 seconds");
+    expect(readableError("too many attempts, try again in 1s")).toBe("Too many attempts, try again in 1 second");
+  });
+
+  it("starts API messages with a capital letter", () => {
+    expect(readableError("invalid login or password")).toBe("Invalid login or password");
   });
 
   it("renames API field names", () => {

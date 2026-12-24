@@ -13,4 +13,7 @@ export async function searchGames(query: string): Promise<GameSummary[]> {
   return games;
 }
 
-export const getGame = cache((slug: string): Promise<Game | null> => orNull(api<Game>(`/v1/games/${encodeURIComponent(slug)}`)));
+export const getGame = cache(async (slug: string): Promise<Game | null> => {
+  if (slug === "search") return null;
+  return orNull(api<Game>(`/v1/games/${encodeURIComponent(slug)}`));
+});

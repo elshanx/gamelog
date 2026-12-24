@@ -37,6 +37,11 @@ describe("getGame", () => {
     expect(mockApi).toHaveBeenCalledWith(`/v1/games/${encodeURIComponent("a/b?c")}`);
   });
 
+  it("never treats the search endpoint as a game", async () => {
+    await expect(getGame("search")).resolves.toBeNull();
+    expect(mockApi).not.toHaveBeenCalled();
+  });
+
   it("returns null on 404", async () => {
     mockApi.mockRejectedValue(new ApiError(404, "not_found", "nope"));
 

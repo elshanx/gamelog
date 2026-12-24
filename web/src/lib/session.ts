@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { authHref } from "@/lib/return-path";
@@ -9,7 +10,10 @@ export async function redirectOnExpiredSession<T>(request: () => Promise<T>, ret
   try {
     return await request();
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) redirect(authHref("/login", returnTo));
+    if (error instanceof ApiError && error.status === 401) {
+      revalidatePath("/", "layout");
+      redirect(authHref("/login", returnTo));
+    }
     throw error;
   }
 }

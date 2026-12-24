@@ -33,7 +33,7 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
   return (
     <div className="settings">
       <div className="settings-editor">
-        <h1 className="display text-4xl sm:text-5xl">Settings</h1>
+        <h1 className="display pool text-4xl sm:text-5xl">Settings</h1>
         <form ref={form} action={formAction} className="form-panel">
           <Field label="Display name" name="displayName" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="nickname" {...fieldState("displayName", name, MAX_DISPLAY_NAME_LENGTH)} />
           <TextAreaField label="Bio" name="bio" value={bio} onChange={(event) => setBio(event.target.value)} rows={4} {...fieldState("bio", bio, MAX_BIO_LENGTH)} />

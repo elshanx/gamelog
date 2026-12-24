@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -15,6 +16,8 @@ import (
 var errUpstream = errors.New("game data source unavailable")
 
 const gameCacheTTL = 7 * 24 * time.Hour
+
+var igdbSlug = regexp.MustCompile(`^[a-z0-9_-]+$`)
 
 func (s *Server) resolveGame(ctx context.Context, slug string) (db.Game, error) {
 	game, err := s.loadGame(ctx, slug)
@@ -90,6 +93,9 @@ func (s *Server) refreshGame(ctx context.Context, slug string) (db.Game, error) 
 }
 
 func (s *Server) fetchGame(ctx context.Context, slug string) (db.Game, error) {
+	if !igdbSlug.MatchString(slug) {
+		return db.Game{}, igdb.ErrNotFound
+	}
 	fetched, err := s.igdb.GameBySlug(ctx, slug)
 	switch {
 	case errors.Is(err, igdb.ErrNotFound):

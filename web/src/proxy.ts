@@ -22,7 +22,7 @@ async function isMissing(path: string): Promise<boolean> {
       cache: "no-store",
       signal: AbortSignal.timeout(LOOKUP_TIMEOUT),
     });
-    return response.status === 404;
+    return response.status === 404 || response.status === 400;
   } catch {
     return false;
   }

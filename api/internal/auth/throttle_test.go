@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -75,5 +76,26 @@ func TestLoginThrottleCountsParallelAttempts(t *testing.T) {
 
 	if got := allowed.Load(); got != freeAttempts {
 		t.Errorf("allowed = %d, want %d", got, freeAttempts)
+	}
+}
+
+func TestLoginThrottleSharedSlotCannotBeResetByAnotherLogin(t *testing.T) {
+	throttle := NewLoginThrottle()
+	other := ""
+	for i := 0; throttle.slot(other) != throttle.slot("victim"); i++ {
+		other = "probe" + strconv.Itoa(i)
+	}
+	guess := func() {
+		for range freeAttempts - 1 {
+			throttle.Attempt("victim")
+		}
+	}
+
+	guess()
+	throttle.Attempt(other)
+	throttle.Reset(other)
+
+	if wait := throttle.Attempt("victim"); wait == 0 {
+		t.Error("a colliding login cleared the delay")
 	}
 }
