@@ -31,3 +31,12 @@ select pg_advisory_xact_lock(hashtext('games'));
 update games set slug = games.slug || '~' || games.id
 from (select unnest(@slugs::text[]) as slug, unnest(@ids::bigint[]) as id) as incoming
 where games.slug = incoming.slug and games.id <> incoming.id;
+
+-- name: SearchStoredGames :many
+select * from games
+where strpos(slug, '~') = 0
+    and (strpos(lower(name), @query::text) > 0 or slug ~ ('(^|-)' || nullif(@slug_letters::text, '') || '(-|$)'))
+order by coalesce(starts_with(lower(name), @query::text) or slug ~ ('^' || nullif(@slug_letters::text, '') || '(-|$)'), false) desc,
+    (select count(*) from logs where logs.game_id = games.id) desc,
+    id
+limit 20;

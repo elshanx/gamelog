@@ -699,7 +699,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Matching games. */
+            /** @description Matching games. When the game data source is slow or unavailable, they come only from games already stored. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -712,7 +712,7 @@ export interface operations {
             400: components["responses"]["Error"];
             /** @description internal */
             500: components["responses"]["Error"];
-            /** @description upstream_unavailable */
+            /** @description upstream_unavailable, and no stored game matches */
             502: components["responses"]["Error"];
         };
     };

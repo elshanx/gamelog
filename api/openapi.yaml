@@ -130,13 +130,13 @@ paths:
           schema: {type: string, minLength: 1, maxLength: 100}
       responses:
         "200":
-          description: Matching games.
+          description: Matching games. When the game data source is slow or unavailable, they come only from games already stored.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/GameSearchResult"}
         "400": {$ref: "#/components/responses/Error", description: invalid_query}
         "500": {$ref: "#/components/responses/Error", description: internal}
-        "502": {$ref: "#/components/responses/Error", description: upstream_unavailable}
+        "502": {$ref: "#/components/responses/Error", description: "upstream_unavailable, and no stored game matches"}
 
   /v1/games/{slug}:
     parameters:

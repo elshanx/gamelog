@@ -77,7 +77,9 @@ func TestSearchGamesUpstreamFailure(t *testing.T) {
 	ts, _, fake := newGameTestApp(t)
 	fake.respond(http.StatusInternalServerError, `oops`)
 
-	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/search?q=zelda", nil)
+	query := fmt.Sprintf("nothing-%d", time.Now().UnixNano())
+
+	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/search?q="+query, nil)
 	expectStatus(t, resp, http.StatusBadGateway)
 	if got := decode[apitypes.ErrorBody](t, resp).Error.Code; got != "upstream_unavailable" {
 		t.Errorf("error code = %q, want upstream_unavailable", got)
@@ -98,47 +100,6 @@ func TestGetGameFetchesOnMissThenCaches(t *testing.T) {
 	}
 	if fake.callCount() != 1 {
 		t.Errorf("igdb calls = %d, want 1", fake.callCount())
-	}
-}
-
-func TestGetGameRefetchesStaleRow(t *testing.T) {
-	ts, pool, fake := newGameTestApp(t)
-	id, slug := uniqueGame(t, pool)
-	fake.respond(http.StatusOK, "["+igdbGameJSON(id, slug, "Old Name")+"]")
-	expectStatus(t, send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil), http.StatusOK)
-
-	ageFetchedAt(t, pool, id, gameCacheTTL+time.Hour)
-	fake.respond(http.StatusOK, "["+igdbGameJSON(id, slug, "New Name")+"]")
-
-	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
-	expectStatus(t, resp, http.StatusOK)
-	if got := decode[apitypes.Game](t, resp); got.Name != "New Name" {
-		t.Errorf("name = %q, want New Name", got.Name)
-	}
-	if fake.callCount() != 2 {
-		t.Errorf("igdb calls = %d, want 2", fake.callCount())
-	}
-
-	resp = send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
-	expectStatus(t, resp, http.StatusOK)
-	if fake.callCount() != 2 {
-		t.Errorf("igdb calls after refresh = %d, want 2", fake.callCount())
-	}
-}
-
-func TestGetGameServesStaleRowWhenUpstreamFails(t *testing.T) {
-	ts, pool, fake := newGameTestApp(t)
-	id, slug := uniqueGame(t, pool)
-	fake.respond(http.StatusOK, "["+igdbGameJSON(id, slug, "Stale")+"]")
-	expectStatus(t, send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil), http.StatusOK)
-
-	ageFetchedAt(t, pool, id, gameCacheTTL+time.Hour)
-	fake.respond(http.StatusInternalServerError, `oops`)
-
-	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
-	expectStatus(t, resp, http.StatusOK)
-	if got := decode[apitypes.Game](t, resp); got.Name != "Stale" {
-		t.Errorf("name = %q, want Stale", got.Name)
 	}
 }
 

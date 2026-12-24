@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync/atomic"
 	"time"
 
 	"github.com/elshanx/gamelog/api/internal/auth"
@@ -26,7 +27,10 @@ type Server struct {
 	dummyHash string
 	shared    *detached
 
-	paintFailures     paintFailures
+	paintFailures     failures
+	refreshFailures   failures
+	refreshing        atomic.Bool
+	searchBudget      time.Duration
 	favouritesTimeout time.Duration
 }
 
@@ -48,7 +52,9 @@ func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, painter
 		dummyHash: dummyHash,
 		shared:    newDetached(),
 
-		paintFailures:     paintFailures{retryAt: map[string]time.Time{}},
+		paintFailures:     failures{retryAt: map[string]time.Time{}},
+		refreshFailures:   failures{retryAt: map[string]time.Time{}},
+		searchBudget:      defaultSearchBudget,
 		favouritesTimeout: defaultFavouritesTimeout,
 	}, nil
 }

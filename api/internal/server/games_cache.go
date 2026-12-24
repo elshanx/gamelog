@@ -29,9 +29,29 @@ func (s *Server) resolveGame(ctx context.Context, slug string) (db.Game, error) 
 
 func (s *Server) loadGame(ctx context.Context, slug string) (db.Game, error) {
 	cached, err := s.cachedGame(ctx, slug)
-	if err != nil || isCurrent(cached) {
+	switch {
+	case err != nil || isCurrent(cached):
 		return cached, err
+	case cached.ID != 0:
+		s.refreshInBackground(slug)
+		return cached, nil
 	}
+	return s.sharedRefresh(ctx, slug)
+}
+
+func (s *Server) refreshInBackground(slug string) {
+	if s.refreshFailures.blocked(slug) || !s.refreshing.CompareAndSwap(false, true) {
+		return
+	}
+	s.shared.running.Go(func() {
+		defer s.refreshing.Store(false)
+		if _, err := s.sharedRefresh(s.shared.ctx, slug); err != nil {
+			s.logger.Warn("game not refreshed", "slug", slug, "error", err)
+		}
+	})
+}
+
+func (s *Server) sharedRefresh(ctx context.Context, slug string) (db.Game, error) {
 	return share(ctx, s.shared, "game:"+slug, func(ctx context.Context) (db.Game, error) {
 		return s.refreshGame(ctx, slug)
 	})
@@ -54,24 +74,32 @@ func isCurrent(game db.Game) bool {
 
 func (s *Server) refreshGame(ctx context.Context, slug string) (db.Game, error) {
 	cached, err := s.cachedGame(ctx, slug)
-	if err != nil || isCurrent(cached) {
+	if err != nil || isCurrent(cached) || cached.ID != 0 && s.refreshFailures.blocked(slug) {
 		return cached, err
 	}
 
+	fetched, err := s.fetchGame(ctx, slug)
+	if err == nil || cached.ID == 0 {
+		return fetched, err
+	}
+	if ctx.Err() == nil {
+		s.refreshFailures.record(slug)
+	}
+	s.logger.Warn("serving stale game", "slug", slug, "error", err)
+	return cached, nil
+}
+
+func (s *Server) fetchGame(ctx context.Context, slug string) (db.Game, error) {
 	fetched, err := s.igdb.GameBySlug(ctx, slug)
 	switch {
-	case err == nil:
-		saved, err := s.saveGames(ctx, []igdb.Game{fetched})
-		if err != nil {
-			return db.Game{}, err
-		}
-		return saved[0], nil
-	case cached.ID != 0:
-		s.logger.Warn("serving stale game", "slug", slug, "error", err)
-		return cached, nil
 	case errors.Is(err, igdb.ErrNotFound):
 		return db.Game{}, err
-	default:
+	case err != nil:
 		return db.Game{}, fmt.Errorf("%w: %w", errUpstream, err)
 	}
+	saved, err := s.saveGames(ctx, []igdb.Game{fetched})
+	if err != nil {
+		return db.Game{}, err
+	}
+	return saved[0], nil
 }

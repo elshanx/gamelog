@@ -3,43 +3,13 @@ package server
 import (
 	"context"
 	"fmt"
-	"maps"
-	"sync"
 	"time"
 
 	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/db"
 )
 
-const (
-	paintTimeout     = 5 * time.Second
-	paintRetryAfter  = 5 * time.Minute
-	maxPaintFailures = 1000
-)
-
-type paintFailures struct {
-	mu      sync.Mutex
-	retryAt map[string]time.Time
-}
-
-func (f *paintFailures) blocked(images string) bool {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return time.Now().Before(f.retryAt[images])
-}
-
-func (f *paintFailures) record(images string) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	now := time.Now()
-	if len(f.retryAt) >= maxPaintFailures {
-		maps.DeleteFunc(f.retryAt, func(_ string, at time.Time) bool { return now.After(at) })
-		if len(f.retryAt) >= maxPaintFailures {
-			clear(f.retryAt)
-		}
-	}
-	f.retryAt[images] = now.Add(paintRetryAfter)
-}
+const paintTimeout = 5 * time.Second
 
 func (s *Server) paintGame(ctx context.Context, game db.Game) *apitypes.Theme {
 	images := game.ArtworkUrl + " " + game.CoverUrl

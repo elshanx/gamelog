@@ -11,7 +11,8 @@ import (
 )
 
 func TestReusedSlugMovesToTheNewGame(t *testing.T) {
-	ts, pool, fake := newGameTestApp(t)
+	ts, srv, fake := startGameTestApp(t)
+	pool := srv.pool
 	oldID, slug := uniqueGame(t, pool)
 	newID := oldID + 1
 	t.Cleanup(func() { pool.Exec(context.Background(), "delete from games where id = $1", newID) })
@@ -21,6 +22,8 @@ func TestReusedSlugMovesToTheNewGame(t *testing.T) {
 
 	ageFetchedAt(t, pool, oldID, gameCacheTTL+time.Hour)
 	fake.respond(http.StatusOK, "["+igdbGameJSON(newID, slug, "New")+"]")
+	getGame(t, ts, slug)
+	srv.shared.running.Wait()
 	if got := getGame(t, ts, slug); got.ID != newID {
 		t.Fatalf("game = %+v, want id %d", got, newID)
 	}

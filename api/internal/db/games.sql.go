@@ -60,6 +60,54 @@ func (q *Queries) ReleaseSlugs(ctx context.Context, arg ReleaseSlugsParams) erro
 	return err
 }
 
+const searchStoredGames = `-- name: SearchStoredGames :many
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme from games
+where strpos(slug, '~') = 0
+    and (strpos(lower(name), $1::text) > 0 or slug ~ ('(^|-)' || nullif($2::text, '') || '(-|$)'))
+order by coalesce(starts_with(lower(name), $1::text) or slug ~ ('^' || nullif($2::text, '') || '(-|$)'), false) desc,
+    (select count(*) from logs where logs.game_id = games.id) desc,
+    id
+limit 20
+`
+
+type SearchStoredGamesParams struct {
+	Query       string
+	SlugLetters string
+}
+
+func (q *Queries) SearchStoredGames(ctx context.Context, arg SearchStoredGamesParams) ([]Game, error) {
+	rows, err := q.db.Query(ctx, searchStoredGames, arg.Query, arg.SlugLetters)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Game
+	for rows.Next() {
+		var i Game
+		if err := rows.Scan(
+			&i.ID,
+			&i.Slug,
+			&i.Name,
+			&i.Summary,
+			&i.CoverUrl,
+			&i.ReleaseDate,
+			&i.Genres,
+			&i.Platforms,
+			&i.FetchedAt,
+			&i.ArtworkUrl,
+			&i.Developer,
+			&i.Theme,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const setGameTheme = `-- name: SetGameTheme :exec
 update games set theme = $1
 where id = $2 and artwork_url = $3 and cover_url = $4
