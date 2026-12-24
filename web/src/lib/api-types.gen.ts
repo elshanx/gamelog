@@ -29,6 +29,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description All sign-ups share one rate cap, a burst of 200 refilled at 2 per second. */
         post: operations["signup"];
         delete?: never;
         options?: never;
@@ -45,6 +46,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** @description Attempts are counted per login as typed, ignoring case and outer spaces, whether or not the account exists. After 5 attempts without a success each further one must wait 1, 2, 4, 8, 16 and then 30 seconds. A refused attempt, even with the right password, does not extend the wait. A successful login resets the count, as do 15 idle minutes. */
         post: operations["login"];
         delete?: never;
         options?: never;
@@ -144,6 +146,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /** @description updatedAt moves only when status, rating or review changes. */
         put: operations["saveLog"];
         post?: never;
         delete: operations["deleteLog"];
@@ -280,6 +283,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/feed/spotlight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The newest logs of followed users, at most 3 from each, newest first. Not paginated. */
+        get: operations["getFeedSpotlight"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -394,6 +414,9 @@ export interface components {
             /** @description Null on the last page. */
             nextCursor: string | null;
         };
+        LogSpotlight: {
+            items: components["schemas"]["Log"][];
+        };
         Profile: {
             user: components["schemas"]["PublicUser"];
             /** Format: int64 */
@@ -457,6 +480,17 @@ export interface components {
         /** @description Error with a machine-readable code. */
         Error: {
             headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorBody"];
+            };
+        };
+        /** @description rate_limited */
+        RateLimited: {
+            headers: {
+                /** @description Seconds to wait before trying again. */
+                "Retry-After"?: number;
                 [name: string]: unknown;
             };
             content: {
@@ -541,6 +575,7 @@ export interface operations {
             409: components["responses"]["Error"];
             /** @description body_too_large */
             413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
             /** @description internal */
             500: components["responses"]["Error"];
         };
@@ -574,6 +609,7 @@ export interface operations {
             401: components["responses"]["Error"];
             /** @description body_too_large */
             413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
             /** @description internal */
             500: components["responses"]["Error"];
         };
@@ -852,6 +888,8 @@ export interface operations {
             };
             /** @description unauthenticated */
             401: components["responses"]["Error"];
+            /** @description own_log: the log is the viewer's own */
+            403: components["responses"]["Error"];
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */
@@ -1031,6 +1069,30 @@ export interface operations {
             200: components["responses"]["LogPage"];
             /** @description invalid_cursor */
             400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    getFeedSpotlight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 20 logs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogSpotlight"];
+                };
+            };
             /** @description unauthenticated */
             401: components["responses"]["Error"];
             /** @description internal */

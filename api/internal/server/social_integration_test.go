@@ -262,7 +262,7 @@ func TestLikesAreIdempotentAndCounted(t *testing.T) {
 		t.Errorf("anonymous view = likes %d liked %v, want 1 false", got.LikeCount, got.LikedByViewer)
 	}
 
-	expectStatus(t, send(t, author.client, http.MethodPut, likeURL, nil), http.StatusNoContent)
+	expectStatus(t, send(t, other.client, http.MethodPut, likeURL, nil), http.StatusNoContent)
 	if got := listed(fan); got.LikeCount != 2 {
 		t.Errorf("likeCount = %d, want 2", got.LikeCount)
 	}

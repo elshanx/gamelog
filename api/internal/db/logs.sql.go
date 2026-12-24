@@ -98,6 +98,17 @@ func (q *Queries) GetLibraryStats(ctx context.Context, userID int64) (GetLibrary
 	return i, err
 }
 
+const getLogOwner = `-- name: GetLogOwner :one
+select user_id from logs where id = $1
+`
+
+func (q *Queries) GetLogOwner(ctx context.Context, id int64) (int64, error) {
+	row := q.db.QueryRow(ctx, getLogOwner, id)
+	var user_id int64
+	err := row.Scan(&user_id)
+	return user_id, err
+}
+
 const listLogs = `-- name: ListLogs :many
 select
     l.id, l.user_id, l.game_id, l.status, l.rating, l.review, l.created_at, l.updated_at, l.played_at,
@@ -114,25 +125,27 @@ join games g on g.id = l.game_id
 left join follows f
     on f.follower_id = $2 and f.followee_id = l.user_id
 where ($3::bigint is null or l.user_id = $3)
-  and ($4::bigint is null or l.game_id = $4)
-  and ($5::text is null or l.status = $5)
+  and ($4::bigint[] is null or l.id = any($4::bigint[]))
+  and ($5::bigint is null or l.game_id = $5)
+  and ($6::text is null or l.status = $6)
   and ($2::bigint is null or f.follower_id is not null)
-  and (not $6::boolean or l.rating is not null or l.review <> '')
+  and (not $7::boolean or l.rating is not null or l.review <> '')
   and (
-      $7::timestamptz is null
-      or (l.updated_at, l.id) < ($7::timestamptz, $8::bigint)
+      $8::timestamptz is null
+      or (l.updated_at, l.id) < ($8::timestamptz, $9::bigint)
   )
 order by
-    case when $9::boolean then l.played_at end desc nulls last,
+    case when $10::boolean then l.played_at end desc nulls last,
     l.updated_at desc,
     l.id desc
-limit $10
+limit $11
 `
 
 type ListLogsParams struct {
 	ViewerID        pgtype.Int8
 	FollowedBy      pgtype.Int8
 	UserID          pgtype.Int8
+	Ids             []int64
 	GameID          pgtype.Int8
 	Status          pgtype.Text
 	ReviewedOnly    bool
@@ -155,6 +168,7 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 		arg.ViewerID,
 		arg.FollowedBy,
 		arg.UserID,
+		arg.Ids,
 		arg.GameID,
 		arg.Status,
 		arg.ReviewedOnly,
@@ -213,15 +227,44 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 	return items, nil
 }
 
-const logExists = `-- name: LogExists :one
-select exists (select 1 from logs where id = $1)
+const listSpotlightLogIDs = `-- name: ListSpotlightLogIDs :many
+select recent.id
+from follows f
+cross join lateral (
+    select l.id, l.updated_at from logs l
+    where l.user_id = f.followee_id
+    order by l.updated_at desc, l.id desc
+    limit $1
+) recent
+where f.follower_id = $2
+order by recent.updated_at desc, recent.id desc
+limit $3
 `
 
-func (q *Queries) LogExists(ctx context.Context, id int64) (bool, error) {
-	row := q.db.QueryRow(ctx, logExists, id)
-	var exists bool
-	err := row.Scan(&exists)
-	return exists, err
+type ListSpotlightLogIDsParams struct {
+	PerPlayer  int32
+	FollowerID int64
+	PageSize   int32
+}
+
+func (q *Queries) ListSpotlightLogIDs(ctx context.Context, arg ListSpotlightLogIDsParams) ([]int64, error) {
+	rows, err := q.db.Query(ctx, listSpotlightLogIDs, arg.PerPlayer, arg.FollowerID, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const putLogLike = `-- name: PutLogLike :exec
@@ -249,6 +292,7 @@ on conflict (user_id, game_id) do update set
     review = excluded.review,
     played_at = case when excluded.status = 'played' then coalesce(logs.played_at, excluded.played_at) end,
     updated_at = now()
+where (logs.status, logs.rating, logs.review) is distinct from (excluded.status, excluded.rating, excluded.review)
 `
 
 type UpsertLogParams struct {

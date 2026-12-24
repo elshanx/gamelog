@@ -64,6 +64,8 @@ func run() error {
 		IdleTimeout:       60 * time.Second,
 	}
 
+	go srv.SweepSessions(ctx)
+
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- httpServer.ListenAndServe() }()
 	logger.Info("listening", "addr", httpServer.Addr)

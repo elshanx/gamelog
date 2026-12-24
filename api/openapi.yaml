@@ -21,6 +21,7 @@ paths:
   /v1/auth/signup:
     post:
       operationId: signup
+      description: All sign-ups share one rate cap, a burst of 200 refilled at 2 per second.
       requestBody:
         required: true
         content:
@@ -37,11 +38,17 @@ paths:
         "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
         "409": {$ref: "#/components/responses/Error", description: already_exists}
         "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
   /v1/auth/login:
     post:
       operationId: login
+      description: >-
+        Attempts are counted per login as typed, ignoring case and outer spaces, whether or not the account exists.
+        After 5 attempts without a success each further one must wait 1, 2, 4, 8, 16 and then 30 seconds.
+        A refused attempt, even with the right password, does not extend the wait. A successful login resets the count,
+        as do 15 idle minutes.
       requestBody:
         required: true
         content:
@@ -58,6 +65,7 @@ paths:
         "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
         "401": {$ref: "#/components/responses/Error", description: invalid_credentials}
         "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
   /v1/auth/logout:
@@ -159,6 +167,7 @@ paths:
       - $ref: "#/components/parameters/Slug"
     put:
       operationId: saveLog
+      description: updatedAt moves only when status, rating or review changes.
       security: [{cookieAuth: []}]
       requestBody:
         required: true
@@ -214,6 +223,7 @@ paths:
       responses:
         "204": {description: Log liked.}
         "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "403": {$ref: "#/components/responses/Error", description: "own_log: the log is the viewer's own"}
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
     delete:
@@ -308,6 +318,20 @@ paths:
         "401": {$ref: "#/components/responses/Error", description: unauthenticated}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
+  /v1/feed/spotlight:
+    get:
+      operationId: getFeedSpotlight
+      description: The newest logs of followed users, at most 3 from each, newest first. Not paginated.
+      security: [{cookieAuth: []}]
+      responses:
+        "200":
+          description: Up to 20 logs.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/LogSpotlight"}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
 components:
   securitySchemes:
     cookieAuth:
@@ -340,6 +364,15 @@ components:
   responses:
     Error:
       description: Error with a machine-readable code.
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ErrorBody"}
+    RateLimited:
+      description: rate_limited
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again.
+          schema: {type: integer, minimum: 1}
       content:
         application/json:
           schema: {$ref: "#/components/schemas/ErrorBody"}
@@ -510,6 +543,15 @@ components:
         nextCursor:
           type: [string, "null"]
           description: Null on the last page.
+
+    LogSpotlight:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items: {$ref: "#/components/schemas/Log"}
 
     Profile:
       type: object

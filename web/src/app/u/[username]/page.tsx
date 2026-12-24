@@ -34,7 +34,7 @@ async function ProfileDetails({ params, searchParams }: { params: Params; search
           emptyMessage="No logs yet."
           showUser={false}
           showGame
-          canLike={viewer !== null}
+          canLike={viewer !== null && viewer.id !== profile.user.id}
         />
       </Section>
     </div>

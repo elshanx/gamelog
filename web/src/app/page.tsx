@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCurrentUser, type User } from "@/lib/api";
 import { firstParam } from "@/lib/params";
-import { getFeed, getUserLogs } from "@/lib/social";
+import { getFeed, getSpotlight, getUserLogs } from "@/lib/social";
 import { stageEntries } from "@/lib/stage";
 import { Feed } from "./_home/feed";
 import { Stage } from "./_home/stage";
@@ -13,7 +13,8 @@ type SearchParams = Promise<{ cursor?: string | string[] }>;
 
 async function Diary({ user, cursor }: { user: User; cursor: string | undefined }) {
   await connection();
-  const [feed, playing, backlog, olderPage] = await Promise.all([
+  const [spotlight, feed, playing, backlog, olderPage] = await Promise.all([
+    getSpotlight(),
     getFeed(),
     getUserLogs(user.username, { status: "playing" }),
     getUserLogs(user.username, { status: "backlog" }),
@@ -21,7 +22,7 @@ async function Diary({ user, cursor }: { user: User; cursor: string | undefined 
   ]);
   const now = new Date();
   const lanes = {
-    friends: stageEntries(feed.items, { now, own: false }),
+    friends: stageEntries(spotlight.items, { now, own: false }),
     playing: stageEntries(playing.items, { now, own: true, friendLogs: feed.items }),
     backlog: stageEntries(backlog.items, { now, own: true, friendLogs: feed.items }),
   };

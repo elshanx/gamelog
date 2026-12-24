@@ -43,6 +43,10 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
 	}
+	if !s.signups.Allow() {
+		s.writeRateLimited(w, signupRetry)
+		return
+	}
 
 	passwordHash, err := auth.HashPassword(r.Context(), req.Password)
 	if err != nil {
@@ -95,6 +99,11 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if wait := s.logins.Attempt(req.Login); wait > 0 {
+		s.writeRateLimited(w, wait)
+		return
+	}
+
 	user, err := s.queries.GetUserByLogin(r.Context(), req.Login)
 	found := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
@@ -115,6 +124,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid login or password")
 		return
 	}
+	s.logins.Reset(req.Login)
 
 	if err := s.sessions.Start(r.Context(), s.queries, w, user.ID); err != nil {
 		s.writeInternalError(w, r, err)

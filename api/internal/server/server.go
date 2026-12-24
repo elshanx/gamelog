@@ -14,6 +14,7 @@ import (
 	"github.com/elshanx/gamelog/api/internal/igdb"
 	"github.com/elshanx/gamelog/api/internal/theme"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/time/rate"
 )
 
 type Server struct {
@@ -24,6 +25,8 @@ type Server struct {
 	igdb      *igdb.Client
 	painter   *theme.Painter
 	logger    *slog.Logger
+	logins    *auth.LoginThrottle
+	signups   *rate.Limiter
 	dummyHash string
 	shared    *detached
 
@@ -49,6 +52,8 @@ func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, painter
 		igdb:      igdbClient,
 		painter:   painter,
 		logger:    logger,
+		logins:    auth.NewLoginThrottle(),
+		signups:   rate.NewLimiter(signupsPerSecond, signupBurst),
 		dummyHash: dummyHash,
 		shared:    newDetached(),
 
@@ -80,6 +85,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/users/{username}/library", s.handleGetLibrary)
 	mux.HandleFunc("PUT /v1/me/favourites", s.handlePutFavourites)
 	mux.HandleFunc("GET /v1/feed", s.handleFeed)
+	mux.HandleFunc("GET /v1/feed/spotlight", s.handleFeedSpotlight)
 	mux.HandleFunc("PATCH /v1/me", s.handlePatchMe)
 
 	return s.recoverPanics(s.logRequests(s.cors(s.rejectBadURL(s.authenticate(s.routeErrorsAsJSON(mux))))))

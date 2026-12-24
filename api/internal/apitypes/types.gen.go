@@ -152,6 +152,11 @@ type LogPage struct {
 	NextCursor *string `json:"nextCursor"`
 }
 
+// LogSpotlight defines model for LogSpotlight.
+type LogSpotlight struct {
+	Items []Log `json:"items"`
+}
+
 // LogStatus defines model for LogStatus.
 type LogStatus string
 
@@ -238,6 +243,9 @@ type Username = string
 
 // Error defines model for Error.
 type Error = ErrorBody
+
+// RateLimited defines model for RateLimited.
+type RateLimited = ErrorBody
 
 // GetFeedParams defines parameters for GetFeed.
 type GetFeedParams struct {

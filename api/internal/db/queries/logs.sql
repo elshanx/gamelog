@@ -6,15 +6,29 @@ on conflict (user_id, game_id) do update set
     rating = excluded.rating,
     review = excluded.review,
     played_at = case when excluded.status = 'played' then coalesce(logs.played_at, excluded.played_at) end,
-    updated_at = now();
+    updated_at = now()
+where (logs.status, logs.rating, logs.review) is distinct from (excluded.status, excluded.rating, excluded.review);
 
 -- name: DeleteLogByGameSlug :execrows
 delete from logs l
 using games g
 where g.id = l.game_id and g.slug = $1 and l.user_id = $2;
 
--- name: LogExists :one
-select exists (select 1 from logs where id = $1);
+-- name: GetLogOwner :one
+select user_id from logs where id = $1;
+
+-- name: ListSpotlightLogIDs :many
+select recent.id
+from follows f
+cross join lateral (
+    select l.id, l.updated_at from logs l
+    where l.user_id = f.followee_id
+    order by l.updated_at desc, l.id desc
+    limit @per_player
+) recent
+where f.follower_id = @follower_id
+order by recent.updated_at desc, recent.id desc
+limit @page_size;
 
 -- name: ListLogs :many
 select
@@ -32,6 +46,7 @@ join games g on g.id = l.game_id
 left join follows f
     on f.follower_id = sqlc.narg('followed_by') and f.followee_id = l.user_id
 where (sqlc.narg('user_id')::bigint is null or l.user_id = sqlc.narg('user_id'))
+  and (sqlc.narg('ids')::bigint[] is null or l.id = any(sqlc.narg('ids')::bigint[]))
   and (sqlc.narg('game_id')::bigint is null or l.game_id = sqlc.narg('game_id'))
   and (sqlc.narg('status')::text is null or l.status = sqlc.narg('status'))
   and (sqlc.narg('followed_by')::bigint is null or f.follower_id is not null)

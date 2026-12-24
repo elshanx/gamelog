@@ -47,6 +47,10 @@ export function getFeed(cursor?: string): Promise<LogPage> {
   return getLogPage("/v1/feed", { cursor });
 }
 
+export function getSpotlight(): Promise<components["schemas"]["LogSpotlight"]> {
+  return api("/v1/feed/spotlight");
+}
+
 export function getGameLogs(slug: string, cursor?: string): Promise<LogPage> {
   return getLogPage(`${gamePath(slug)}/logs`, { cursor });
 }
