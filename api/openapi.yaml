@@ -102,6 +102,23 @@ paths:
         "413": {$ref: "#/components/responses/Error", description: body_too_large}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
+  /v1/me/favourites:
+    put:
+      operationId: saveFavourites
+      security: [{cookieAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/FavouritesInput"}
+      responses:
+        "204": {description: Favourites replaced.}
+        "400": {$ref: "#/components/responses/Error", description: invalid_favourites or invalid_json}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+        "502": {$ref: "#/components/responses/Error", description: upstream_unavailable}
+
   /v1/games/search:
     get:
       operationId: searchGames
@@ -241,6 +258,22 @@ paths:
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
+  /v1/users/{username}/library:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    get:
+      operationId: getLibrary
+      description: Played logs are ordered by playedAt, the others by updatedAt, newest first.
+      security: [{}, {cookieAuth: []}]
+      responses:
+        "200":
+          description: The user's shelves.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Library"}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
   /v1/users/{username}/follow:
     parameters:
       - $ref: "#/components/parameters/Username"
@@ -356,15 +389,35 @@ components:
           properties:
             email: {type: string, description: Email address., maxLength: 254}
 
+    Theme:
+      description: Six colours computed from the artwork and cover.
+      type: object
+      required: [deep, panel, accent, soft, ink, mute]
+      properties:
+        deep: {type: string, pattern: "^#[0-9a-f]{6}$"}
+        panel: {type: string, pattern: "^#[0-9a-f]{6}$"}
+        accent: {type: string, pattern: "^#[0-9a-f]{6}$"}
+        soft: {type: string, pattern: "^#[0-9a-f]{6}$"}
+        ink: {type: string, pattern: "^#[0-9a-f]{6}$"}
+        mute: {type: string, pattern: "^#[0-9a-f]{6}$"}
+
     GameSummary:
       type: object
-      required: [id, slug, name, coverUrl, releaseYear]
+      required: [id, slug, name, coverUrl, releaseYear, artworkUrl, theme]
       properties:
         id: {type: integer, format: int64}
         slug: {type: string}
         name: {type: string}
         coverUrl: {type: string}
         releaseYear: {type: [integer, "null"]}
+        artworkUrl:
+          type: string
+          description: Empty when the game has no suitable artwork.
+        theme:
+          description: Null until the game has been opened by slug, or when the images are unavailable.
+          anyOf:
+            - $ref: "#/components/schemas/Theme"
+            - type: "null"
 
     GameSearchResult:
       type: object
@@ -376,13 +429,24 @@ components:
 
     Game:
       type: object
-      required: [id, slug, name, summary, coverUrl, releaseDate, genres, platforms, stats, viewerLog]
+      required: [id, slug, name, summary, coverUrl, releaseDate, genres, platforms, stats, viewerLog, artworkUrl, developer, theme]
       properties:
         id: {type: integer, format: int64}
         slug: {type: string}
         name: {type: string}
         summary: {type: string}
         coverUrl: {type: string}
+        artworkUrl:
+          type: string
+          description: Empty when the game has no suitable artwork.
+        developer:
+          type: string
+          description: Empty when unknown.
+        theme:
+          description: Null when there are no images or they are unavailable.
+          anyOf:
+            - $ref: "#/components/schemas/Theme"
+            - type: "null"
         releaseDate:
           type: [string, "null"]
           description: Calendar date as YYYY-MM-DD.
@@ -418,7 +482,7 @@ components:
 
     Log:
       type: object
-      required: [id, status, rating, review, createdAt, updatedAt, likeCount, likedByViewer, user, game]
+      required: [id, status, rating, review, createdAt, updatedAt, playedAt, likeCount, likedByViewer, user, game]
       properties:
         id: {type: integer, format: int64}
         status: {$ref: "#/components/schemas/LogStatus"}
@@ -426,6 +490,10 @@ components:
         review: {type: string, maxLength: 10000}
         createdAt: {type: string, format: date-time}
         updatedAt: {type: string, format: date-time}
+        playedAt:
+          type: [string, "null"]
+          format: date-time
+          description: When the status first became played. Null for other statuses.
         likeCount: {type: integer, format: int64}
         likedByViewer: {type: boolean}
         user: {$ref: "#/components/schemas/PublicUser"}
@@ -445,13 +513,56 @@ components:
 
     Profile:
       type: object
-      required: [user, followerCount, followingCount, logCount, viewerFollows]
+      required: [user, followerCount, followingCount, logCount, viewerFollows, favourites]
       properties:
         user: {$ref: "#/components/schemas/PublicUser"}
         followerCount: {type: integer, format: int64}
         followingCount: {type: integer, format: int64}
         logCount: {type: integer, format: int64}
         viewerFollows: {type: boolean}
+        favourites:
+          type: array
+          maxItems: 4
+          items: {$ref: "#/components/schemas/GameSummary"}
+
+    LibraryShelf:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          maxItems: 200
+          items: {$ref: "#/components/schemas/Log"}
+        total:
+          type: integer
+          format: int64
+          description: Count of all logs on the shelf, including any beyond the cap.
+
+    Library:
+      type: object
+      required: [played, playing, backlog, averageRating]
+      properties:
+        played: {$ref: "#/components/schemas/LibraryShelf"}
+        playing: {$ref: "#/components/schemas/LibraryShelf"}
+        backlog: {$ref: "#/components/schemas/LibraryShelf"}
+        averageRating:
+          type: [number, "null"]
+          format: double
+          description: Across all of the user's ratings, rounded to one decimal. Null without ratings.
+          minimum: 1
+          maximum: 10
+
+    FavouritesInput:
+      type: object
+      additionalProperties: false
+      required: [slugs]
+      properties:
+        slugs:
+          type: array
+          description: Game slugs in display order. Replaces the whole list.
+          maxItems: 4
+          uniqueItems: true
+          items: {type: string}
 
     SignupInput:
       type: object

@@ -15,6 +15,7 @@ import (
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
 	"github.com/elshanx/gamelog/api/internal/server"
+	"github.com/elshanx/gamelog/api/internal/theme"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -49,7 +50,7 @@ func run() error {
 	}
 
 	igdbClient := igdb.NewClient(cfg.TwitchClientID, cfg.TwitchClientSecret, igdb.DefaultTokenURL, igdb.DefaultAPIURL)
-	srv, err := server.New(cfg, pool, igdbClient, logger)
+	srv, err := server.New(cfg, pool, igdbClient, theme.NewPainter(nil), logger)
 	if err != nil {
 		return err
 	}

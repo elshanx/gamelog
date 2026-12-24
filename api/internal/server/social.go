@@ -50,12 +50,18 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		s.writeInternalError(w, r, fmt.Errorf("get profile: %w", err))
 		return
 	}
+	favourites, err := s.listFavourites(r.Context(), profile.User.ID)
+	if err != nil {
+		s.writeInternalError(w, r, err)
+		return
+	}
 	s.writeJSON(w, http.StatusOK, apitypes.Profile{
 		User:           newPublicUserResponse(profile.User),
 		FollowerCount:  profile.FollowerCount,
 		FollowingCount: profile.FollowingCount,
 		LogCount:       profile.LogCount,
 		ViewerFollows:  profile.ViewerFollows,
+		Favourites:     favourites,
 	})
 }
 

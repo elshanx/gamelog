@@ -9,6 +9,7 @@ import (
 	"github.com/elshanx/gamelog/api/internal/config"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
+	"github.com/elshanx/gamelog/api/internal/theme"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -18,11 +19,12 @@ type Server struct {
 	queries   *db.Queries
 	sessions  *auth.Sessions
 	igdb      *igdb.Client
+	painter   *theme.Painter
 	logger    *slog.Logger
 	dummyHash string
 }
 
-func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, logger *slog.Logger) (*Server, error) {
+func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, painter *theme.Painter, logger *slog.Logger) (*Server, error) {
 	dummyHash, err := auth.HashPassword("dummy-password-for-timing-equalization")
 	if err != nil {
 		return nil, fmt.Errorf("hash dummy password: %w", err)
@@ -35,6 +37,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, logger 
 		queries:   queries,
 		sessions:  auth.NewSessions(queries, cfg.CookieSecure),
 		igdb:      igdbClient,
+		painter:   painter,
 		logger:    logger,
 		dummyHash: dummyHash,
 	}, nil
@@ -58,6 +61,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/users/{username}/logs", s.handleUserLogs)
 	mux.HandleFunc("PUT /v1/users/{username}/follow", s.handlePutFollow)
 	mux.HandleFunc("DELETE /v1/users/{username}/follow", s.handleDeleteFollow)
+	mux.HandleFunc("GET /v1/users/{username}/library", s.handleGetLibrary)
+	mux.HandleFunc("PUT /v1/me/favourites", s.handlePutFavourites)
 	mux.HandleFunc("GET /v1/feed", s.handleFeed)
 	mux.HandleFunc("PATCH /v1/me", s.handlePatchMe)
 

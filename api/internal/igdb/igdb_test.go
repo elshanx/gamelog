@@ -115,7 +115,7 @@ func TestSearchRequestShape(t *testing.T) {
 	}
 
 	body := upstream.apiBodies[0]
-	for _, want := range []string{`search "zelda";`, "cover.image_id", "first_release_date", "genres.name", "platforms.name", "game_type = (0,8,9)", "version_parent = null", "limit 20;"} {
+	for _, want := range []string{`search "zelda";`, "cover.image_id", "first_release_date", "genres.name", "platforms.name", "game_type = (0,4,8,9,10)", "version_parent = null", "limit 20;"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("body %q does not contain %q", body, want)
 		}

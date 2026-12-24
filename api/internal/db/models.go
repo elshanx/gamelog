@@ -7,8 +7,15 @@ package db
 import (
 	"time"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type Favourite struct {
+	UserID   int64
+	Position int16
+	GameID   int64
+}
 
 type Follow struct {
 	FollowerID int64
@@ -26,6 +33,9 @@ type Game struct {
 	Genres      []string
 	Platforms   []string
 	FetchedAt   time.Time
+	ArtworkUrl  string
+	Developer   string
+	Theme       *apitypes.Theme
 }
 
 type Log struct {
@@ -37,6 +47,7 @@ type Log struct {
 	Review    string
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	PlayedAt  pgtype.Timestamptz
 }
 
 type LogLike struct {

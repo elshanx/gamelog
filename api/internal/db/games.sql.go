@@ -7,10 +7,12 @@ package db
 
 import (
 	"context"
+
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 )
 
 const getGameBySlug = `-- name: GetGameBySlug :one
-select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at from games where slug = $1
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme from games where slug = $1
 `
 
 func (q *Queries) GetGameBySlug(ctx context.Context, slug string) (Game, error) {
@@ -26,6 +28,31 @@ func (q *Queries) GetGameBySlug(ctx context.Context, slug string) (Game, error) 
 		&i.Genres,
 		&i.Platforms,
 		&i.FetchedAt,
+		&i.ArtworkUrl,
+		&i.Developer,
+		&i.Theme,
 	)
 	return i, err
+}
+
+const setGameTheme = `-- name: SetGameTheme :exec
+update games set theme = $1
+where id = $2 and artwork_url = $3 and cover_url = $4
+`
+
+type SetGameThemeParams struct {
+	Theme      *apitypes.Theme
+	ID         int64
+	ArtworkUrl string
+	CoverUrl   string
+}
+
+func (q *Queries) SetGameTheme(ctx context.Context, arg SetGameThemeParams) error {
+	_, err := q.db.Exec(ctx, setGameTheme,
+		arg.Theme,
+		arg.ID,
+		arg.ArtworkUrl,
+		arg.CoverUrl,
+	)
+	return err
 }

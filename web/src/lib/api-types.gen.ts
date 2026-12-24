@@ -84,6 +84,22 @@ export interface paths {
         patch: operations["updateProfile"];
         trace?: never;
     };
+    "/v1/me/favourites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["saveFavourites"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/games/search": {
         parameters: {
             query?: never;
@@ -210,6 +226,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/{username}/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        /** @description Played logs are ordered by playedAt, the others by updatedAt, newest first. */
+        get: operations["getLibrary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{username}/follow": {
         parameters: {
             query?: never;
@@ -274,6 +309,15 @@ export interface components {
             /** @description Email address. */
             email: string;
         };
+        /** @description Six colours computed from the artwork and cover. */
+        Theme: {
+            deep: string;
+            panel: string;
+            accent: string;
+            soft: string;
+            ink: string;
+            mute: string;
+        };
         GameSummary: {
             /** Format: int64 */
             id: number;
@@ -281,6 +325,10 @@ export interface components {
             name: string;
             coverUrl: string;
             releaseYear: number | null;
+            /** @description Empty when the game has no suitable artwork. */
+            artworkUrl: string;
+            /** @description Null until the game has been opened by slug, or when the images are unavailable. */
+            theme: components["schemas"]["Theme"] | null;
         };
         GameSearchResult: {
             games: components["schemas"]["GameSummary"][];
@@ -292,6 +340,12 @@ export interface components {
             name: string;
             summary: string;
             coverUrl: string;
+            /** @description Empty when the game has no suitable artwork. */
+            artworkUrl: string;
+            /** @description Empty when unknown. */
+            developer: string;
+            /** @description Null when there are no images or they are unavailable. */
+            theme: components["schemas"]["Theme"] | null;
             /** @description Calendar date as YYYY-MM-DD. */
             releaseDate: string | null;
             genres: string[];
@@ -324,6 +378,11 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            /**
+             * Format: date-time
+             * @description When the status first became played. Null for other statuses.
+             */
+            playedAt: string | null;
             /** Format: int64 */
             likeCount: number;
             likedByViewer: boolean;
@@ -344,6 +403,29 @@ export interface components {
             /** Format: int64 */
             logCount: number;
             viewerFollows: boolean;
+            favourites: components["schemas"]["GameSummary"][];
+        };
+        LibraryShelf: {
+            items: components["schemas"]["Log"][];
+            /**
+             * Format: int64
+             * @description Count of all logs on the shelf, including any beyond the cap.
+             */
+            total: number;
+        };
+        Library: {
+            played: components["schemas"]["LibraryShelf"];
+            playing: components["schemas"]["LibraryShelf"];
+            backlog: components["schemas"]["LibraryShelf"];
+            /**
+             * Format: double
+             * @description Across all of the user's ratings, rounded to one decimal. Null without ratings.
+             */
+            averageRating: number | null;
+        };
+        FavouritesInput: {
+            /** @description Game slugs in display order. Replaces the whole list. */
+            slugs: string[];
         };
         SignupInput: {
             /** @description Trimmed and lowercased, then 3-30 characters of a-z, 0-9 or underscore. */
@@ -571,6 +653,38 @@ export interface operations {
             413: components["responses"]["Error"];
             /** @description internal */
             500: components["responses"]["Error"];
+        };
+    };
+    saveFavourites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FavouritesInput"];
+            };
+        };
+        responses: {
+            /** @description Favourites replaced. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description invalid_favourites or invalid_json */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+            /** @description upstream_unavailable */
+            502: components["responses"]["Error"];
         };
     };
     searchGames: {
@@ -816,6 +930,32 @@ export interface operations {
             200: components["responses"]["LogPage"];
             /** @description invalid_status or invalid_cursor */
             400: components["responses"]["Error"];
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    getLibrary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The user's shelves. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Library"];
+                };
+            };
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */

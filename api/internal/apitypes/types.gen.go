@@ -39,9 +39,20 @@ type ErrorDetail struct {
 	Message string `json:"message"`
 }
 
+// FavouritesInput defines model for FavouritesInput.
+type FavouritesInput struct {
+	// Slugs Game slugs in display order. Replaces the whole list.
+	Slugs []string `json:"slugs"`
+}
+
 // Game defines model for Game.
 type Game struct {
-	CoverURL  string   `json:"coverUrl"`
+	// ArtworkURL Empty when the game has no suitable artwork.
+	ArtworkURL string `json:"artworkUrl"`
+	CoverURL   string `json:"coverUrl"`
+
+	// Developer Empty when unknown.
+	Developer string   `json:"developer"`
 	Genres    []string `json:"genres"`
 	ID        int64    `json:"id"`
 	Name      string   `json:"name"`
@@ -52,6 +63,9 @@ type Game struct {
 	Slug        string    `json:"slug"`
 	Stats       GameStats `json:"stats"`
 	Summary     string    `json:"summary"`
+
+	// Theme Null when there are no images or they are unavailable.
+	Theme *Theme `json:"theme"`
 
 	// ViewerLog Null when signed out or when the viewer has not logged the game.
 	ViewerLog *Log `json:"viewerLog"`
@@ -72,16 +86,38 @@ type GameStats struct {
 
 // GameSummary defines model for GameSummary.
 type GameSummary struct {
+	// ArtworkURL Empty when the game has no suitable artwork.
+	ArtworkURL  string `json:"artworkUrl"`
 	CoverURL    string `json:"coverUrl"`
 	ID          int64  `json:"id"`
 	Name        string `json:"name"`
 	ReleaseYear *int   `json:"releaseYear"`
 	Slug        string `json:"slug"`
+
+	// Theme Null until the game has been opened by slug, or when the images are unavailable.
+	Theme *Theme `json:"theme"`
 }
 
 // Health defines model for Health.
 type Health struct {
 	Status string `json:"status"`
+}
+
+// Library defines model for Library.
+type Library struct {
+	// AverageRating Across all of the user's ratings, rounded to one decimal. Null without ratings.
+	AverageRating *float64     `json:"averageRating"`
+	Backlog       LibraryShelf `json:"backlog"`
+	Played        LibraryShelf `json:"played"`
+	Playing       LibraryShelf `json:"playing"`
+}
+
+// LibraryShelf defines model for LibraryShelf.
+type LibraryShelf struct {
+	Items []Log `json:"items"`
+
+	// Total Count of all logs on the shelf, including any beyond the cap.
+	Total int64 `json:"total"`
 }
 
 // Log defines model for Log.
@@ -91,11 +127,14 @@ type Log struct {
 	ID            int64       `json:"id"`
 	LikeCount     int64       `json:"likeCount"`
 	LikedByViewer bool        `json:"likedByViewer"`
-	Rating        *int16      `json:"rating"`
-	Review        string      `json:"review"`
-	Status        LogStatus   `json:"status"`
-	UpdatedAt     time.Time   `json:"updatedAt"`
-	User          PublicUser  `json:"user"`
+
+	// PlayedAt When the status first became played. Null for other statuses.
+	PlayedAt  *time.Time `json:"playedAt"`
+	Rating    *int16     `json:"rating"`
+	Review    string     `json:"review"`
+	Status    LogStatus  `json:"status"`
+	UpdatedAt time.Time  `json:"updatedAt"`
+	User      PublicUser `json:"user"`
 }
 
 // LogInput defines model for LogInput.
@@ -127,11 +166,12 @@ type LoginInput struct {
 
 // Profile defines model for Profile.
 type Profile struct {
-	FollowerCount  int64      `json:"followerCount"`
-	FollowingCount int64      `json:"followingCount"`
-	LogCount       int64      `json:"logCount"`
-	User           PublicUser `json:"user"`
-	ViewerFollows  bool       `json:"viewerFollows"`
+	Favourites     []GameSummary `json:"favourites"`
+	FollowerCount  int64         `json:"followerCount"`
+	FollowingCount int64         `json:"followingCount"`
+	LogCount       int64         `json:"logCount"`
+	User           PublicUser    `json:"user"`
+	ViewerFollows  bool          `json:"viewerFollows"`
 }
 
 // ProfileInput An absent field keeps its current value.
@@ -162,6 +202,16 @@ type SignupInput struct {
 
 	// Username Trimmed and lowercased, then 3-30 characters of a-z, 0-9 or underscore.
 	Username string `json:"username"`
+}
+
+// Theme Six colours computed from the artwork and cover.
+type Theme struct {
+	Accent string `json:"accent"`
+	Deep   string `json:"deep"`
+	Ink    string `json:"ink"`
+	Mute   string `json:"mute"`
+	Panel  string `json:"panel"`
+	Soft   string `json:"soft"`
 }
 
 // User The private view of the signed-in user.
@@ -227,3 +277,6 @@ type SaveLogJSONRequestBody = LogInput
 
 // UpdateProfileJSONRequestBody defines body for UpdateProfile for application/json ContentType.
 type UpdateProfileJSONRequestBody = ProfileInput
+
+// SaveFavouritesJSONRequestBody defines body for SaveFavourites for application/json ContentType.
+type SaveFavouritesJSONRequestBody = FavouritesInput

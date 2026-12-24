@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"fmt"
 	"regexp"
 	"strings"
 	"unicode/utf8"
@@ -19,6 +20,7 @@ const (
 	maxReviewLen      = 10000
 	minRating         = 1
 	maxRating         = 10
+	maxFavourites     = 4
 )
 
 var usernamePattern = regexp.MustCompile(`^[a-z0-9_]{3,30}$`)
@@ -69,4 +71,21 @@ func validateProfile(r apitypes.ProfileInput) error {
 func isEmail(email string) bool {
 	at := strings.Index(email, "@")
 	return len(email) <= maxEmailLen && at > 0 && at < len(email)-1 && !strings.ContainsAny(email, " \t\r\n")
+}
+
+func validateFavourites(r apitypes.FavouritesInput) error {
+	switch {
+	case r.Slugs == nil:
+		return errors.New("slugs is required")
+	case len(r.Slugs) > maxFavourites:
+		return errors.New("at most 4 favourites")
+	}
+	seen := make(map[string]bool, len(r.Slugs))
+	for _, slug := range r.Slugs {
+		if seen[slug] {
+			return fmt.Errorf("duplicate game: %s", slug)
+		}
+		seen[slug] = true
+	}
+	return nil
 }

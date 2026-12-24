@@ -11,3 +11,8 @@ sql:
         overrides:
           - db_type: timestamptz
             go_type: time.Time
+          - column: games.theme
+            go_type:
+              import: github.com/elshanx/gamelog/api/internal/apitypes
+              type: Theme
+              pointer: true

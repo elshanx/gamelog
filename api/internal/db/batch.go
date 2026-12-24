@@ -18,8 +18,8 @@ var (
 )
 
 const upsertGame = `-- name: UpsertGame :batchone
-insert into games (id, slug, name, summary, cover_url, release_date, genres, platforms)
-values ($1, $2, $3, $4, $5, $6, $7, $8)
+insert into games (id, slug, name, summary, cover_url, release_date, genres, platforms, artwork_url, developer)
+values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 on conflict (id) do update set
     slug = excluded.slug,
     name = excluded.name,
@@ -28,8 +28,13 @@ on conflict (id) do update set
     release_date = excluded.release_date,
     genres = excluded.genres,
     platforms = excluded.platforms,
+    artwork_url = excluded.artwork_url,
+    developer = excluded.developer,
+    theme = case
+        when games.artwork_url = excluded.artwork_url and games.cover_url = excluded.cover_url then games.theme
+    end,
     fetched_at = now()
-returning id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at
+returning id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme
 `
 
 type UpsertGameBatchResults struct {
@@ -47,6 +52,8 @@ type UpsertGameParams struct {
 	ReleaseDate pgtype.Date
 	Genres      []string
 	Platforms   []string
+	ArtworkUrl  string
+	Developer   string
 }
 
 func (q *Queries) UpsertGame(ctx context.Context, arg []UpsertGameParams) *UpsertGameBatchResults {
@@ -61,6 +68,8 @@ func (q *Queries) UpsertGame(ctx context.Context, arg []UpsertGameParams) *Upser
 			a.ReleaseDate,
 			a.Genres,
 			a.Platforms,
+			a.ArtworkUrl,
+			a.Developer,
 		}
 		batch.Queue(upsertGame, vals...)
 	}
@@ -89,6 +98,9 @@ func (b *UpsertGameBatchResults) QueryRow(f func(int, Game, error)) {
 			&i.Genres,
 			&i.Platforms,
 			&i.FetchedAt,
+			&i.ArtworkUrl,
+			&i.Developer,
+			&i.Theme,
 		)
 		if f != nil {
 			f(t, i, err)

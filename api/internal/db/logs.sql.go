@@ -66,11 +66,43 @@ func (q *Queries) GetGameStats(ctx context.Context, gameID int64) (GetGameStatsR
 	return i, err
 }
 
+const getLibraryStats = `-- name: GetLibraryStats :one
+select
+    count(*) filter (where status = 'played') as played_count,
+    count(*) filter (where status = 'playing') as playing_count,
+    count(*) filter (where status = 'backlog') as backlog_count,
+    count(rating) as rating_count,
+    coalesce(sum(rating), 0)::bigint as rating_sum
+from logs
+where user_id = $1
+`
+
+type GetLibraryStatsRow struct {
+	PlayedCount  int64
+	PlayingCount int64
+	BacklogCount int64
+	RatingCount  int64
+	RatingSum    int64
+}
+
+func (q *Queries) GetLibraryStats(ctx context.Context, userID int64) (GetLibraryStatsRow, error) {
+	row := q.db.QueryRow(ctx, getLibraryStats, userID)
+	var i GetLibraryStatsRow
+	err := row.Scan(
+		&i.PlayedCount,
+		&i.PlayingCount,
+		&i.BacklogCount,
+		&i.RatingCount,
+		&i.RatingSum,
+	)
+	return i, err
+}
+
 const listLogs = `-- name: ListLogs :many
 select
-    l.id, l.user_id, l.game_id, l.status, l.rating, l.review, l.created_at, l.updated_at,
+    l.id, l.user_id, l.game_id, l.status, l.rating, l.review, l.created_at, l.updated_at, l.played_at,
     u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at,
-    g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at,
+    g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.theme,
     (select count(*) from log_likes ll where ll.log_id = l.id) as like_count,
     exists (
         select 1 from log_likes ll
@@ -90,8 +122,11 @@ where ($3::bigint is null or l.user_id = $3)
       $7::timestamptz is null
       or (l.updated_at, l.id) < ($7::timestamptz, $8::bigint)
   )
-order by l.updated_at desc, l.id desc
-limit $9
+order by
+    case when $9::boolean then l.played_at end desc nulls last,
+    l.updated_at desc,
+    l.id desc
+limit $10
 `
 
 type ListLogsParams struct {
@@ -103,6 +138,7 @@ type ListLogsParams struct {
 	ReviewedOnly    bool
 	CursorUpdatedAt pgtype.Timestamptz
 	CursorID        pgtype.Int8
+	ByPlayedAt      bool
 	PageSize        int32
 }
 
@@ -124,6 +160,7 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 		arg.ReviewedOnly,
 		arg.CursorUpdatedAt,
 		arg.CursorID,
+		arg.ByPlayedAt,
 		arg.PageSize,
 	)
 	if err != nil {
@@ -142,6 +179,7 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 			&i.Log.Review,
 			&i.Log.CreatedAt,
 			&i.Log.UpdatedAt,
+			&i.Log.PlayedAt,
 			&i.User.ID,
 			&i.User.Username,
 			&i.User.Email,
@@ -159,6 +197,9 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 			&i.Game.Genres,
 			&i.Game.Platforms,
 			&i.Game.FetchedAt,
+			&i.Game.ArtworkUrl,
+			&i.Game.Developer,
+			&i.Game.Theme,
 			&i.LikeCount,
 			&i.LikedByViewer,
 		); err != nil {
@@ -200,12 +241,13 @@ func (q *Queries) PutLogLike(ctx context.Context, arg PutLogLikeParams) error {
 }
 
 const upsertLog = `-- name: UpsertLog :exec
-insert into logs (user_id, game_id, status, rating, review)
-values ($1, $2, $3, $4, $5)
+insert into logs (user_id, game_id, status, rating, review, played_at)
+values ($1, $2, $3, $4, $5, case when $3 = 'played' then now() end)
 on conflict (user_id, game_id) do update set
     status = excluded.status,
     rating = excluded.rating,
     review = excluded.review,
+    played_at = case when excluded.status = 'played' then coalesce(logs.played_at, excluded.played_at) end,
     updated_at = now()
 `
 
