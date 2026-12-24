@@ -13,7 +13,7 @@ export async function logoutAction(): Promise<void> {
   redirect("/");
 }
 
-export async function likeLogAction(logId: number, liked: boolean): Promise<void> {
-  await redirectOnExpiredSession(() => setLike(assertLogId(logId), liked === true));
+export async function likeLogAction(logId: number, liked: boolean, returnTo?: string): Promise<void> {
+  await redirectOnExpiredSession(() => setLike(assertLogId(logId), liked === true), returnTo);
   revalidatePath("/", "layout");
 }

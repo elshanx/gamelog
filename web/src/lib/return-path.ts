@@ -1,0 +1,14 @@
+const GAME_PATH = /^\/games\/(?!\.{1,2}$)(?:[A-Za-z0-9_.!~*'()-]|%[0-9A-Fa-f]{2})+$/;
+
+export function gamePath(slug: string): string {
+  return `/games/${encodeURIComponent(slug)}`;
+}
+
+export function returnPath(value: unknown): string | null {
+  return typeof value === "string" && GAME_PATH.test(value) ? value : null;
+}
+
+export function authHref(page: "/login" | "/signup", next: unknown): string {
+  const path = returnPath(next);
+  return path ? `${page}?next=${encodeURIComponent(path)}` : page;
+}

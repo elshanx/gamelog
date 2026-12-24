@@ -11,7 +11,9 @@ export type BackdropSource = {
   image: ImageProps | null;
 };
 
-function backdropImage({ artworkUrl, coverUrl }: GameSummary): Pick<BackdropSource, "kind" | "image"> {
+type BackdropGame = Pick<GameSummary, "slug" | "theme" | "artworkUrl" | "coverUrl">;
+
+function backdropImage({ artworkUrl, coverUrl }: BackdropGame): Pick<BackdropSource, "kind" | "image"> {
   if (artworkUrl) {
     return { kind: "art", image: { src: artworkUrl, alt: "", width: 1920, height: 1080, sizes: ART_SIZES, loading: "eager" } };
   }
@@ -19,12 +21,12 @@ function backdropImage({ artworkUrl, coverUrl }: GameSummary): Pick<BackdropSour
   return { kind: "plain", image: null };
 }
 
-export function backdropFor(game: GameSummary | undefined): BackdropSource {
+export function backdropFor(game: BackdropGame | undefined): BackdropSource {
   if (!game) return { key: "none", kind: "plain", theme: null, image: null };
   return { key: game.slug, theme: game.theme, ...backdropImage(game) };
 }
 
-export function preloadBackdrop(game: GameSummary) {
+export function preloadBackdrop(game: BackdropGame) {
   const { image } = backdropFor(game);
   if (!image) return;
   const { src, srcSet, sizes } = getImageProps(image).props;

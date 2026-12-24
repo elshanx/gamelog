@@ -3,6 +3,12 @@
 @import "./styles/stage.css";
 @import "./styles/hero.css";
 @import "./styles/dock.css";
+@import "./styles/case.css";
+@import "./styles/case-shelf.css";
+@import "./styles/game.css";
+@import "./styles/game-case.css";
+@import "./styles/log.css";
+@import "./styles/rating.css";
 
 @property --deep {
   syntax: "<color>";

@@ -1,25 +1,29 @@
-import { Bar, FormSkeleton, Loading } from "@/components/skeleton";
+import { Bar, Loading } from "@/components/skeleton";
 
 export function GameSkeleton() {
   return (
-    <div className="page-frame grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)_20.5rem]">
-      <div className="lg:col-start-2 lg:row-start-1">
-        <Loading>
-          <div className="space-y-4">
-            <Bar className="h-12 w-3/4" />
-            <Bar className="h-20 w-44" />
-            <Bar className="h-36" />
+    <Loading>
+      <div className="game-top gutter">
+        <Bar className="h-11 w-24 rounded-full" />
+        <Bar className="mt-4 h-14 w-4/5 max-w-2xl md:h-22 max-md:mt-24" />
+        <Bar className="mt-4 h-5 w-96 max-w-full" />
+        <div className="game-stage">
+          <div className="log-panel">
+            <Bar className="h-8 w-32" />
+            <div className="grid grid-cols-3 gap-2">
+              <Bar className="h-14" />
+              <Bar className="h-14" />
+              <Bar className="h-14" />
+            </div>
+            <Bar className="h-14 w-4/5" />
+            <Bar className="h-24" />
+            <Bar className="h-13 rounded-full" />
           </div>
-        </Loading>
+          <div className="case-slot">
+            <Bar className="case-ghost" />
+          </div>
+        </div>
       </div>
-      <div className="w-full max-w-md lg:col-start-3 lg:row-start-1">
-        <FormSkeleton fields={["status", "rating", "review"]} />
-      </div>
-      <div className="lg:col-start-1 lg:row-start-1">
-        <Loading>
-          <Bar className="aspect-[264/374] w-24 sm:w-32 lg:w-full" />
-        </Loading>
-      </div>
-    </div>
+    </Loading>
   );
 }

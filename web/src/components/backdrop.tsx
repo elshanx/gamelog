@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { HeartIcon } from "@/components/heart-icon";
 import { themeVars } from "@/lib/theme";
-import type { Layer } from "./use-layers";
+import type { Layer } from "@/lib/use-layers";
 
 type BackdropProps = { layers: Layer[]; onReady: (seq: number) => void; onSettled: (seq: number) => void };
 

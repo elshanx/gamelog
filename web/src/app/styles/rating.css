@@ -1,0 +1,104 @@
+@layer components {
+  .log-hint {
+    color: var(--mute);
+    font-size: 0.8125rem;
+  }
+
+  .rate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    transition: opacity 200ms var(--ease-snap);
+  }
+
+  .rate[data-disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .rate-hit {
+    border-radius: var(--radius-field);
+  }
+
+  .rate-hit:has(input:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .rate-track {
+    display: block;
+    padding-block: 0.25rem;
+    cursor: pointer;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .rate-track svg {
+    display: block;
+  }
+
+  .rate-readout {
+    min-width: 4.5rem;
+    color: var(--mute);
+    font-size: 0.875rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .rate-readout b {
+    color: var(--ink);
+    font-size: 2.5rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  @media (width < 48rem) {
+    .rate-readout {
+      min-width: 3.5rem;
+    }
+
+    .rate-readout b {
+      font-size: 2rem;
+    }
+  }
+
+  .rate-clear {
+    min-height: 2.75rem;
+    margin-block: -0.625rem;
+    padding-inline: 0.875rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .log-form:has([data-saved]) .rate-track g {
+    animation: fill-in 260ms var(--ease-snap) backwards;
+  }
+
+  .log-form:has([data-saved]) .rate-track g:nth-child(2) {
+    animation-delay: 85ms;
+  }
+
+  .log-form:has([data-saved]) .rate-track g:nth-child(3) {
+    animation-delay: 170ms;
+  }
+
+  .log-form:has([data-saved]) .rate-track g:nth-child(4) {
+    animation-delay: 255ms;
+  }
+
+  .log-form:has([data-saved]) .rate-track g:nth-child(5) {
+    animation-delay: 340ms;
+  }
+
+  @keyframes fill-in {
+    from {
+      clip-path: inset(-10% 100% -10% -10%);
+    }
+  }
+}

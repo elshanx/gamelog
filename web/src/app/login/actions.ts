@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { login } from "@/lib/auth";
 import { failedForm, toFormState, type FormState } from "@/lib/form-state";
+import { returnPath } from "@/lib/return-path";
 import { parseLogin } from "@/lib/validation";
 
 export async function loginAction(_state: FormState, formData: FormData): Promise<FormState> {
@@ -16,5 +17,5 @@ export async function loginAction(_state: FormState, formData: FormData): Promis
     return toFormState(error, formData);
   }
   revalidatePath("/", "layout");
-  redirect("/");
+  redirect(returnPath(formData.get("next")) ?? "/");
 }

@@ -3,7 +3,14 @@
 import { useFormStatus } from "react-dom";
 import { likeLogAction } from "@/app/actions";
 
-type GgButtonProps = { logId: number; count: number; liked: boolean; canGive: boolean; name: string };
+type GgButtonProps = {
+  logId: number;
+  count: number;
+  liked: boolean;
+  canGive: boolean;
+  name: string;
+  returnTo?: string;
+};
 
 const PILL = "inline-flex min-h-11 items-center gap-2 rounded-full px-5 tabular-nums";
 
@@ -38,7 +45,7 @@ function GgToggle({ count, liked, name }: Pick<GgButtonProps, "count" | "liked" 
   );
 }
 
-export function GgButton({ logId, count, liked, canGive, name }: GgButtonProps) {
+export function GgButton({ logId, count, liked, canGive, name, returnTo }: GgButtonProps) {
   if (!canGive) {
     return (
       <p className={`${PILL} px-0 text-mute`}>
@@ -48,7 +55,7 @@ export function GgButton({ logId, count, liked, canGive, name }: GgButtonProps) 
     );
   }
   return (
-    <form action={likeLogAction.bind(null, logId, !liked)} className="flex">
+    <form action={likeLogAction.bind(null, logId, !liked, returnTo)} className="flex">
       <GgToggle count={count} liked={liked} name={name} />
     </form>
   );

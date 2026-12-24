@@ -67,6 +67,28 @@ describe("saveLogAction", () => {
     });
     expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
+
+  it.each([new ApiError(500, "internal", "boom"), new TypeError("fetch failed")])(
+    "keeps the typed values when the save fails with %s",
+    async (failure) => {
+      mockSaveLog.mockRejectedValue(failure);
+
+      const state = await saveLogAction("zelda", initial, form({ status: "played", rating: "", review: "long" }));
+
+      expect(state).toEqual({
+        error: "Could not save just now. Your text is still here, so try again.",
+        values: { status: "played", rating: "", review: "long" },
+      });
+    },
+  );
+
+  it("sends an expired session to log in and back to the game", async () => {
+    mockSaveLog.mockRejectedValue(new ApiError(401, "unauthorized", "expired"));
+
+    await expect(
+      saveLogAction("zelda", initial, form({ status: "played", rating: "", review: "" })),
+    ).rejects.toMatchObject({ digest: expect.stringContaining("/login?next=%2Fgames%2Fzelda") });
+  });
 });
 
 describe("removeLogAction", () => {
@@ -75,6 +97,15 @@ describe("removeLogAction", () => {
 
     expect(mockRemoveLog).toHaveBeenCalledWith("zelda");
     expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
+  });
+
+  it("reports a failed removal", async () => {
+    mockRemoveLog.mockRejectedValue(new ApiError(500, "internal", "boom"));
+
+    await expect(removeLogAction("zelda")).resolves.toEqual({
+      error: "Could not remove it just now. Try again.",
+    });
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
   });
 
   it("rejects an invalid slug", async () => {

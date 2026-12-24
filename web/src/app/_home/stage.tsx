@@ -2,16 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { Backdrop } from "@/components/backdrop";
 import { ThemeStyle } from "@/components/theme-style";
+import { backdropFor, preloadBackdrop } from "@/lib/backdrop-image";
 import { formatHearts } from "@/lib/log";
 import type { Lane, StageEntry, StageLanes } from "@/lib/stage";
-import { Backdrop } from "./backdrop";
-import { backdropFor, preloadBackdrop } from "./backdrop-image";
+import { useLayers } from "@/lib/use-layers";
 import { Dock } from "./dock";
 import { LANE_NAMES, LaneBar } from "./lane-bar";
 import { EMPTY_LANES, EmptyDock, LaneEmpty } from "./lane-empty";
 import { Spotlight } from "./spotlight";
-import { useLayers } from "./use-layers";
 import { useStage } from "./use-stage";
 import { useLaneRefocus, useStageControls, useSwipe } from "./use-stage-controls";
 

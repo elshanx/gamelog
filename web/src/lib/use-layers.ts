@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { BackdropSource } from "./backdrop-image";
+import type { BackdropSource } from "@/lib/backdrop-image";
 
 export type Layer = BackdropSource & { seq: number; ready: boolean };
 

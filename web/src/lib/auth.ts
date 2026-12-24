@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, apiWithHeaders, getCurrentUser, type User } from "@/lib/api";
 import type { components } from "@/lib/api-types.gen";
+import { returnPath } from "@/lib/return-path";
 
 const SESSION_COOKIE = "session";
 
@@ -66,6 +67,6 @@ export async function requireUser(): Promise<User> {
   return user;
 }
 
-export async function redirectIfSignedIn(): Promise<void> {
-  if (await getCurrentUser()) redirect("/");
+export async function redirectIfSignedIn(next?: string | null): Promise<void> {
+  if (await getCurrentUser()) redirect(returnPath(next) ?? "/");
 }

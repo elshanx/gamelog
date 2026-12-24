@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { initials } from "@/lib/format";
 
-const SIZES = { s: "size-6.5 text-[0.625rem]", m: "size-11 text-sm" };
+const SIZES = { s: "size-6.5 text-[0.625rem]", m: "size-11 text-sm", l: "size-13 text-base" };
 
 type AvatarProps = { name: string; src: string; size: keyof typeof SIZES; className?: string };
 

@@ -1,59 +1,86 @@
 "use client";
 
-import { ChoiceGroup, type Choice } from "@/components/choice-group";
-import { TextAreaField } from "@/components/field";
+import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FormError } from "@/components/form-error";
-import { StatusMark } from "@/components/status-mark";
-import { SubmitButton } from "@/components/submit-button";
-import type { FormAction } from "@/lib/form-state";
-import { isTopScore, LOG_STATUSES, RATING_OPTIONS } from "@/lib/log";
-import type { Log } from "@/lib/social";
-import { useFormAction } from "@/lib/use-form-action";
-import { MAX_REVIEW_LENGTH } from "@/lib/validation";
+import { formatDate } from "@/lib/format";
+import type { SavedLog } from "./draft";
+import { HeartInput } from "./heart-input";
+import { ReviewField, SaveButton } from "./log-fields";
+import { RemoveLog } from "./remove-log";
+import { StatusPicker } from "./status-picker";
+import { useDraft } from "./use-draft";
+import { useLogActions } from "./use-log-actions";
 
-const STATUS_CHOICES: Choice[] = LOG_STATUSES.map((status) => ({
-  value: status,
-  label: (
-    <span className="capitalize">
-      <StatusMark status={status} />
-    </span>
-  ),
-}));
+type LogFormProps = { slug: string; name: string; draftKey: string; log: SavedLog };
 
-const RATING_CHOICES: Choice[] = [
-  ...RATING_OPTIONS.map(({ value, label }) => ({ value: String(value), label, top: isTopScore(value) })),
-  { value: "", label: "No score", wide: true },
-];
+const PICK_STATUS = "Choose Played, Playing or Backlog first.";
 
-type LogFormProps = { action: FormAction; log: Log | null };
+const neverChanges = () => () => undefined;
 
-export function LogForm({ action, log }: LogFormProps) {
-  const { error, formAction, keptValue } = useFormAction(action);
+function stateLine(log: SavedLog, dirty: boolean): string {
+  if (dirty) return log ? "Unsaved changes" : "Not saved yet";
+  return log ? `In your diary since ${formatDate(log.createdAt)}` : "";
+}
+
+export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
+  const id = useId();
+  const hydrated = useSyncExternalStore(neverChanges, () => true, () => false);
+  const { values, dirty, stale, edit, discard } = useDraft(draftKey, log);
+  const { error, done, pending, run } = useLogActions(slug, draftKey, log);
+  const [unpicked, setUnpicked] = useState(false);
+  const saved = done?.type === "save" && !dirty;
+  const removed = done?.type === "remove" && !log;
+  const backlog = values.status === "backlog";
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    if (!values.status) {
+      setUnpicked(true);
+      event.currentTarget.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+      return;
+    }
+    run({ type: "save", values });
+  }
+
   return (
-    <form action={formAction} className="space-y-4">
-      <ChoiceGroup
-        legend="Status"
-        name="status"
-        choices={STATUS_CHOICES}
-        defaultValue={keptValue("status", log?.status ?? "played")}
-        columns="grid-cols-3"
-      />
-      <ChoiceGroup
-        legend="Rating (out of 5)"
-        name="rating"
-        choices={RATING_CHOICES}
-        defaultValue={keptValue("rating", String(log?.rating ?? ""))}
-        columns="grid-cols-6"
-      />
-      <TextAreaField
-        label="Review"
-        name="review"
-        defaultValue={keptValue("review", log?.review)}
-        maxLength={MAX_REVIEW_LENGTH}
-        rows={4}
-      />
-      <FormError message={error} />
-      <SubmitButton pendingLabel="Saving">{log ? "Update log" : "Save log"}</SubmitButton>
-    </form>
+    <>
+      <form className="log-form" aria-labelledby={`${id}-title`} onSubmit={submit}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id={`${id}-title`} className="display text-2xl">
+            Your log
+          </h2>
+          <p className="text-sm text-mute">{stateLine(log, dirty)}</p>
+        </div>
+        {stale && (
+          <div role="status" className="log-notice">
+            <p>Your saved log changed somewhere else. This is your unsaved draft.</p>
+            <button type="button" className="link min-h-11 cursor-pointer font-semibold" onClick={discard}>
+              Use the saved one
+            </button>
+          </div>
+        )}
+        <StatusPicker
+          value={values.status}
+          onChange={(status) => {
+            setUnpicked(false);
+            edit({ status });
+          }}
+        />
+        <HeartInput
+          value={values.rating}
+          disabled={backlog}
+          onChange={(rating) => edit({ rating, status: values.status ?? (rating ? "played" : null) })}
+        />
+        <ReviewField id={`${id}-review`} value={values.review} onChange={(review) => edit({ review })} />
+        <FormError message={unpicked && !values.status ? PICK_STATUS : error} />
+        <SaveButton pending={pending} saved={saved} existing={log !== null} ready={hydrated} />
+        <p role="status" className="log-note">
+          {saved && `${name} is in your diary.`}
+          {removed && `${name} is out of your diary.`}
+        </p>
+      </form>
+      {log && <RemoveLog pending={pending} onRemove={() => run({ type: "remove" })} />}
+    </>
   );
 }
