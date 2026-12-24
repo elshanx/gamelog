@@ -13,3 +13,5 @@
 - Search redesign: when search is unavailable, keep the search box and show the message inline. Today the whole page is replaced by an error.
 - Home lists show 20 games with no sign of more. Load more or link to the shelf.
 - Name the pages: home, profile and search are all titled "gamelog". Name the unfollow button for what it does.
+- Rare hydration warning (attribute mismatch) seen twice around login, both just after a dev server restart. Not reproduced since. Capture the full message if it returns.
+- One player who logs many games in a row fills the whole Friends list on home. Group or limit logs per player.
