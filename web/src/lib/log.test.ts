@@ -1,6 +1,6 @@
-import { formatStars, isLogStatus, isTopScore, RATING_OPTIONS, recentScores, showsAverage } from "@/lib/log";
+import { formatHearts, heartFills, isLogStatus, isTopScore, RATING_OPTIONS, recentScores, showsAverage } from "@/lib/log";
 
-describe("formatStars", () => {
+describe("formatHearts", () => {
   it.each([
     [1, "0.5"],
     [2, "1"],
@@ -8,7 +8,18 @@ describe("formatStars", () => {
     [10, "5"],
     [7.4, "3.7"],
   ])("formats %d as %s", (rating, expected) => {
-    expect(formatStars(rating)).toBe(expected);
+    expect(formatHearts(rating)).toBe(expected);
+  });
+});
+
+describe("heartFills", () => {
+  it.each([
+    [1, [0.5, 0, 0, 0, 0]],
+    [2, [1, 0, 0, 0, 0]],
+    [7, [1, 1, 1, 0.5, 0]],
+    [10, [1, 1, 1, 1, 1]],
+  ])("fills the hearts for %d", (rating, expected) => {
+    expect(heartFills(rating)).toEqual(expected);
   });
 });
 

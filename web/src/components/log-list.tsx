@@ -1,28 +1,29 @@
 import Link from "next/link";
 import { buttonClass } from "@/components/class-names";
-import { LogEntry } from "@/components/log-entry";
-import type { LogPage } from "@/lib/social";
+import { LogEntry, type LogEntryProps } from "@/components/log-entry";
+import type { Log, LogPage } from "@/lib/social";
 
-type LogListProps = {
-  page: LogPage;
-  olderHref: string | null;
-  emptyMessage: string;
-  showUser: boolean;
-  showGame: boolean;
-  canLike: boolean;
-};
+type RowProps = Omit<LogEntryProps, "log" | "eagerCover">;
+
+export function LogRows({ logs, eagerFirst, ...entryProps }: RowProps & { logs: Log[]; eagerFirst?: boolean }) {
+  return (
+    <ul className="divide-y divide-rule">
+      {logs.map((log, index) => (
+        <li key={log.id}>
+          <LogEntry log={log} eagerCover={eagerFirst && index === 0} {...entryProps} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+type LogListProps = RowProps & { page: LogPage; olderHref: string | null; emptyMessage: string };
 
 export function LogList({ page, olderHref, emptyMessage, ...entryProps }: LogListProps) {
-  if (page.items.length === 0) return <p className="py-4 text-ink-muted">{emptyMessage}</p>;
+  if (page.items.length === 0) return <p className="py-4 text-mute">{emptyMessage}</p>;
   return (
     <div className="space-y-4">
-      <ul className="divide-y divide-rule border-b border-rule">
-        {page.items.map((log, index) => (
-          <li key={log.id} className="relative isolate before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 hover:before:bg-tint">
-            <LogEntry log={log} eagerCover={index === 0} {...entryProps} />
-          </li>
-        ))}
-      </ul>
+      <LogRows logs={page.items} eagerFirst {...entryProps} />
       {olderHref && (
         <Link href={olderHref} className={buttonClass("secondary")}>
           Older

@@ -1,38 +1,25 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountNav } from "@/components/account-nav";
-import { NavLink } from "@/components/nav-link";
-import { OnPath } from "@/components/on-path";
-import { SearchForm } from "@/components/search-form";
+import { HeartIcon } from "@/components/heart-icon";
 
 export function SiteHeader() {
   return (
-    <header data-tone="blue" className="bg-blue text-white">
+    <header className="absolute inset-x-0 top-0 z-20">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-20 focus:bg-paper focus:px-3 focus:py-2 focus:text-ink"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-field focus:bg-accent focus:px-3 focus:py-2 focus:text-deep"
       >
         Skip to content
       </a>
-      <div className="page-width flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
-        <Link href="/" className="condensed text-3xl">
+      <div className="gutter flex flex-wrap items-center gap-x-1 pt-2 md:h-21 md:flex-nowrap md:gap-x-3 md:pt-0 lg:gap-x-6">
+        <Link href="/" className="display inline-flex min-h-11 items-center text-lg tracking-tight min-[24rem]:text-[1.375rem] md:text-2xl [font-stretch:140%]">
           gamelog
+          <HeartIcon className="-mt-3.5 ml-0.5 w-3 fill-accent stroke-accent" />
         </Link>
-        <OnPath
-          path="/games"
-          match={null}
-          other={
-            <div className="min-w-0 flex-1 md:max-w-xs">
-              <SearchForm id="header-q" tone="header" />
-            </div>
-          }
-        />
-        <nav aria-label="Main" className="-mx-2 flex w-full flex-wrap items-center md:ml-auto md:w-auto">
-          <NavLink href="/games" label="Games" />
-          <Suspense fallback={null}>
-            <AccountNav />
-          </Suspense>
-        </nav>
+        <Suspense fallback={null}>
+          <AccountNav />
+        </Suspense>
       </div>
     </header>
   );

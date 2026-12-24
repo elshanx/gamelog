@@ -25,7 +25,7 @@ export function GameFacts({ game }: { game: Game }) {
           .filter(({ detail }) => detail)
           .map(({ term, detail }) => (
             <div key={term} className="border-b border-rule py-1.5">
-              <dt className="text-ink-muted">{term}</dt>
+              <dt className="text-mute">{term}</dt>
               <dd>{detail}</dd>
             </div>
           ))}

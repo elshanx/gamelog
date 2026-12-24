@@ -9,7 +9,7 @@ export function ProfileHeader({ profile, canFollow }: { profile: Profile; canFol
   return (
     <header className="space-y-2">
       <PageTitle>{user.displayName}</PageTitle>
-      <p className="text-ink-muted">@{user.username}</p>
+      <p className="text-mute">@{user.username}</p>
       {user.bio && <p className="max-w-[70ch] whitespace-pre-line wrap-anywhere">{user.bio}</p>}
       <p className="tabular-nums">
         {plural(logCount, "log")}, {plural(followerCount, "follower")}, {followingCount} following

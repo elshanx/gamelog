@@ -10,7 +10,8 @@ type LogPanelProps = { slug: string; log: Log | null; signedIn: boolean };
 
 export function LogPanel({ slug, log, signedIn }: LogPanelProps) {
   return (
-    <Section title="Your log">
+    <div className="rounded-panel bg-panel/94 p-5 sm:p-6">
+      <Section title="Your log">
       {signedIn ? (
         <>
           <LogForm key={log?.updatedAt} action={saveLogAction.bind(null, slug)} log={log} />
@@ -28,5 +29,6 @@ export function LogPanel({ slug, log, signedIn }: LogPanelProps) {
         </Link>
       )}
     </Section>
+    </div>
   );
 }

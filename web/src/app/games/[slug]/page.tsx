@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LogList } from "@/components/log-list";
+import { ClampedText } from "@/components/clamped-text";
 import { PageTitle } from "@/components/page-title";
 import { Section } from "@/components/section";
+import { ThemeStyle } from "@/components/theme-style";
 import { getCurrentUser } from "@/lib/api";
 import { getGame } from "@/lib/games";
 import { firstParam, withQuery } from "@/lib/params";
@@ -12,7 +14,6 @@ import { GameFacts } from "./game-facts";
 import { GameSkeleton } from "./game-skeleton";
 import { LogPanel } from "./log-panel";
 import { ScoreStrip } from "./score-strip";
-import { Summary } from "./summary";
 
 type Params = Promise<{ slug: string }>;
 type SearchParams = Promise<{ cursor?: string | string[] }>;
@@ -32,7 +33,8 @@ async function GameDetails({ params, searchParams }: { params: Params; searchPar
   const logs = await getGameLogs(slug, cursor);
   const gamePath = `/games/${encodeURIComponent(slug)}`;
   return (
-    <article className="grid items-start gap-8 lg:grid-cols-[13rem_minmax(0,1fr)_20.5rem] lg:grid-rows-[auto_1fr]">
+    <article className="page-frame grid items-start gap-8 lg:grid-cols-[13rem_minmax(0,1fr)_20.5rem] lg:grid-rows-[auto_1fr]">
+      <ThemeStyle theme={game.theme} />
       <header className="space-y-4 lg:col-start-2 lg:row-start-1">
         <PageTitle>{game.name}</PageTitle>
         <ScoreStrip logs={cursor ? [] : logs.items} stats={game.stats} />
@@ -44,7 +46,11 @@ async function GameDetails({ params, searchParams }: { params: Params; searchPar
         <GameFacts game={game} />
       </div>
       <div className="space-y-8 lg:col-start-2 lg:row-start-2">
-        {game.summary && <Summary text={game.summary} />}
+        {game.summary && (
+          <div className="max-w-[70ch]">
+            <ClampedText text={game.summary} clamp="line-clamp-6" moreLabel="Show full summary" />
+          </div>
+        )}
         <Section title="Reviews and ratings">
           <LogList
             page={logs}

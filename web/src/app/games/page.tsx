@@ -16,7 +16,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
 
 async function Results({ searchParams }: { searchParams: SearchParams }) {
   const query = firstParam((await searchParams).q);
-  if (query === undefined) return <p className="text-ink-muted">Search by title to find a game and log it.</p>;
+  if (query === undefined) return <p className="text-mute">Search by title to find a game and log it.</p>;
 
   let games: GameSummary[];
   try {
@@ -36,7 +36,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
 
 export default function GamesPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="space-y-6">
+    <div className="page-frame space-y-6">
       <PageTitle>Games</PageTitle>
       <div className="max-w-md">
         <Suspense fallback={<SearchForm id="games-q" tone="page" />}>

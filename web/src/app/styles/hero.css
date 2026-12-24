@@ -1,0 +1,123 @@
+@layer components {
+  .stage {
+    position: relative;
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+    min-height: max(100svh, 45rem);
+    padding-top: 6rem;
+  }
+
+  .hero {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 1.125rem;
+    padding-bottom: 1.375rem;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .welcome .hero {
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .hero-title {
+    max-width: min(51rem, 62vw);
+    font-size: min(clamp(3rem, min(calc(10.4rem - var(--len) * 0.27rem), 7.4vw), 6.4rem), min(51rem, 58vw) / (var(--word) * 0.92));
+    line-height: 0.98;
+    overflow-wrap: break-word;
+  }
+
+  .hero-title[data-long] {
+    font-size: clamp(1.875rem, 3.6vw, 3rem);
+    line-height: 1.04;
+  }
+
+  .hero-body {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+  }
+
+  .voice {
+    max-width: 25em;
+    font-size: clamp(1.125rem, 1.75vw, 1.5rem);
+    line-height: 1.42;
+    text-wrap: pretty;
+  }
+
+  .rise {
+    animation: rise 320ms var(--ease-snap) backwards;
+  }
+
+  .rise-late {
+    animation-delay: 40ms;
+  }
+
+  .lane {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--mute);
+    transition: transform 160ms var(--ease-snap);
+  }
+
+  .lane:active {
+    transform: scale(0.97);
+  }
+
+  .lane:hover {
+    color: var(--ink);
+  }
+
+  .lane[aria-current] {
+    background: color-mix(in oklab, var(--ink) 14%, var(--deep));
+    color: var(--ink);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0.001;
+      transform: translateY(12px);
+    }
+  }
+
+  @media (width <= 760px) {
+    .stage {
+      min-height: max(100svh, 43rem);
+      padding-top: 6.75rem;
+    }
+
+    .hero {
+      gap: 0.625rem;
+      padding-bottom: 0.625rem;
+    }
+
+    .hero-title {
+      max-width: 100%;
+      font-size: min(clamp(2.1rem, calc(4.6rem - var(--len) * 0.11rem), 3.5rem), (100vw - 2rem) / (var(--word) * 0.92));
+      font-stretch: 118%;
+    }
+
+    .hero-body {
+      gap: 0.625rem;
+    }
+
+    .voice {
+      font-size: 1.0625rem;
+    }
+
+    .lane {
+      padding-inline: 0.75rem;
+      font-size: 0.875rem;
+    }
+  }
+}

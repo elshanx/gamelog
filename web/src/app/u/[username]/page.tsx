@@ -24,7 +24,7 @@ async function ProfileDetails({ params, searchParams }: { params: Params; search
 
   const basePath = `/u/${encodeURIComponent(profile.user.username)}`;
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="page-frame max-w-3xl space-y-8">
       <ProfileHeader profile={profile} canFollow={viewer !== null && viewer.id !== profile.user.id} />
       <Section title="Diary">
         <StatusTabs basePath={basePath} status={status} />

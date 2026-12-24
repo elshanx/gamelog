@@ -1,0 +1,67 @@
+@layer base {
+  :root {
+    --deep: #040f1b;
+    --panel: #101f2d;
+    --accent: #82adfd;
+    --soft: #c6dafd;
+    --ink: #f1f4fb;
+    --mute: #c2cbdd;
+    color-scheme: dark;
+    accent-color: var(--accent);
+    caret-color: var(--accent);
+    scrollbar-color: color-mix(in oklab, var(--accent) 55%, var(--deep)) var(--deep);
+    transition:
+      --deep 450ms var(--ease-snap),
+      --panel 450ms var(--ease-snap),
+      --accent 450ms var(--ease-snap),
+      --soft 450ms var(--ease-snap),
+      --ink 450ms var(--ease-snap),
+      --mute 450ms var(--ease-snap);
+  }
+
+  body {
+    background: var(--deep);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--deep);
+  }
+
+  ::placeholder {
+    color: var(--mute);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      transition: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 1ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

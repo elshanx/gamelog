@@ -12,3 +12,39 @@ export function formatDate(isoDate: string): string {
 export function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
+
+const DAY = 86_400_000;
+
+const weekdayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" });
+
+function daysAgo(isoDate: string, now: Date): number {
+  return Math.max(0, Math.floor(now.getTime() / DAY) - Math.floor(Date.parse(isoDate) / DAY));
+}
+
+export function relativeDay(isoDate: string, now: Date): string {
+  const days = daysAgo(isoDate, now);
+  if (days === 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days < 7) return `${days} days ago`;
+  return `on ${formatDate(isoDate)}`;
+}
+
+export function dayHeading(isoDate: string, now: Date): string {
+  const days = daysAgo(isoDate, now);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 7) return weekdayFormat.format(new Date(isoDate));
+  return formatDate(isoDate);
+}
+
+export function initials(name: string): string {
+  const words = name.trim().split(/[\s_-]+/u).filter(Boolean);
+  return words
+    .slice(0, 2)
+    .map((word) => [...word][0].toUpperCase())
+    .join("");
+}
+
+export function longestWordLength(text: string): number {
+  return Math.max(...text.split(/[\s-]+/).map((word) => word.length));
+}

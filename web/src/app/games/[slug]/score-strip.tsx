@@ -1,14 +1,19 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ScoreBox } from "@/components/score-box";
+import { Hearts } from "@/components/hearts";
+import { formatHearts, recentScores, showsAverage } from "@/lib/log";
 import { plural } from "@/lib/format";
-import { recentScores, showsAverage } from "@/lib/log";
 import type { GameStats, Log } from "@/lib/social";
 
 function Score({ rating, children }: { rating: number; children: ReactNode }) {
   return (
-    <li className="-ml-0.5 flex max-w-22 min-w-0 flex-1 flex-col gap-1 text-center text-xs">
-      <ScoreBox rating={rating} size="strip" />
+    <li className="flex min-w-0 flex-col items-start gap-1">
+      <span className="flex items-center gap-2">
+        <Hearts rating={rating} size="m" />
+        <span aria-hidden="true" className="display text-base tabular-nums">
+          {formatHearts(rating)}
+        </span>
+      </span>
       {children}
     </li>
   );
@@ -16,25 +21,21 @@ function Score({ rating, children }: { rating: number; children: ReactNode }) {
 
 export function ScoreStrip({ logs, stats }: { logs: Log[]; stats: GameStats }) {
   if (stats.averageRating === null) {
-    return <p className="border-y border-rule py-3 text-ink-muted">No scores yet. Nobody has rated this game.</p>;
+    return <p className="text-mute">No scores yet. Nobody has rated this game.</p>;
   }
   const scores = recentScores(logs);
   return (
-    <ul aria-label="Scores" className="flex items-start pl-0.5">
+    <ul aria-label="Scores" className="flex flex-wrap items-start gap-x-8 gap-y-4 text-sm">
       {scores.map(({ id, rating, user }) => (
         <Score key={id} rating={rating}>
-          <Link href={`/u/${encodeURIComponent(user.username)}`} className="link line-clamp-2 px-1 wrap-anywhere">
+          <Link href={`/u/${encodeURIComponent(user.username)}`} className="link max-w-32 wrap-anywhere">
             {user.displayName}
           </Link>
         </Score>
       ))}
       {showsAverage(scores.length, stats.ratingCount) && (
         <Score rating={stats.averageRating}>
-          <span className="px-1 font-semibold tabular-nums">
-            Average
-            <br />
-            {plural(stats.ratingCount, "rating")}
-          </span>
+          <span className="font-semibold tabular-nums">Average, {plural(stats.ratingCount, "rating")}</span>
         </Score>
       )}
     </ul>

@@ -1,56 +1,47 @@
-import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
-import { buttonClass } from "@/components/class-names";
-import { LogList } from "@/components/log-list";
-import { PageTitle } from "@/components/page-title";
-import { EntrySkeletons } from "@/components/skeleton";
-import { getCurrentUser } from "@/lib/api";
-import { firstParam, withQuery } from "@/lib/params";
-import { getFeed } from "@/lib/social";
+import { getCurrentUser, type User } from "@/lib/api";
+import { firstParam } from "@/lib/params";
+import { getFeed, getUserLogs } from "@/lib/social";
+import { stageEntries } from "@/lib/stage";
+import { Feed } from "./_home/feed";
+import { Stage } from "./_home/stage";
+import { StageSkeleton } from "./_home/stage-skeleton";
+import { Welcome } from "./_home/welcome";
 
 type SearchParams = Promise<{ cursor?: string | string[] }>;
 
-function Welcome() {
+async function Diary({ user, cursor }: { user: User; cursor: string | undefined }) {
+  await connection();
+  const [feed, playing, backlog, olderPage] = await Promise.all([
+    getFeed(),
+    getUserLogs(user.username, { status: "playing" }),
+    getUserLogs(user.username, { status: "backlog" }),
+    cursor ? getFeed(cursor) : null,
+  ]);
+  const now = new Date();
+  const lanes = {
+    friends: stageEntries(feed.items, { now, own: false }),
+    playing: stageEntries(playing.items, { now, own: true, friendLogs: feed.items }),
+    backlog: stageEntries(backlog.items, { now, own: true, friendLogs: feed.items }),
+  };
+  const hasLatest = feed.items.length > 0;
   return (
-    <div className="max-w-2xl space-y-6 py-8">
-      <PageTitle>Log the games you play, score and review them, and see what the people you follow are playing.</PageTitle>
-      <div className="flex flex-wrap gap-3">
-        <Link href="/signup" className={buttonClass("primary")}>
-          Sign up
-        </Link>
-        <Link href="/login" className={buttonClass("secondary")}>
-          Log in
-        </Link>
-      </div>
-    </div>
+    <>
+      <Stage lanes={lanes} hasLatest={hasLatest} />
+      {hasLatest && <Feed page={olderPage ?? feed} now={now} older={cursor !== undefined} />}
+    </>
   );
 }
 
 async function Content({ searchParams }: { searchParams: SearchParams }) {
   const [user, { cursor }] = await Promise.all([getCurrentUser(), searchParams]);
-  if (!user) return <Welcome />;
-
-  const page = await getFeed(firstParam(cursor));
-  return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <PageTitle>Feed</PageTitle>
-      <div className="border-t-2 border-ink">
-        <LogList
-          page={page}
-          olderHref={page.nextCursor && withQuery("/", { cursor: page.nextCursor })}
-          emptyMessage="Nothing here yet. Follow people or log a game."
-          showUser
-          showGame
-          canLike
-        />
-      </div>
-    </div>
-  );
+  return user ? <Diary user={user} cursor={firstParam(cursor)} /> : <Welcome />;
 }
 
 export default function Home({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <Suspense fallback={<EntrySkeletons />}>
+    <Suspense fallback={<StageSkeleton />}>
       <Content searchParams={searchParams} />
     </Suspense>
   );

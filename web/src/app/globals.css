@@ -1,30 +1,78 @@
 @import "tailwindcss";
+@import "./styles/base.css";
+@import "./styles/stage.css";
+@import "./styles/hero.css";
+@import "./styles/dock.css";
+
+@property --deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #040f1b;
+}
+
+@property --panel {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #101f2d;
+}
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #82adfd;
+}
+
+@property --soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c6dafd;
+}
+
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f1f4fb;
+}
+
+@property --mute {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c2cbdd;
+}
 
 @theme {
   --color-*: initial;
-  --color-white: #ffffff;
-  --color-paper: #fbfbfc;
-  --color-ink: #141416;
-  --color-ink-muted: #54565c;
-  --color-rule: #d5d6da;
-  --color-tint: #e9effb;
-  --color-blue: #2b59c3;
-  --color-blue-deep: #1d418f;
-  --color-red: #d8261c;
+  --color-danger: #ff9b92;
+  --radius-field: 12px;
+  --radius-cover: 14px;
+  --radius-panel: 20px;
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-archivo), sans-serif;
+  --color-deep: var(--deep);
+  --color-panel: var(--panel);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-rule: color-mix(in oklab, var(--ink) 14%, transparent);
+  --color-tint: color-mix(in oklab, var(--ink) 9%, transparent);
+  --font-sans: var(--font-onest), sans-serif;
+  --font-display: var(--font-anybody), sans-serif;
 }
 
-@utility condensed {
-  font-stretch: 75%;
-  font-weight: 800;
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 128%;
+  letter-spacing: -0.022em;
   line-height: 1.05;
 }
 
 @utility page-width {
   margin-inline: auto;
+  width: 100%;
   max-width: 68.75rem;
   padding-inline: 1rem;
 
@@ -33,12 +81,31 @@
   }
 }
 
+@utility page-frame {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 68.75rem;
+  padding: 8.25rem 1rem 4rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 48rem) {
+    padding-top: 7rem;
+  }
+}
+
+@utility gutter {
+  padding-inline: clamp(1rem, 3.6vw, 3.5rem);
+}
+
 @utility link {
-  color: var(--color-blue);
+  color: var(--soft);
   text-decoration-line: underline;
 
   &:hover {
-    color: var(--color-blue-deep);
+    color: var(--accent);
   }
 }
 
@@ -46,53 +113,8 @@
   text-underline-offset: 0.15em;
 
   &:hover {
-    color: var(--color-blue);
     text-decoration-line: underline;
-  }
-}
-
-@layer base {
-  :root {
-    color-scheme: light;
-    accent-color: var(--color-blue);
-    caret-color: var(--color-blue);
-  }
-
-  body {
-    background: var(--color-paper);
-    color: var(--color-ink);
-  }
-
-  a {
-    text-underline-offset: 0.2em;
-  }
-
-  h1,
-  h2,
-  h3 {
-    text-wrap: balance;
-  }
-
-  ::selection {
-    background: var(--color-blue);
-    color: var(--color-white);
-  }
-
-  ::placeholder {
-    color: var(--color-ink-muted);
-  }
-
-  :focus-visible {
-    outline: 3px solid var(--color-blue);
-    outline-offset: 2px;
-  }
-
-  [data-tone="blue"] :focus-visible {
-    outline-color: var(--color-white);
-  }
-
-  [data-tone="blue"] ::selection {
-    background: var(--color-white);
-    color: var(--color-blue);
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
   }
 }

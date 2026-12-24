@@ -3,23 +3,23 @@ import { GameCover } from "@/components/game-cover";
 import { Bar, Loading } from "@/components/skeleton";
 import type { GameSummary } from "@/lib/games";
 
-const GRID = "grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 lg:grid-cols-6";
+const GRID = "grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-4 lg:grid-cols-6";
 
 export function GameGrid({ games }: { games: GameSummary[] }) {
   return (
-    <ul className={`${GRID} border-t-2 border-ink pt-4`}>
+    <ul className={GRID}>
       {games.map(({ id, slug, name, coverUrl, releaseYear }, index) => (
         <li key={id}>
-          <Link href={`/games/${slug}`} className="group flex h-full flex-col gap-1 hover:bg-tint">
+          <Link href={`/games/${slug}`} className="group flex h-full flex-col gap-1.5 rounded-cover">
             <GameCover
               name={name}
               coverUrl={coverUrl}
               sizes="(min-width: 64rem) 11rem, 33vw"
-              className="w-full"
+              className="w-full transition-transform duration-200 ease-snap group-hover:-translate-y-1.5"
               eager={index < 6}
             />
-            <span className="condensed text-lg wrap-anywhere group-hover:text-blue group-hover:underline">{name}</span>
-            {releaseYear !== null && <span className="text-sm text-ink-muted tabular-nums">{releaseYear}</span>}
+            <span className="display text-base wrap-anywhere group-hover:underline">{name}</span>
+            {releaseYear !== null && <span className="text-sm text-mute tabular-nums">{releaseYear}</span>}
           </Link>
         </li>
       ))}

@@ -2,7 +2,7 @@ import { Bar, FormSkeleton, Loading } from "@/components/skeleton";
 
 export function GameSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)_20.5rem]">
+    <div className="page-frame grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)_20.5rem]">
       <div className="lg:col-start-2 lg:row-start-1">
         <Loading>
           <div className="space-y-4">

@@ -1,61 +1,84 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import { Avatar } from "@/components/avatar";
+import { ClampedText } from "@/components/clamped-text";
 import { DateText } from "@/components/date-text";
 import { GameCover } from "@/components/game-cover";
-import { LikeControl } from "@/components/like-control";
-import { ScoreBox } from "@/components/score-box";
+import { GgButton } from "@/components/gg-button";
+import { Hearts } from "@/components/hearts";
 import { StatusMark } from "@/components/status-mark";
 import type { Log } from "@/lib/social";
+import { STATUS_VERB } from "@/lib/stage";
+import { safeTheme } from "@/lib/theme";
 
-type LogEntryProps = {
+export type LogEntryProps = {
   log: Log;
   showUser: boolean;
   showGame: boolean;
   canLike: boolean;
-  eagerCover: boolean;
+  eagerCover?: boolean;
+  compact?: boolean;
 };
 
-export function LogEntry({ log, showUser, showGame, canLike, eagerCover }: LogEntryProps) {
+export function LogEntry({ log, showUser, showGame, canLike, eagerCover, compact }: LogEntryProps) {
   const { id, status, rating, review, createdAt, likeCount, likedByViewer, user, game } = log;
+  const gameHref = `/games/${encodeURIComponent(game.slug)}`;
   const player = (
-    <Link href={`/u/${encodeURIComponent(user.username)}`} className="title-link">
+    <Link href={`/u/${encodeURIComponent(user.username)}`} className="title-link font-bold text-ink">
       {user.displayName}
     </Link>
   );
   return (
-    <article className="flex items-start gap-3 py-4 sm:gap-4">
+    <article
+      className="group flex flex-wrap items-start gap-x-4 gap-y-3 py-4.5 sm:flex-nowrap sm:gap-x-5"
+      style={{ "--heart": safeTheme(game.theme).accent } as CSSProperties}
+    >
       {showGame && (
-        <GameCover
-          name={game.name}
-          coverUrl={game.coverUrl}
-          sizes="4rem"
-          className="w-12 shrink-0 sm:w-16"
-          eager={eagerCover}
-        />
+        <Link href={gameHref} tabIndex={-1} aria-hidden="true" className="shrink-0">
+          <GameCover
+            name={game.name}
+            coverUrl={game.coverUrl}
+            sizes="5rem"
+            className="block w-15 transition-transform duration-200 ease-snap group-hover:-translate-y-1 group-hover:-rotate-3 sm:w-19"
+            eager={eagerCover}
+          />
+        </Link>
       )}
-      <div className="min-w-0 flex-1 space-y-2">
-        <div>
-          <h3 className="condensed text-xl wrap-anywhere sm:text-2xl">
-            {showGame ? (
-              <Link href={`/games/${encodeURIComponent(game.slug)}`} className="title-link">
-                {game.name}
-              </Link>
-            ) : (
-              player
-            )}
-          </h3>
-          <p className="text-sm text-ink-muted">
-            {showGame && showUser && (
-              <>
-                <span className="font-semibold text-ink">{player}</span>,{" "}
-              </>
-            )}
-            <StatusMark status={status} />, <DateText value={createdAt} />
-          </p>
-        </div>
-        {review && <p className="max-w-[70ch] whitespace-pre-line wrap-anywhere">{review}</p>}
-        <LikeControl logId={id} count={likeCount} liked={likedByViewer} canLike={canLike} />
+      <div className={`min-w-0 flex-1 ${showGame ? "basis-[calc(100%-5rem)]" : "basis-full"} sm:basis-0`}>
+        <h3 className="display text-xl wrap-anywhere">
+          {showGame ? (
+            <Link href={gameHref} className="title-link">
+              {game.name}
+            </Link>
+          ) : (
+            player
+          )}
+        </h3>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.9375rem] text-mute">
+          {showUser && showGame ? (
+            <>
+              <Avatar name={user.displayName} src={user.avatarUrl} size="s" />
+              <span>
+                {player} {STATUS_VERB[status]}
+              </span>
+            </>
+          ) : (
+            <span className="capitalize">
+              <StatusMark status={status} />
+            </span>
+          )}
+          {rating !== null && <Hearts rating={rating} size="s" />}
+          {!compact && <DateText value={createdAt} />}
+        </p>
+        {review && (
+          <div className="mt-1.5 max-w-[62ch]">
+            {compact ? <ClampedText text={review} clamp="line-clamp-3" /> : <p className="wrap-anywhere whitespace-pre-line">{review}</p>}
+          </div>
+        )}
       </div>
-      {rating !== null && <ScoreBox rating={rating} size="entry" />}
+      <div className={showGame ? "ml-19 sm:ml-0" : ""}>
+        <GgButton logId={id} count={likeCount} liked={likedByViewer} canGive={canLike} name={user.displayName} />
+      </div>
     </article>
   );
 }

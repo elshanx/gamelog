@@ -25,7 +25,7 @@ export function Field({ label, name, ...input }: Named & InputHTMLAttributes<HTM
 export function TextAreaField({ label, name, ...textarea }: Named & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <FieldShell name={name} label={label}>
-      <textarea {...textarea} id={name} name={name} className={`${fieldClass} py-2`} />
+      <textarea {...textarea} id={name} name={name} className={`${fieldClass} py-2.5`} />
     </FieldShell>
   );
 }

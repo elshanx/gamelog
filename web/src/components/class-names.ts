@@ -1,13 +1,11 @@
 const BUTTON_BASE =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 font-semibold disabled:cursor-progress disabled:opacity-60";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-transform duration-150 ease-snap active:scale-97 disabled:cursor-progress disabled:opacity-60";
 
 const BUTTON_VARIANTS = {
-  primary:
-    "border border-blue bg-blue px-4 text-white hover:border-blue-deep hover:bg-blue-deep active:bg-ink",
-  secondary: "border border-ink px-4 hover:bg-tint active:bg-rule",
-  quiet: "min-w-11 px-2 text-sm text-ink-muted tabular-nums hover:text-blue active:bg-tint",
-  inverse: "border border-white px-3 text-white hover:bg-blue-deep active:bg-ink",
-  nav: "px-2 text-white decoration-2 underline-offset-8 hover:bg-blue-deep active:bg-ink aria-[current=page]:underline",
+  primary: "bg-accent px-6 font-bold text-deep hover:bg-soft",
+  secondary: "bg-panel/92 px-5 text-ink ring-1 ring-rule ring-inset hover:bg-panel",
+  quiet: "bg-deep/85 px-4 text-sm text-ink hover:bg-panel",
+  nav: "px-3 text-sm text-ink hover:bg-tint sm:px-4 aria-[current=page]:bg-ink aria-[current=page]:font-bold aria-[current=page]:text-deep",
 };
 
 export type ButtonVariant = keyof typeof BUTTON_VARIANTS;
@@ -16,4 +14,4 @@ export function buttonClass(variant: ButtonVariant): string {
   return `${BUTTON_BASE} ${BUTTON_VARIANTS[variant]}`;
 }
 
-export const fieldClass = "min-h-11 w-full border border-ink bg-white px-3 text-ink";
+export const fieldClass = "min-h-11 w-full rounded-field bg-deep/80 px-3 text-ink ring-1 ring-ink/40 ring-inset";
