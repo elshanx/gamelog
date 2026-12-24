@@ -1,15 +1,18 @@
+import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCurrentUser, type User } from "@/lib/api";
 import { firstParam } from "@/lib/params";
 import { getFeed, getSpotlight, getUserLogs } from "@/lib/social";
-import { stageEntries } from "@/lib/stage";
+import { seeAllLinks, stageEntries } from "@/lib/stage";
 import { Feed } from "./_home/feed";
 import { Stage } from "./_home/stage";
 import { StageSkeleton } from "./_home/stage-skeleton";
 import { Welcome } from "./_home/welcome";
 
 type SearchParams = Promise<{ cursor?: string | string[] }>;
+
+export const metadata: Metadata = { title: "gamelog · your friends’ game diary" };
 
 async function Diary({ user, cursor }: { user: User; cursor: string | undefined }) {
   await connection();
@@ -27,9 +30,10 @@ async function Diary({ user, cursor }: { user: User; cursor: string | undefined 
     backlog: stageEntries(backlog.items, { now, own: true, friendLogs: feed.items }),
   };
   const hasLatest = feed.items.length > 0;
+  const seeAll = seeAllLinks(user.username, { playing: playing.nextCursor, backlog: backlog.nextCursor });
   return (
     <>
-      <Stage lanes={lanes} hasLatest={hasLatest} />
+      <Stage lanes={lanes} hasLatest={hasLatest} seeAll={seeAll} />
       {hasLatest && <Feed page={olderPage ?? feed} now={now} older={cursor !== undefined} />}
     </>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { ClampedText } from "@/components/clamped-text";
+import { SourceBackdrop } from "@/components/source-backdrop";
 import { ThemeStyle } from "@/components/theme-style";
 import { getCurrentUser } from "@/lib/api";
 import { backdropFor } from "@/lib/backdrop-image";
@@ -11,7 +12,6 @@ import { getGameLogs, type LogPage } from "@/lib/social";
 import { BoxBack } from "./box-back";
 import { CaseStage } from "./case-stage";
 import { Community } from "./community";
-import { GameBackdrop } from "./game-backdrop";
 import { GameHead } from "./game-head";
 import { boxQuotes, gameMetadata } from "./game-info";
 import { GameSkeleton } from "./game-skeleton";
@@ -46,7 +46,7 @@ async function GameScreen({ params, searchParams }: Props) {
   return (
     <>
       <ThemeStyle theme={theme} />
-      <GameBackdrop source={backdropFor(game)} />
+      <SourceBackdrop source={backdropFor(game)} />
       <div className="game-top gutter">
         <GameHead game={game} />
         <div className="game-stage">

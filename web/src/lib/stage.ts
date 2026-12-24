@@ -1,5 +1,6 @@
 import { dayHeading, relativeDay } from "@/lib/format";
 import type { LogStatus } from "@/lib/log";
+import { profilePath } from "@/lib/params";
 import type { Log } from "@/lib/social";
 
 export const LANES = ["friends", "playing", "backlog"] as const;
@@ -60,6 +61,16 @@ export function groupByDay(logs: Log[], now: Date): { day: string; logs: Log[] }
     else groups.push({ day, logs: [log] });
   }
   return groups;
+}
+
+export type SeeAllLinks = Partial<Record<Lane, string>>;
+
+export function seeAllLinks(username: string, cursors: { playing: string | null; backlog: string | null }): SeeAllLinks {
+  const shelf = profilePath(username);
+  return {
+    playing: cursors.playing ? `${shelf}#now-playing` : undefined,
+    backlog: cursors.backlog ? `${shelf}#backlog` : undefined,
+  };
 }
 
 export type StageKeyContext = { onDock: boolean; onBody: boolean; visible: boolean; blocked: boolean };

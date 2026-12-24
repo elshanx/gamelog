@@ -8,12 +8,13 @@ type SubmitButtonProps = {
   children: ReactNode;
   pendingLabel: string;
   variant?: ButtonVariant;
+  label?: string;
 };
 
-export function SubmitButton({ children, pendingLabel, variant = "primary" }: SubmitButtonProps) {
+export function SubmitButton({ children, pendingLabel, variant = "primary", label }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={buttonClass(variant)}>
+    <button type="submit" disabled={pending} aria-label={pending ? undefined : label} className={buttonClass(variant)}>
       {pending ? pendingLabel : children}
     </button>
   );

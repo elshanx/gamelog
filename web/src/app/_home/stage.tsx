@@ -6,7 +6,7 @@ import { Backdrop } from "@/components/backdrop";
 import { ThemeStyle } from "@/components/theme-style";
 import { backdropFor, preloadBackdrop } from "@/lib/backdrop-image";
 import { formatHearts } from "@/lib/log";
-import type { Lane, StageEntry, StageLanes } from "@/lib/stage";
+import type { Lane, SeeAllLinks, StageEntry, StageLanes } from "@/lib/stage";
 import { useLayers } from "@/lib/use-layers";
 import { Dock } from "./dock";
 import { LANE_NAMES, LaneBar } from "./lane-bar";
@@ -23,7 +23,7 @@ function announcement(lane: Lane, entry: StageEntry | undefined): string {
   return `${log.game.name}, ${by}${score}`;
 }
 
-export function Stage({ lanes, hasLatest }: { lanes: StageLanes; hasLatest: boolean }) {
+export function Stage({ lanes, hasLatest, seeAll }: { lanes: StageLanes; hasLatest: boolean; seeAll: SeeAllLinks }) {
   const { lane, search, entries, index, entry, select, move, showLane, moveLane } = useStage(lanes);
   const { layers, shown, markReady, settle } = useLayers(backdropFor(entry?.log.game));
   const router = useRouter();
@@ -52,7 +52,7 @@ export function Stage({ lanes, hasLatest }: { lanes: StageLanes; hasLatest: bool
       <div className="hero gutter" {...swipe}>
         {entry ? <Spotlight key={entry.log.id} entry={entry} /> : <LaneEmpty lane={lane} />}
       </div>
-      <LaneBar lane={lane} search={search} padConnected={padConnected} hasLatest={hasLatest} onLane={showLane} />
+      <LaneBar lane={lane} search={search} padConnected={padConnected} hasLatest={hasLatest} seeAll={seeAll[lane]} onLane={showLane} />
       {entry ? <Dock key={lane} entries={entries} index={index} onSelect={select} /> : <EmptyDock />}
       <p aria-live="polite" className="sr-only">
         {announcement(lane, entry)}

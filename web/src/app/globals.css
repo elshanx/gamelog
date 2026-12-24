@@ -9,6 +9,11 @@
 @import "./styles/game-case.css";
 @import "./styles/log.css";
 @import "./styles/rating.css";
+@import "./styles/profile.css";
+@import "./styles/ledge.css";
+@import "./styles/shelf-items.css";
+@import "./styles/pile.css";
+@import "./styles/picker.css";
 
 @property --deep {
   syntax: "<color>";

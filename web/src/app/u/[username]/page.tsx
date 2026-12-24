@@ -1,50 +1,63 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { LogList } from "@/components/log-list";
-import { Section } from "@/components/section";
-import { EntrySkeletons } from "@/components/skeleton";
 import { getCurrentUser } from "@/lib/api";
-import { isLogStatus } from "@/lib/log";
-import { firstParam, withQuery } from "@/lib/params";
-import { getProfile, getUserLogs } from "@/lib/social";
+import { pickableGames } from "@/lib/favourites";
+import { getLibrary, getProfile } from "@/lib/social";
+import { DiaryView } from "./diary-view";
+import { Favourites } from "./favourites";
 import { ProfileHeader } from "./profile-header";
-import { StatusTabs } from "./status-tabs";
+import { parseView, profileMetadata, type ProfileQuery } from "./profile-info";
+import { ProfileNav } from "./profile-nav";
+import { ProfileSkeleton } from "./profile-skeleton";
+import { ProfileStage } from "./profile-stage";
+import { ShelfView } from "./shelf-view";
 
-type Params = Promise<{ username: string }>;
-type SearchParams = Promise<{ status?: string | string[]; cursor?: string | string[] }>;
+type Props = { params: Promise<{ username: string }>; searchParams: Promise<ProfileQuery> };
 
-async function ProfileDetails({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const profile = await getProfile((await params).username);
+  return profile ? profileMetadata(profile) : { title: "Page not found" };
+}
+
+async function ProfileScreen({ params, searchParams }: Props) {
   const [{ username }, query] = await Promise.all([params, searchParams]);
-  const [viewer, profile] = await Promise.all([getCurrentUser(), getProfile(username)]);
-  if (!profile) notFound();
+  const [viewer, profile, library] = await Promise.all([getCurrentUser(), getProfile(username), getLibrary(username)]);
+  if (!profile || !library) notFound();
 
-  const statusParam = firstParam(query.status);
-  const status = isLogStatus(statusParam) ? statusParam : undefined;
-  const logs = await getUserLogs(username, { status, cursor: firstParam(query.cursor) });
-
-  const basePath = `/u/${encodeURIComponent(profile.user.username)}`;
+  const { user, favourites } = profile;
+  const own = viewer?.id === user.id;
+  const visitor = viewer !== null && !own;
+  const current = parseView(query);
+  const { played, playing, backlog } = library;
+  const lead = favourites[0] ?? playing.items[0]?.game ?? played.items[0]?.game;
+  const pickable = own ? pickableGames([...played.items, ...playing.items, ...backlog.items]) : [];
   return (
-    <div className="page-frame max-w-3xl space-y-8">
-      <ProfileHeader profile={profile} canFollow={viewer !== null && viewer.id !== profile.user.id} />
-      <Section title="Diary">
-        <StatusTabs basePath={basePath} status={status} />
-        <LogList
-          page={logs}
-          olderHref={logs.nextCursor && withQuery(basePath, { status, cursor: logs.nextCursor })}
-          emptyMessage="No logs yet."
-          showUser={false}
-          showGame
-          canLike={viewer !== null && viewer.id !== profile.user.id}
-        />
-      </Section>
-    </div>
+    <ProfileStage key={user.username} lead={lead}>
+      <div className="profile">
+        <div className="profile-head gutter">
+          <ProfileHeader profile={profile} library={library} own={own} canFollow={visitor} />
+          <Favourites games={favourites} own={own} pickable={pickable} />
+        </div>
+        <div className="profile-body">
+          <ProfileNav username={user.username} view={current.view} library={library} />
+          <div className="mt-8">
+            {current.view === "diary" ? (
+              <DiaryView username={user.username} status={current.status} cursor={current.cursor} canLike={visitor} />
+            ) : (
+              <ShelfView username={user.username} name={user.displayName} own={own} library={library} sort={current.sort} />
+            )}
+          </div>
+        </div>
+      </div>
+    </ProfileStage>
   );
 }
 
-export default function ProfilePage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
+export default function ProfilePage(props: Props) {
   return (
-    <Suspense fallback={<EntrySkeletons />}>
-      <ProfileDetails params={params} searchParams={searchParams} />
+    <Suspense fallback={<ProfileSkeleton />}>
+      <ProfileScreen {...props} />
     </Suspense>
   );
 }

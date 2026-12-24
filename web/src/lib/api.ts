@@ -55,6 +55,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return (await apiWithHeaders<T>(path, init)).data;
 }
 
+export async function orNull<T>(request: Promise<T>): Promise<T | null> {
+  try {
+    return await request;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
 export const getCurrentUser = cache(async (): Promise<User | null> => {
   try {
     return await api<User>("/v1/me");

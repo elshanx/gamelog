@@ -13,6 +13,8 @@ type CaseProps = {
   turned?: boolean;
   back?: ReactNode;
   topCover?: boolean;
+  foot?: ReactNode;
+  sizes?: string;
   eager?: boolean;
   className?: string;
   style?: CSSProperties;
@@ -20,12 +22,14 @@ type CaseProps = {
 
 type PoseProps = Omit<CaseProps, "pose" | "style"> & { style: CSSProperties };
 
-function StandingCase({ game, turned, back, eager, className = "", style }: PoseProps) {
+const STANDING_SIZES = "(max-width: 47.5rem) 13rem, 17rem";
+
+function StandingCase({ game, turned, back, eager, sizes = STANDING_SIZES, className = "", style }: PoseProps) {
   const { name, coverUrl } = game;
   return (
     <div className={`case-box ${className}`} data-turned={turned || undefined} style={style}>
       <div className="case-face case-front" inert={turned}>
-        <CoverArt name={name} coverUrl={coverUrl} alt={`${name} cover`} sizes="(max-width: 47.5rem) 13rem, 17rem" eager={eager} />
+        <CoverArt name={name} coverUrl={coverUrl} alt={`${name} cover`} sizes={sizes} eager={eager} />
       </div>
       <div className="case-face case-rear" inert={!turned}>
         {back}
@@ -39,21 +43,17 @@ function StandingCase({ game, turned, back, eager, className = "", style }: Pose
   );
 }
 
-function SpineCase({ game, out, eager, className = "", style }: PoseProps) {
+function SpineCase({ game, out, foot, className = "", style }: PoseProps) {
   const { name, coverUrl } = game;
   return (
     <span className={`case-shelf ${className}`} data-out={out || undefined} data-tone={spineTone(name)} style={style}>
       <span className="case-shelf-box">
         <span className="case-shelf-spine">
           <span className="case-shelf-title">{name}</span>
-          {coverUrl && (
-            <span aria-hidden="true" className="case-shelf-thumb">
-              <CoverArt name={name} coverUrl={coverUrl} sizes="4rem" eager={eager} />
-            </span>
-          )}
+          {foot}
         </span>
         <span aria-hidden="true" className="case-shelf-cover">
-          <CoverArt name={name} coverUrl={coverUrl} sizes="12rem" eager={eager} />
+          <CoverArt name={name} coverUrl={coverUrl} sizes="12rem" />
         </span>
       </span>
     </span>

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api, orNull } from "@/lib/api";
 import type { components } from "@/lib/api-types.gen";
 
 export type GameSummary = components["schemas"]["GameSummary"];
@@ -13,11 +13,4 @@ export async function searchGames(query: string): Promise<GameSummary[]> {
   return games;
 }
 
-export const getGame = cache(async (slug: string): Promise<Game | null> => {
-  try {
-    return await api<Game>(`/v1/games/${encodeURIComponent(slug)}`);
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
-});
+export const getGame = cache((slug: string): Promise<Game | null> => orNull(api<Game>(`/v1/games/${encodeURIComponent(slug)}`)));

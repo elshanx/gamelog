@@ -1,5 +1,5 @@
 import type { Log } from "@/lib/social";
-import { groupByDay, laneHref, parseLane, stageEntries, stageKeyAction, stepIndex, stepLane } from "@/lib/stage";
+import { groupByDay, laneHref, parseLane, seeAllLinks, stageEntries, stageKeyAction, stepIndex, stepLane } from "@/lib/stage";
 
 const now = new Date("2026-12-24T12:00:00Z");
 
@@ -59,6 +59,12 @@ describe("stepIndex", () => {
     [0, 1, 0, 0],
   ])("from %d by %d in %d", (index, delta, length, expected) => {
     expect(stepIndex(index, delta, length)).toBe(expected);
+  });
+});
+
+describe("seeAllLinks", () => {
+  it("links only the lists that have more to show", () => {
+    expect(seeAllLinks("bob", { playing: null, backlog: "c" })).toEqual({ playing: undefined, backlog: "/u/bob#backlog" });
   });
 });
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FormError } from "@/components/form-error";
 import { PageTitle } from "@/components/page-title";
@@ -8,6 +9,8 @@ import { firstParam } from "@/lib/params";
 import { GameGrid, GameGridSkeleton } from "./game-grid";
 
 type SearchParams = Promise<{ q?: string | string[] }>;
+
+export const metadata: Metadata = { title: "Search games" };
 
 async function Search({ searchParams }: { searchParams: SearchParams }) {
   const query = firstParam((await searchParams).q);

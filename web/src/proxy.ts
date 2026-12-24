@@ -2,10 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const LOOKUP_TIMEOUT = 1500;
 
+const API_SECTIONS: Record<string, string> = { games: "games", u: "users" };
+
 export const config = {
   matcher: [
     {
-      source: "/games/:slug",
+      source: "/(games|u)/:id",
       missing: [
         { type: "header", key: "rsc" },
         { type: "header", key: "next-action" },
@@ -14,9 +16,9 @@ export const config = {
   ],
 };
 
-async function isMissing(slug: string): Promise<boolean> {
+async function isMissing(path: string): Promise<boolean> {
   try {
-    const response = await fetch(`${process.env.API_URL}/v1/games/${slug}`, {
+    const response = await fetch(`${process.env.API_URL}/v1/${path}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(LOOKUP_TIMEOUT),
     });
@@ -27,7 +29,8 @@ async function isMissing(slug: string): Promise<boolean> {
 }
 
 export async function proxy({ nextUrl, url }: NextRequest) {
-  if (await isMissing(nextUrl.pathname.slice("/games/".length))) {
-    return NextResponse.rewrite(new URL("/_missing-game", url), { status: 404 });
+  const [, section, id] = nextUrl.pathname.split("/");
+  if (await isMissing(`${API_SECTIONS[section]}/${id}`)) {
+    return NextResponse.rewrite(new URL("/_missing", url), { status: 404 });
   }
 }

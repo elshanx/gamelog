@@ -9,11 +9,18 @@ const HINTS = [
   { button: "LB RB", label: "Lists" },
 ];
 
-type LaneBarProps = { lane: Lane; search: string; padConnected: boolean; hasLatest: boolean; onLane: (lane: Lane) => void };
+type LaneBarProps = {
+  lane: Lane;
+  search: string;
+  padConnected: boolean;
+  hasLatest: boolean;
+  seeAll: string | undefined;
+  onLane: (lane: Lane) => void;
+};
 
-export function LaneBar({ lane, search, padConnected, hasLatest, onLane }: LaneBarProps) {
+export function LaneBar({ lane, search, padConnected, hasLatest, seeAll, onLane }: LaneBarProps) {
   return (
-    <div className="gutter relative flex items-center gap-2 sm:gap-6">
+    <div className="gutter relative flex flex-wrap items-center gap-2 sm:gap-6">
       <nav aria-label="Lists" className="-mx-2 flex gap-1 sm:mx-0">
         {LANES.map((name) => (
           <Link
@@ -31,6 +38,14 @@ export function LaneBar({ lane, search, padConnected, hasLatest, onLane }: LaneB
           </Link>
         ))}
       </nav>
+      {seeAll && (
+        <Link href={seeAll} className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-full bg-deep/85 pr-3 pl-4 text-[0.9375rem] font-semibold md:ml-0">
+          See all<span className="sr-only"> of {LANE_NAMES[lane].toLowerCase()}</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth={3}>
+            <path d="m9 5 7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+      )}
       {padConnected && (
         <p className="hidden items-center gap-4 text-[0.8125rem] text-mute md:flex">
           {HINTS.map(({ button, label }) => (

@@ -85,6 +85,13 @@ export function assertLogId(value: unknown): number {
   return value;
 }
 
+export function assertSlugs(value: unknown, max: number): string[] {
+  if (!Array.isArray(value) || value.length > max || new Set(value).size !== value.length) {
+    throw new Error("Invalid favourites");
+  }
+  return value.map((slug) => assertText(slug, "slug", MAX_SLUG_LENGTH));
+}
+
 export function assertText(value: unknown, label: string, max: number): string {
   if (typeof value !== "string" || value === "" || value.length > max) {
     throw new Error(`Invalid ${label}`);

@@ -1,5 +1,6 @@
 import "server-only";
-import { api, ApiError, type User } from "@/lib/api";
+import { cache } from "react";
+import { api, ApiError, orNull, type User } from "@/lib/api";
 import type { components } from "@/lib/api-types.gen";
 import type { LogStatus } from "@/lib/log";
 import { withQuery } from "@/lib/params";
@@ -13,6 +14,8 @@ export type LogPage = components["schemas"]["LogPage"];
 export type Profile = components["schemas"]["Profile"];
 
 export type GameStats = components["schemas"]["GameStats"];
+
+export type Library = components["schemas"]["Library"];
 
 export type LogInput = Required<components["schemas"]["LogInput"]>;
 
@@ -62,13 +65,10 @@ export function getUserLogs(
   return getLogPage(`${userPath(username)}/logs`, { status, cursor });
 }
 
-export async function getProfile(username: string): Promise<Profile | null> {
-  try {
-    return await api<Profile>(userPath(username));
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
+export const getProfile = cache((username: string): Promise<Profile | null> => orNull(api<Profile>(userPath(username))));
+
+export function getLibrary(username: string): Promise<Library | null> {
+  return orNull(api<Library>(`${userPath(username)}/library`));
 }
 
 export function saveLog(slug: string, input: LogInput): Promise<Log> {
@@ -85,6 +85,10 @@ export function setLike(logId: number, liked: boolean): Promise<void> {
 
 export function setFollow(username: string, following: boolean): Promise<void> {
   return api(`${userPath(username)}/follow`, { method: toggleMethod(following) });
+}
+
+export function saveFavourites(slugs: string[]): Promise<void> {
+  return api("/v1/me/favourites", { method: "PUT", body: JSON.stringify({ slugs }) });
 }
 
 export function updateProfile(input: ProfileInput): Promise<User> {

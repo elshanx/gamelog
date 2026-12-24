@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { truncate } from "@/lib/format";
 import type { Game } from "@/lib/games";
 import type { Log } from "@/lib/social";
 
@@ -57,9 +58,7 @@ export function barcodeBars(slug: string): { x: number; width: number }[] {
 }
 
 export function description(summary: string): string {
-  if (summary.length <= DESCRIPTION_LENGTH) return summary;
-  const cut = summary.slice(0, DESCRIPTION_LENGTH);
-  return `${cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : cut.length)}…`;
+  return truncate(summary, DESCRIPTION_LENGTH);
 }
 
 export function gameMetadata({ name, summary, artworkUrl, coverUrl }: Game): Metadata {

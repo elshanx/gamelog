@@ -2,9 +2,11 @@ import { ApiError } from "@/lib/api";
 import {
   getFeed,
   getGameLogs,
+  getLibrary,
   getProfile,
   getUserLogs,
   removeLog,
+  saveFavourites,
   saveLog,
   setFollow,
   setLike,
@@ -122,5 +124,21 @@ describe("stale pages", () => {
     mockApi.mockRejectedValue(new ApiError(401, "unauthorized", "log in"));
 
     await expect(removeLog("zelda")).rejects.toMatchObject({ status: 401 });
+  });
+});
+
+describe("shelves", () => {
+  it("returns null for a missing user and throws other errors", async () => {
+    mockApi.mockRejectedValueOnce(new ApiError(404, "not_found", "missing"));
+    await expect(getLibrary("ghost")).resolves.toBeNull();
+
+    mockApi.mockRejectedValueOnce(new ApiError(500, "internal", "boom"));
+    await expect(getLibrary("bob")).rejects.toThrow("boom");
+  });
+
+  it("replaces the favourites in order", async () => {
+    await saveFavourites(["b", "a"]);
+
+    expect(mockApi).toHaveBeenCalledWith("/v1/me/favourites", { method: "PUT", body: '{"slugs":["b","a"]}' });
   });
 });

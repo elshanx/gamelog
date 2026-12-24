@@ -45,6 +45,12 @@ export function initials(name: string): string {
     .join("");
 }
 
+export function truncate(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : cut.length)}…`;
+}
+
 export function longestWordLength(text: string): number {
   return Math.max(...text.split(/[\s-]+/).map((word) => word.length));
 }
