@@ -9,6 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
@@ -24,33 +25,8 @@ const (
 	dateLayout        = "2006-01-02"
 )
 
-type gameSummaryResponse struct {
-	ID          int64  `json:"id"`
-	Slug        string `json:"slug"`
-	Name        string `json:"name"`
-	CoverURL    string `json:"coverUrl"`
-	ReleaseYear *int   `json:"releaseYear"`
-}
-
-type searchGamesResponse struct {
-	Games []gameSummaryResponse `json:"games"`
-}
-
-type gameResponse struct {
-	ID          int64             `json:"id"`
-	Slug        string            `json:"slug"`
-	Name        string            `json:"name"`
-	Summary     string            `json:"summary"`
-	CoverURL    string            `json:"coverUrl"`
-	ReleaseDate *string           `json:"releaseDate"`
-	Genres      []string          `json:"genres"`
-	Platforms   []string          `json:"platforms"`
-	Stats       gameStatsResponse `json:"stats"`
-	ViewerLog   *logResponse      `json:"viewerLog"`
-}
-
-func newGameSummaryResponse(game db.Game) gameSummaryResponse {
-	summary := gameSummaryResponse{
+func newGameSummaryResponse(game db.Game) apitypes.GameSummary {
+	summary := apitypes.GameSummary{
 		ID:       game.ID,
 		Slug:     game.Slug,
 		Name:     game.Name,
@@ -63,8 +39,8 @@ func newGameSummaryResponse(game db.Game) gameSummaryResponse {
 	return summary
 }
 
-func newGameResponse(game db.Game) gameResponse {
-	response := gameResponse{
+func newGameResponse(game db.Game) apitypes.Game {
+	response := apitypes.Game{
 		ID:        game.ID,
 		Slug:      game.Slug,
 		Name:      game.Name,
@@ -98,11 +74,11 @@ func (s *Server) handleSearchGames(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	summaries := make([]gameSummaryResponse, len(saved))
+	summaries := make([]apitypes.GameSummary, len(saved))
 	for i, game := range saved {
 		summaries[i] = newGameSummaryResponse(game)
 	}
-	s.writeJSON(w, http.StatusOK, searchGamesResponse{Games: summaries})
+	s.writeJSON(w, http.StatusOK, apitypes.GameSearchResult{Games: summaries})
 }
 
 func (s *Server) handleGetGame(w http.ResponseWriter, r *http.Request) {

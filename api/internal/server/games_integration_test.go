@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/igdb"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -92,7 +93,7 @@ func TestSearchGamesUpsertsAndReturnsSummaries(t *testing.T) {
 
 	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/search?q="+url.QueryEscape("  quest  "), nil)
 	expectStatus(t, resp, http.StatusOK)
-	result := decode[searchGamesResponse](t, resp)
+	result := decode[apitypes.GameSearchResult](t, resp)
 
 	if len(result.Games) != 2 {
 		t.Fatalf("len(games) = %d, want 2", len(result.Games))
@@ -109,7 +110,7 @@ func TestSearchGamesUpsertsAndReturnsSummaries(t *testing.T) {
 	before := fake.callCount()
 	resp = send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
 	expectStatus(t, resp, http.StatusOK)
-	game := decode[gameResponse](t, resp)
+	game := decode[apitypes.Game](t, resp)
 	if fake.callCount() != before {
 		t.Error("detail after search called igdb, want cache hit")
 	}
@@ -131,7 +132,7 @@ func TestSearchGamesRejectsInvalidQuery(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/search?q="+q, nil)
 			expectStatus(t, resp, http.StatusBadRequest)
-			if got := decode[errorBody](t, resp).Error.Code; got != "invalid_query" {
+			if got := decode[apitypes.ErrorBody](t, resp).Error.Code; got != "invalid_query" {
 				t.Errorf("error code = %q, want invalid_query", got)
 			}
 		})
@@ -150,7 +151,7 @@ func TestSearchGamesUpstreamFailure(t *testing.T) {
 
 	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/search?q=zelda", nil)
 	expectStatus(t, resp, http.StatusBadGateway)
-	if got := decode[errorBody](t, resp).Error.Code; got != "upstream_unavailable" {
+	if got := decode[apitypes.ErrorBody](t, resp).Error.Code; got != "upstream_unavailable" {
 		t.Errorf("error code = %q, want upstream_unavailable", got)
 	}
 }
@@ -163,7 +164,7 @@ func TestGetGameFetchesOnMissThenCaches(t *testing.T) {
 	for range 2 {
 		resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
 		expectStatus(t, resp, http.StatusOK)
-		if got := decode[gameResponse](t, resp); got.ID != id || got.Name != "Fresh" {
+		if got := decode[apitypes.Game](t, resp); got.ID != id || got.Name != "Fresh" {
 			t.Errorf("game = %+v", got)
 		}
 	}
@@ -183,7 +184,7 @@ func TestGetGameRefetchesStaleRow(t *testing.T) {
 
 	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
 	expectStatus(t, resp, http.StatusOK)
-	if got := decode[gameResponse](t, resp); got.Name != "New Name" {
+	if got := decode[apitypes.Game](t, resp); got.Name != "New Name" {
 		t.Errorf("name = %q, want New Name", got.Name)
 	}
 	if fake.callCount() != 2 {
@@ -208,7 +209,7 @@ func TestGetGameServesStaleRowWhenUpstreamFails(t *testing.T) {
 
 	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
 	expectStatus(t, resp, http.StatusOK)
-	if got := decode[gameResponse](t, resp); got.Name != "Stale" {
+	if got := decode[apitypes.Game](t, resp); got.Name != "Stale" {
 		t.Errorf("name = %q, want Stale", got.Name)
 	}
 }
@@ -218,14 +219,14 @@ func TestGetGameNotFound(t *testing.T) {
 
 	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/it-no-such-game", nil)
 	expectStatus(t, resp, http.StatusNotFound)
-	if got := decode[errorBody](t, resp).Error.Code; got != "not_found" {
+	if got := decode[apitypes.ErrorBody](t, resp).Error.Code; got != "not_found" {
 		t.Errorf("error code = %q, want not_found", got)
 	}
 
 	fake.respond(http.StatusInternalServerError, `oops`)
 	resp = send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/it-no-such-game", nil)
 	expectStatus(t, resp, http.StatusBadGateway)
-	if got := decode[errorBody](t, resp).Error.Code; got != "upstream_unavailable" {
+	if got := decode[apitypes.ErrorBody](t, resp).Error.Code; got != "upstream_unavailable" {
 		t.Errorf("error code = %q, want upstream_unavailable", got)
 	}
 }

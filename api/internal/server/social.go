@@ -4,32 +4,15 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"time"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/jackc/pgx/v5"
 )
 
-type publicUserResponse struct {
-	ID          int64     `json:"id"`
-	Username    string    `json:"username"`
-	DisplayName string    `json:"displayName"`
-	Bio         string    `json:"bio"`
-	AvatarURL   string    `json:"avatarUrl"`
-	CreatedAt   time.Time `json:"createdAt"`
-}
-
-type profileResponse struct {
-	User           publicUserResponse `json:"user"`
-	FollowerCount  int64              `json:"followerCount"`
-	FollowingCount int64              `json:"followingCount"`
-	LogCount       int64              `json:"logCount"`
-	ViewerFollows  bool               `json:"viewerFollows"`
-}
-
-func newPublicUserResponse(user db.User) publicUserResponse {
-	return publicUserResponse{
+func newPublicUserResponse(user db.User) apitypes.PublicUser {
+	return apitypes.PublicUser{
 		ID:          user.ID,
 		Username:    user.Username,
 		DisplayName: user.DisplayName,
@@ -67,7 +50,7 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		s.writeInternalError(w, r, fmt.Errorf("get profile: %w", err))
 		return
 	}
-	s.writeJSON(w, http.StatusOK, profileResponse{
+	s.writeJSON(w, http.StatusOK, apitypes.Profile{
 		User:           newPublicUserResponse(profile.User),
 		FollowerCount:  profile.FollowerCount,
 		FollowingCount: profile.FollowingCount,

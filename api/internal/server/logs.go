@@ -7,37 +7,18 @@ import (
 	"math"
 	"net/http"
 	"strconv"
-	"time"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type logResponse struct {
-	ID            int64               `json:"id"`
-	Status        string              `json:"status"`
-	Rating        *int16              `json:"rating"`
-	Review        string              `json:"review"`
-	CreatedAt     time.Time           `json:"createdAt"`
-	UpdatedAt     time.Time           `json:"updatedAt"`
-	LikeCount     int64               `json:"likeCount"`
-	LikedByViewer bool                `json:"likedByViewer"`
-	User          publicUserResponse  `json:"user"`
-	Game          gameSummaryResponse `json:"game"`
-}
-
-type gameStatsResponse struct {
-	AverageRating *float64 `json:"averageRating"`
-	RatingCount   int64    `json:"ratingCount"`
-	LogCount      int64    `json:"logCount"`
-}
-
-func newLogResponse(row db.ListLogsRow) logResponse {
-	response := logResponse{
+func newLogResponse(row db.ListLogsRow) apitypes.Log {
+	response := apitypes.Log{
 		ID:            row.Log.ID,
-		Status:        row.Log.Status,
+		Status:        apitypes.LogStatus(row.Log.Status),
 		Review:        row.Log.Review,
 		CreatedAt:     row.Log.CreatedAt,
 		UpdatedAt:     row.Log.UpdatedAt,
@@ -52,8 +33,8 @@ func newLogResponse(row db.ListLogsRow) logResponse {
 	return response
 }
 
-func newGameStatsResponse(stats db.GetGameStatsRow) gameStatsResponse {
-	response := gameStatsResponse{RatingCount: stats.RatingCount, LogCount: stats.LogCount}
+func newGameStatsResponse(stats db.GetGameStatsRow) apitypes.GameStats {
+	response := apitypes.GameStats{RatingCount: stats.RatingCount, LogCount: stats.LogCount}
 	if stats.RatingCount > 0 {
 		average := math.Round(float64(stats.RatingSum)/float64(stats.RatingCount)*10) / 10
 		response.AverageRating = &average
@@ -65,7 +46,7 @@ func pgInt8(value int64) pgtype.Int8 {
 	return pgtype.Int8{Int64: value, Valid: true}
 }
 
-func (s *Server) findLog(ctx context.Context, userID, gameID int64) (*logResponse, error) {
+func (s *Server) findLog(ctx context.Context, userID, gameID int64) (*apitypes.Log, error) {
 	rows, err := s.queries.ListLogs(ctx, db.ListLogsParams{
 		ViewerID: pgInt8(userID),
 		UserID:   pgInt8(userID),
@@ -103,7 +84,7 @@ func (s *Server) writeLogPage(w http.ResponseWriter, r *http.Request, params db.
 		return
 	}
 
-	result := page[logResponse]{Items: make([]logResponse, 0, min(len(rows), pageSize))}
+	result := apitypes.LogPage{Items: make([]apitypes.Log, 0, min(len(rows), pageSize))}
 	if len(rows) > pageSize {
 		rows = rows[:pageSize]
 		last := rows[pageSize-1].Log
@@ -121,11 +102,11 @@ func (s *Server) handlePutLog(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req logRequest
+	var req apitypes.LogInput
 	if !s.decodeJSON(w, r, &req) {
 		return
 	}
-	if err := req.validate(); err != nil {
+	if err := validateLog(req); err != nil {
 		s.writeError(w, http.StatusBadRequest, "invalid_log", err.Error())
 		return
 	}
@@ -136,7 +117,7 @@ func (s *Server) handlePutLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	params := db.UpsertLogParams{UserID: viewer.ID, GameID: game.ID, Status: req.Status, Review: req.Review}
+	params := db.UpsertLogParams{UserID: viewer.ID, GameID: game.ID, Status: string(req.Status), Review: req.Review}
 	if req.Rating != nil {
 		params.Rating = pgtype.Int2{Int16: int16(*req.Rating), Valid: true}
 	}
@@ -193,7 +174,7 @@ func (s *Server) handleUserLogs(w http.ResponseWriter, r *http.Request) {
 	}
 	params := db.ListLogsParams{UserID: pgInt8(user.ID)}
 	if status := r.URL.Query().Get("status"); status != "" {
-		if !isLogStatus(status) {
+		if !apitypes.LogStatus(status).Valid() {
 			s.writeError(w, http.StatusBadRequest, "invalid_status", "status must be played, playing or backlog")
 			return
 		}

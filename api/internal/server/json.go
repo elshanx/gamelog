@@ -5,18 +5,11 @@ import (
 	"errors"
 	"io"
 	"net/http"
+
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 )
 
 const maxBodyBytes = 1 << 20
-
-type errorBody struct {
-	Error errorDetail `json:"error"`
-}
-
-type errorDetail struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
-}
 
 func (s *Server) writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -27,7 +20,7 @@ func (s *Server) writeJSON(w http.ResponseWriter, status int, body any) {
 }
 
 func (s *Server) writeError(w http.ResponseWriter, status int, code, message string) {
-	s.writeJSON(w, status, errorBody{Error: errorDetail{Code: code, Message: message}})
+	s.writeJSON(w, status, apitypes.ErrorBody{Error: apitypes.ErrorDetail{Code: code, Message: message}})
 }
 
 func (s *Server) writeInternalError(w http.ResponseWriter, r *http.Request, err error) {

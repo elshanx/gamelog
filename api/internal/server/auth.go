@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"time"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/jackc/pgx/v5"
@@ -16,18 +16,8 @@ import (
 
 const uniqueViolation = "23505"
 
-type selfResponse struct {
-	ID          int64     `json:"id"`
-	Username    string    `json:"username"`
-	Email       string    `json:"email"`
-	DisplayName string    `json:"displayName"`
-	Bio         string    `json:"bio"`
-	AvatarURL   string    `json:"avatarUrl"`
-	CreatedAt   time.Time `json:"createdAt"`
-}
-
-func newSelfResponse(user db.User) selfResponse {
-	return selfResponse{
+func newSelfResponse(user db.User) apitypes.User {
+	return apitypes.User{
 		ID:          user.ID,
 		Username:    user.Username,
 		Email:       user.Email,
@@ -44,17 +34,17 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusServiceUnavailable, "unavailable", "database unavailable")
 		return
 	}
-	s.writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	s.writeJSON(w, http.StatusOK, apitypes.Health{Status: "ok"})
 }
 
 func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
-	var req signupRequest
+	var req apitypes.SignupInput
 	if !s.decodeJSON(w, r, &req) {
 		return
 	}
 	req.Username = strings.ToLower(strings.TrimSpace(req.Username))
 	req.Email = strings.TrimSpace(req.Email)
-	if err := req.validate(); err != nil {
+	if err := validateSignup(req); err != nil {
 		s.writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
 	}
@@ -101,12 +91,12 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
-	var req loginRequest
+	var req apitypes.LoginInput
 	if !s.decodeJSON(w, r, &req) {
 		return
 	}
 	req.Login = strings.TrimSpace(req.Login)
-	if err := req.validate(); err != nil {
+	if err := validateLogin(req); err != nil {
 		s.writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
 	}
@@ -160,7 +150,7 @@ func (s *Server) handlePatchMe(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	var req updateProfileRequest
+	var req apitypes.ProfileInput
 	if !s.decodeJSON(w, r, &req) {
 		return
 	}
@@ -168,7 +158,7 @@ func (s *Server) handlePatchMe(w http.ResponseWriter, r *http.Request) {
 		trimmed := strings.TrimSpace(*req.DisplayName)
 		req.DisplayName = &trimmed
 	}
-	if err := req.validate(); err != nil {
+	if err := validateProfile(req); err != nil {
 		s.writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
 	}

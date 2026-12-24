@@ -3,9 +3,10 @@ package server
 import (
 	"errors"
 	"regexp"
-	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 )
 
 const (
@@ -20,22 +21,9 @@ const (
 	maxRating         = 10
 )
 
-var logStatuses = []string{"played", "playing", "backlog"}
-
 var usernamePattern = regexp.MustCompile(`^[a-z0-9_]{3,30}$`)
 
-type signupRequest struct {
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
-}
-
-type loginRequest struct {
-	Login    string `json:"login"`
-	Password string `json:"password"`
-}
-
-func (r signupRequest) validate() error {
+func validateSignup(r apitypes.SignupInput) error {
 	switch {
 	case !usernamePattern.MatchString(r.Username):
 		return errors.New("username must be 3-30 characters of lowercase letters, digits or underscores")
@@ -49,27 +37,16 @@ func (r signupRequest) validate() error {
 	return nil
 }
 
-func (r loginRequest) validate() error {
+func validateLogin(r apitypes.LoginInput) error {
 	if r.Login == "" || r.Password == "" || len(r.Password) > maxPasswordLen {
 		return errors.New("login and password are required")
 	}
 	return nil
 }
 
-type logRequest struct {
-	Status string `json:"status"`
-	Rating *int   `json:"rating"`
-	Review string `json:"review"`
-}
-
-type updateProfileRequest struct {
-	DisplayName *string `json:"displayName"`
-	Bio         *string `json:"bio"`
-}
-
-func (r logRequest) validate() error {
+func validateLog(r apitypes.LogInput) error {
 	switch {
-	case !isLogStatus(r.Status):
+	case !r.Status.Valid():
 		return errors.New("status must be played, playing or backlog")
 	case r.Rating != nil && (*r.Rating < minRating || *r.Rating > maxRating):
 		return errors.New("rating must be between 1 and 10")
@@ -79,7 +56,7 @@ func (r logRequest) validate() error {
 	return nil
 }
 
-func (r updateProfileRequest) validate() error {
+func validateProfile(r apitypes.ProfileInput) error {
 	switch {
 	case r.DisplayName != nil && (*r.DisplayName == "" || utf8.RuneCountInString(*r.DisplayName) > maxDisplayNameLen):
 		return errors.New("displayName must be 1-50 characters")
@@ -87,10 +64,6 @@ func (r updateProfileRequest) validate() error {
 		return errors.New("bio must be at most 300 characters")
 	}
 	return nil
-}
-
-func isLogStatus(status string) bool {
-	return slices.Contains(logStatuses, status)
 }
 
 func isEmail(email string) bool {

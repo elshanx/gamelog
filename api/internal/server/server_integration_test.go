@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/config"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
@@ -111,20 +112,20 @@ func TestAuthFlow(t *testing.T) {
 	email := username + "@example.com"
 	password := "correct-horse-battery"
 
-	signup := signupRequest{Username: username, Email: email, Password: password}
+	signup := apitypes.SignupInput{Username: username, Email: email, Password: password}
 
 	resp := send(t, client, http.MethodGet, ts.URL+"/healthz", nil)
 	expectStatus(t, resp, http.StatusOK)
 
 	resp = send(t, client, http.MethodGet, ts.URL+"/v1/me", nil)
 	expectStatus(t, resp, http.StatusUnauthorized)
-	if got := decode[errorBody](t, resp).Error.Code; got != "unauthenticated" {
+	if got := decode[apitypes.ErrorBody](t, resp).Error.Code; got != "unauthenticated" {
 		t.Errorf("error code = %q, want unauthenticated", got)
 	}
 
 	resp = send(t, client, http.MethodPost, ts.URL+"/v1/auth/signup", signup)
 	expectStatus(t, resp, http.StatusCreated)
-	created := decode[selfResponse](t, resp)
+	created := decode[apitypes.User](t, resp)
 	if created.Username != username || created.Email != email {
 		t.Errorf("signup response = %+v", created)
 	}
@@ -152,7 +153,7 @@ func TestAuthFlow(t *testing.T) {
 
 	resp = send(t, client, http.MethodGet, ts.URL+"/v1/me", nil)
 	expectStatus(t, resp, http.StatusOK)
-	if got := decode[selfResponse](t, resp); got.ID != created.ID {
+	if got := decode[apitypes.User](t, resp); got.ID != created.ID {
 		t.Errorf("me id = %d, want %d", got.ID, created.ID)
 	}
 
@@ -165,17 +166,17 @@ func TestAuthFlow(t *testing.T) {
 	resp = send(t, client, http.MethodGet, ts.URL+"/v1/me", nil)
 	expectStatus(t, resp, http.StatusUnauthorized)
 
-	resp = send(t, client, http.MethodPost, ts.URL+"/v1/auth/login", loginRequest{Login: username, Password: "wrong-password"})
+	resp = send(t, client, http.MethodPost, ts.URL+"/v1/auth/login", apitypes.LoginInput{Login: username, Password: "wrong-password"})
 	expectStatus(t, resp, http.StatusUnauthorized)
-	wrongPassword := decode[errorBody](t, resp)
+	wrongPassword := decode[apitypes.ErrorBody](t, resp)
 
-	resp = send(t, client, http.MethodPost, ts.URL+"/v1/auth/login", loginRequest{Login: "nobody_here", Password: password})
+	resp = send(t, client, http.MethodPost, ts.URL+"/v1/auth/login", apitypes.LoginInput{Login: "nobody_here", Password: password})
 	expectStatus(t, resp, http.StatusUnauthorized)
-	if unknownUser := decode[errorBody](t, resp); unknownUser != wrongPassword {
+	if unknownUser := decode[apitypes.ErrorBody](t, resp); unknownUser != wrongPassword {
 		t.Errorf("unknown user error %+v differs from wrong password error %+v", unknownUser, wrongPassword)
 	}
 
-	resp = send(t, client, http.MethodPost, ts.URL+"/v1/auth/login", loginRequest{Login: email, Password: password})
+	resp = send(t, client, http.MethodPost, ts.URL+"/v1/auth/login", apitypes.LoginInput{Login: email, Password: password})
 	expectStatus(t, resp, http.StatusOK)
 
 	resp = send(t, client, http.MethodGet, ts.URL+"/v1/me", nil)

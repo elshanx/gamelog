@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -20,7 +21,7 @@ var userSequence atomic.Int64
 
 type testUser struct {
 	client *http.Client
-	self   selfResponse
+	self   apitypes.User
 }
 
 type testGame struct {
@@ -32,13 +33,13 @@ func signUp(t *testing.T, ts *httptest.Server, pool *pgxpool.Pool) testUser {
 	t.Helper()
 	username := fmt.Sprintf("it_%d_%d", time.Now().UnixNano(), userSequence.Add(1))
 	client := newClient(t)
-	resp := send(t, client, http.MethodPost, ts.URL+"/v1/auth/signup", signupRequest{
+	resp := send(t, client, http.MethodPost, ts.URL+"/v1/auth/signup", apitypes.SignupInput{
 		Username: username,
 		Email:    username + "@example.com",
 		Password: "correct-horse-battery",
 	})
 	expectStatus(t, resp, http.StatusCreated)
-	self := decode[selfResponse](t, resp)
+	self := decode[apitypes.User](t, resp)
 	t.Cleanup(func() {
 		if _, err := pool.Exec(context.Background(), "delete from users where id = $1", self.ID); err != nil {
 			t.Errorf("cleanup user: %v", err)
@@ -70,11 +71,11 @@ func seedGames(t *testing.T, pool *pgxpool.Pool, count int) []testGame {
 	return games
 }
 
-func putLog(t *testing.T, ts *httptest.Server, user testUser, slug string, body any) logResponse {
+func putLog(t *testing.T, ts *httptest.Server, user testUser, slug string, body any) apitypes.Log {
 	t.Helper()
 	resp := send(t, user.client, http.MethodPut, ts.URL+"/v1/games/"+slug+"/log", body)
 	expectStatus(t, resp, http.StatusOK)
-	return decode[logResponse](t, resp)
+	return decode[apitypes.Log](t, resp)
 }
 
 func ptr[T any](value T) *T {
@@ -83,7 +84,7 @@ func ptr[T any](value T) *T {
 
 func errorCode(t *testing.T, resp *http.Response) string {
 	t.Helper()
-	return decode[errorBody](t, resp).Error.Code
+	return decode[apitypes.ErrorBody](t, resp).Error.Code
 }
 
 func readBody(t *testing.T, resp *http.Response) string {
@@ -95,7 +96,7 @@ func readBody(t *testing.T, resp *http.Response) string {
 	return string(body)
 }
 
-func logIDs(items []logResponse) []int64 {
+func logIDs(items []apitypes.Log) []int64 {
 	ids := make([]int64, len(items))
 	for i, item := range items {
 		ids[i] = item.ID
@@ -127,7 +128,7 @@ func TestLogUpsertFetchesUncachedGameAndUpdatesInPlace(t *testing.T) {
 
 	resp := send(t, user.client, http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
 	expectStatus(t, resp, http.StatusOK)
-	game := decode[gameResponse](t, resp)
+	game := decode[apitypes.Game](t, resp)
 	if game.ViewerLog == nil || game.ViewerLog.ID != created.ID || game.Stats.LogCount != 1 || game.Stats.RatingCount != 0 || game.Stats.AverageRating != nil {
 		t.Errorf("game = %+v", game)
 	}
@@ -141,7 +142,7 @@ func TestLogUpsertFetchesUncachedGameAndUpdatesInPlace(t *testing.T) {
 
 	resp = send(t, user.client, http.MethodGet, ts.URL+"/v1/games/"+slug, nil)
 	expectStatus(t, resp, http.StatusOK)
-	if game := decode[gameResponse](t, resp); game.ViewerLog != nil || game.Stats.LogCount != 0 {
+	if game := decode[apitypes.Game](t, resp); game.ViewerLog != nil || game.Stats.LogCount != 0 {
 		t.Errorf("game after delete = %+v", game)
 	}
 }
@@ -203,7 +204,7 @@ func TestGameStatsAndPublicLogs(t *testing.T) {
 
 	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+game.slug, nil)
 	expectStatus(t, resp, http.StatusOK)
-	detail := decode[gameResponse](t, resp)
+	detail := decode[apitypes.Game](t, resp)
 	if detail.Stats.AverageRating == nil || *detail.Stats.AverageRating != 3.7 || detail.Stats.RatingCount != 3 || detail.Stats.LogCount != 5 {
 		t.Errorf("stats = %+v", detail.Stats)
 	}
@@ -213,7 +214,7 @@ func TestGameStatsAndPublicLogs(t *testing.T) {
 
 	resp = send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+game.slug+"/logs", nil)
 	expectStatus(t, resp, http.StatusOK)
-	logs := decode[page[logResponse]](t, resp)
+	logs := decode[apitypes.LogPage](t, resp)
 	if len(logs.Items) != 4 || logs.NextCursor != nil {
 		t.Fatalf("logs = %d items, cursor %v; want 4 items, no cursor", len(logs.Items), logs.NextCursor)
 	}
@@ -237,11 +238,11 @@ func TestLikesAreIdempotentAndCounted(t *testing.T) {
 	entry := putLog(t, ts, author, game.slug, map[string]any{"status": "played", "rating": 9, "review": "Loved it"})
 	likeURL := fmt.Sprintf("%s/v1/logs/%d/like", ts.URL, entry.ID)
 
-	listed := func(user testUser) logResponse {
+	listed := func(user testUser) apitypes.Log {
 		t.Helper()
 		resp := send(t, user.client, http.MethodGet, ts.URL+"/v1/games/"+game.slug+"/logs", nil)
 		expectStatus(t, resp, http.StatusOK)
-		items := decode[page[logResponse]](t, resp).Items
+		items := decode[apitypes.LogPage](t, resp).Items
 		if len(items) != 1 {
 			t.Fatalf("len(items) = %d, want 1", len(items))
 		}
@@ -291,11 +292,11 @@ func TestFollowAndProfile(t *testing.T) {
 	followURL := ts.URL + "/v1/users/" + alice.self.Username + "/follow"
 	profileURL := ts.URL + "/v1/users/" + alice.self.Username
 
-	profileAs := func(client *http.Client) profileResponse {
+	profileAs := func(client *http.Client) apitypes.Profile {
 		t.Helper()
 		resp := send(t, client, http.MethodGet, profileURL, nil)
 		expectStatus(t, resp, http.StatusOK)
-		return decode[profileResponse](t, resp)
+		return decode[apitypes.Profile](t, resp)
 	}
 
 	for range 2 {
@@ -313,7 +314,7 @@ func TestFollowAndProfile(t *testing.T) {
 
 	bobProfile := send(t, bob.client, http.MethodGet, ts.URL+"/v1/users/"+strings.ToUpper(bob.self.Username), nil)
 	expectStatus(t, bobProfile, http.StatusOK)
-	if got := decode[profileResponse](t, bobProfile); got.FollowingCount != 1 || got.User.ID != bob.self.ID {
+	if got := decode[apitypes.Profile](t, bobProfile); got.FollowingCount != 1 || got.User.ID != bob.self.ID {
 		t.Errorf("bob profile = %+v", got)
 	}
 
@@ -364,7 +365,7 @@ func TestPublicJSONNeverContainsEmail(t *testing.T) {
 
 	resp := send(t, user.client, http.MethodGet, ts.URL+"/v1/me", nil)
 	expectStatus(t, resp, http.StatusOK)
-	if got := decode[selfResponse](t, resp); got.Email != user.self.Email {
+	if got := decode[apitypes.User](t, resp); got.Email != user.self.Email {
 		t.Errorf("/v1/me email = %q, want %q", got.Email, user.self.Email)
 	}
 }
@@ -384,7 +385,7 @@ func TestFeedContainsOnlyFollowedUsersLogs(t *testing.T) {
 		t.Helper()
 		resp := send(t, viewer.client, http.MethodGet, feedURL, nil)
 		expectStatus(t, resp, http.StatusOK)
-		return logIDs(decode[page[logResponse]](t, resp).Items)
+		return logIDs(decode[apitypes.LogPage](t, resp).Items)
 	}
 
 	if got := feed(); len(got) != 0 {
@@ -447,7 +448,7 @@ func TestPaginationAcrossPages(t *testing.T) {
 		for range 10 {
 			resp := send(t, client, http.MethodGet, ts.URL+path+"?cursor="+url.QueryEscape(cursor), nil)
 			expectStatus(t, resp, http.StatusOK)
-			result := decode[page[logResponse]](t, resp)
+			result := decode[apitypes.LogPage](t, resp)
 			ids = append(ids, logIDs(result.Items)...)
 			pageSizes = append(pageSizes, len(result.Items))
 			if result.NextCursor == nil {
@@ -510,7 +511,7 @@ func TestDiaryStatusFilter(t *testing.T) {
 		t.Helper()
 		resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/users/"+user.self.Username+"/logs"+query, nil)
 		expectStatus(t, resp, http.StatusOK)
-		return len(decode[page[logResponse]](t, resp).Items)
+		return len(decode[apitypes.LogPage](t, resp).Items)
 	}
 	if got := count(""); got != 3 {
 		t.Errorf("all = %d, want 3", got)
@@ -547,7 +548,7 @@ func TestOptionalAuthIgnoresBadSession(t *testing.T) {
 	}
 	defer resp.Body.Close()
 	expectStatus(t, resp, http.StatusOK)
-	if got := decode[gameResponse](t, resp); got.ViewerLog != nil {
+	if got := decode[apitypes.Game](t, resp); got.ViewerLog != nil {
 		t.Errorf("viewerLog = %+v, want nil", got.ViewerLog)
 	}
 }
@@ -559,21 +560,21 @@ func TestPatchMe(t *testing.T) {
 
 	resp := send(t, user.client, http.MethodPatch, url, map[string]any{"displayName": "  New Name  ", "bio": "Hello there"})
 	expectStatus(t, resp, http.StatusOK)
-	got := decode[selfResponse](t, resp)
+	got := decode[apitypes.User](t, resp)
 	if got.DisplayName != "New Name" || got.Bio != "Hello there" || got.Email != user.self.Email {
 		t.Errorf("patched = %+v", got)
 	}
 
 	resp = send(t, user.client, http.MethodPatch, url, map[string]any{"bio": ""})
 	expectStatus(t, resp, http.StatusOK)
-	got = decode[selfResponse](t, resp)
+	got = decode[apitypes.User](t, resp)
 	if got.DisplayName != "New Name" || got.Bio != "" {
 		t.Errorf("partial patch = %+v", got)
 	}
 
 	resp = send(t, user.client, http.MethodGet, url, nil)
 	expectStatus(t, resp, http.StatusOK)
-	if got := decode[selfResponse](t, resp); got.DisplayName != "New Name" {
+	if got := decode[apitypes.User](t, resp); got.DisplayName != "New Name" {
 		t.Errorf("/v1/me = %+v", got)
 	}
 

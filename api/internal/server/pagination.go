@@ -12,11 +12,6 @@ const pageSize = 20
 
 var errInvalidCursor = errors.New("invalid cursor")
 
-type page[T any] struct {
-	Items      []T     `json:"items"`
-	NextCursor *string `json:"nextCursor"`
-}
-
 type cursor struct {
 	updatedAt time.Time
 	id        int64
