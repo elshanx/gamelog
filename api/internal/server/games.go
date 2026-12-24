@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/auth"
+	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
 )
 
@@ -21,14 +23,9 @@ func (s *Server) handleSearchGames(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	found, err := s.igdb.Search(r.Context(), query)
+	saved, err := s.searchGames(r.Context(), strings.ToLower(strings.Join(strings.Fields(query), " ")))
 	if err != nil {
-		s.writeUpstreamError(w, r, err)
-		return
-	}
-	saved, err := s.saveGames(r.Context(), found)
-	if err != nil {
-		s.writeInternalError(w, r, err)
+		s.writeGameError(w, r, err)
 		return
 	}
 
@@ -37,6 +34,16 @@ func (s *Server) handleSearchGames(w http.ResponseWriter, r *http.Request) {
 		summaries[i] = newGameSummaryResponse(game)
 	}
 	s.writeJSON(w, http.StatusOK, apitypes.GameSearchResult{Games: summaries})
+}
+
+func (s *Server) searchGames(ctx context.Context, query string) ([]db.Game, error) {
+	return share(ctx, s.shared, "search:"+query, func(ctx context.Context) ([]db.Game, error) {
+		found, err := s.igdb.Search(ctx, query)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", errUpstream, err)
+		}
+		return s.saveGames(ctx, found)
+	})
 }
 
 func (s *Server) handleGetGame(w http.ResponseWriter, r *http.Request) {
@@ -55,7 +62,7 @@ func (s *Server) handleGetGame(w http.ResponseWriter, r *http.Request) {
 	response.Stats = newGameStatsResponse(stats)
 
 	if viewer, ok := auth.UserFromContext(r.Context()); ok {
-		response.ViewerLog, err = s.findLog(r.Context(), viewer.ID, game.ID)
+		response.ViewerLog, err = findLog(r.Context(), s.queries, viewer.ID, game.ID)
 		if err != nil {
 			s.writeInternalError(w, r, err)
 			return

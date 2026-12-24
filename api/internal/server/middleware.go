@@ -69,6 +69,22 @@ func (s *Server) cors(next http.Handler) http.Handler {
 	})
 }
 
+func (s *Server) rejectBadURL(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !isText(r.URL.Path) {
+			s.writeError(w, http.StatusNotFound, "not_found", "not found")
+			return
+		}
+		for name, values := range r.URL.Query() {
+			if !isText(name) || !isText(values...) {
+				s.writeError(w, http.StatusBadRequest, "invalid_query", "query must be UTF-8 text without NUL")
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func (s *Server) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		user, err := s.sessions.Resolve(r)

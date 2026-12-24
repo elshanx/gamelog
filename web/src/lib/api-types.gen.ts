@@ -161,7 +161,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description Logs with a review, newest first. */
+        /** @description Logs with a rating or a review, newest first. */
         get: operations["listGameLogs"];
         put?: never;
         post?: never;
@@ -327,7 +327,7 @@ export interface components {
             releaseYear: number | null;
             /** @description Empty when the game has no suitable artwork. */
             artworkUrl: string;
-            /** @description Null until the game has been opened by slug, or when the images are unavailable. */
+            /** @description Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable. */
             theme: components["schemas"]["Theme"] | null;
         };
         GameSearchResult: {

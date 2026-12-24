@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/elshanx/gamelog/api/internal/apitypes"
@@ -35,6 +36,8 @@ func validateSignup(r apitypes.SignupInput) error {
 		return errors.New("password must be at least 8 characters")
 	case len(r.Password) > maxPasswordLen:
 		return errors.New("password must be at most 128 characters")
+	case !isText(r.Password):
+		return errors.New("password contains characters that are not allowed")
 	}
 	return nil
 }
@@ -42,6 +45,9 @@ func validateSignup(r apitypes.SignupInput) error {
 func validateLogin(r apitypes.LoginInput) error {
 	if r.Login == "" || r.Password == "" || len(r.Password) > maxPasswordLen {
 		return errors.New("login and password are required")
+	}
+	if !isText(r.Login, r.Password) {
+		return errors.New("login or password contains characters that are not allowed")
 	}
 	return nil
 }
@@ -54,6 +60,8 @@ func validateLog(r apitypes.LogInput) error {
 		return errors.New("rating must be between 1 and 10")
 	case utf8.RuneCountInString(r.Review) > maxReviewLen:
 		return errors.New("review must be at most 10000 characters")
+	case hasControl(r.Review, newlinesAndTabs):
+		return errors.New("review contains control characters")
 	}
 	return nil
 }
@@ -62,15 +70,23 @@ func validateProfile(r apitypes.ProfileInput) error {
 	switch {
 	case r.DisplayName != nil && (*r.DisplayName == "" || utf8.RuneCountInString(*r.DisplayName) > maxDisplayNameLen):
 		return errors.New("displayName must be 1-50 characters")
+	case r.DisplayName != nil && !isDisplayName(*r.DisplayName):
+		return errors.New("displayName must have visible characters and no control or direction override characters")
 	case r.Bio != nil && utf8.RuneCountInString(*r.Bio) > maxBioLen:
 		return errors.New("bio must be at most 300 characters")
+	case r.Bio != nil && hasControl(*r.Bio, newlinesAndTabs):
+		return errors.New("bio contains control characters")
 	}
 	return nil
 }
 
 func isEmail(email string) bool {
 	at := strings.Index(email, "@")
-	return len(email) <= maxEmailLen && at > 0 && at < len(email)-1 && !strings.ContainsAny(email, " \t\r\n")
+	return len(email) <= maxEmailLen && at > 0 && at < len(email)-1 && !strings.ContainsFunc(email, isSpaceOrControl)
+}
+
+func isSpaceOrControl(r rune) bool {
+	return unicode.IsSpace(r) || unicode.IsControl(r)
 }
 
 func validateFavourites(r apitypes.FavouritesInput) error {
@@ -82,6 +98,9 @@ func validateFavourites(r apitypes.FavouritesInput) error {
 	}
 	seen := make(map[string]bool, len(r.Slugs))
 	for _, slug := range r.Slugs {
+		if !isText(slug) {
+			return errors.New("slugs contain characters that are not allowed")
+		}
 		if seen[slug] {
 			return fmt.Errorf("duplicate game: %s", slug)
 		}

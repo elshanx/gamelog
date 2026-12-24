@@ -42,8 +42,8 @@ func pgInt8(value int64) pgtype.Int8 {
 	return pgtype.Int8{Int64: value, Valid: true}
 }
 
-func (s *Server) findLog(ctx context.Context, userID, gameID int64) (*apitypes.Log, error) {
-	rows, err := s.queries.ListLogs(ctx, db.ListLogsParams{
+func findLog(ctx context.Context, queries *db.Queries, userID, gameID int64) (*apitypes.Log, error) {
+	rows, err := queries.ListLogs(ctx, db.ListLogsParams{
 		ViewerID: pgInt8(userID),
 		UserID:   pgInt8(userID),
 		GameID:   pgInt8(gameID),

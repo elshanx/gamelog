@@ -110,6 +110,7 @@ func TestFavouritesFetchUncachedGame(t *testing.T) {
 	fake.respond(http.StatusOK, "["+artGameJSON(id, slug, "art1", "cov1")+"]")
 
 	expectStatus(t, putFavourites(t, ts, user, apitypes.FavouritesInput{Slugs: []string{slug}}), http.StatusNoContent)
+	waitForTheme(t, pool, id)
 
 	got := getFavourites(t, ts, user.client, user.self.Username)
 	if len(got) != 1 || got[0].ID != id || got[0].ArtworkURL != artPrefix+"art1.jpg" {

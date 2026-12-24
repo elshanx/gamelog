@@ -27,6 +27,12 @@ func newTestServer(t *testing.T) *httptest.Server {
 
 func newTestApp(t *testing.T, igdbClient *igdb.Client, images *fakeImages) (*httptest.Server, *pgxpool.Pool) {
 	t.Helper()
+	ts, srv := startTestApp(t, igdbClient, images)
+	return ts, srv.pool
+}
+
+func startTestApp(t *testing.T, igdbClient *igdb.Client, images *fakeImages) (*httptest.Server, *Server) {
+	t.Helper()
 
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
@@ -48,9 +54,10 @@ func newTestApp(t *testing.T, igdbClient *igdb.Client, images *fakeImages) (*htt
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}
+	t.Cleanup(func() { srv.Drain(context.Background()) })
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
-	return ts, pool
+	return ts, srv
 }
 
 func newClient(t *testing.T) *http.Client {

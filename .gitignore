@@ -3,3 +3,4 @@
 .env.local
 .dev-account
 .impeccable/mocks/
+.sim/

@@ -94,7 +94,7 @@ type GameSummary struct {
 	ReleaseYear *int   `json:"releaseYear"`
 	Slug        string `json:"slug"`
 
-	// Theme Null until the game has been opened by slug, or when the images are unavailable.
+	// Theme Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable.
 	Theme *Theme `json:"theme"`
 }
 

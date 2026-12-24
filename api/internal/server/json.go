@@ -1,10 +1,15 @@
 package server
 
 import (
+	"bytes"
+	"cmp"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
+	"os"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/elshanx/gamelog/api/internal/apitypes"
 )
@@ -29,26 +34,52 @@ func (s *Server) writeInternalError(w http.ResponseWriter, r *http.Request, err 
 }
 
 func (s *Server) decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
-	decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBodyBytes))
-	decoder.DisallowUnknownFields()
-
-	err := decoder.Decode(dst)
-	if err == nil && decoder.More() {
-		err = errors.New("unexpected data after JSON body")
-	}
-	if err == nil {
-		return true
-	}
-
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBodyBytes))
 	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
+	problem := ""
+	switch {
+	case errors.As(err, &tooLarge):
 		s.writeError(w, http.StatusRequestEntityTooLarge, "body_too_large", "request body too large")
 		return false
+	case errors.Is(err, os.ErrDeadlineExceeded):
+		problem = "timed out reading the request body"
+	case err != nil:
+		problem = "could not read the request body"
+	default:
+		problem = decodeBody(body, dst)
 	}
-	if errors.Is(err, io.EOF) {
-		s.writeError(w, http.StatusBadRequest, "invalid_json", "request body is empty")
+	if problem != "" {
+		s.writeError(w, http.StatusBadRequest, "invalid_json", problem)
 		return false
 	}
-	s.writeError(w, http.StatusBadRequest, "invalid_json", err.Error())
-	return false
+	return true
+}
+
+func decodeBody(body []byte, dst any) string {
+	if !utf8.Valid(body) {
+		return "request body is not valid UTF-8"
+	}
+	decoder := json.NewDecoder(bytes.NewReader(body))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(dst); err != nil {
+		return decodeProblem(err)
+	}
+	if !errors.Is(decoder.Decode(&json.RawMessage{}), io.EOF) {
+		return "unexpected data after JSON body"
+	}
+	return ""
+}
+
+func decodeProblem(err error) string {
+	if errors.Is(err, io.EOF) {
+		return "request body is empty"
+	}
+	var wrongType *json.UnmarshalTypeError
+	if errors.As(err, &wrongType) {
+		return cmp.Or(wrongType.Field, "request body") + " has the wrong type"
+	}
+	if field, found := strings.CutPrefix(err.Error(), "json: unknown field "); found {
+		return "unknown field " + field
+	}
+	return "request body is not valid JSON"
 }

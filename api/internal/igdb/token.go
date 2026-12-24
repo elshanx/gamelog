@@ -12,8 +12,10 @@ import (
 )
 
 func (c *Client) accessToken(ctx context.Context) (string, error) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	if err := c.tokenLock.Acquire(ctx, 1); err != nil {
+		return "", fmt.Errorf("wait for the access token: %w", err)
+	}
+	defer c.tokenLock.Release(1)
 
 	if c.token != "" && time.Now().Before(c.expiresAt) {
 		return c.token, nil
@@ -55,9 +57,11 @@ func (c *Client) accessToken(ctx context.Context) (string, error) {
 	return c.token, nil
 }
 
-func (c *Client) invalidate(token string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+func (c *Client) invalidate(ctx context.Context, token string) {
+	if c.tokenLock.Acquire(ctx, 1) != nil {
+		return
+	}
+	defer c.tokenLock.Release(1)
 	if c.token == token {
 		c.token = ""
 	}

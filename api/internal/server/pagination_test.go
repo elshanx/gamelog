@@ -28,6 +28,8 @@ func TestDecodeCursorRejectsInvalid(t *testing.T) {
 		"not numbers":  encode([]byte("abc.def")),
 		"zero id":      encode([]byte("100.0")),
 		"negative id":  encode([]byte("100.-5")),
+		"before 1970":  encode([]byte("-1000000000000000000.1")),
+		"after 9999":   encode([]byte("9223372036854775807.1")),
 		"padded":       cursor{updatedAt: time.Now(), id: 1}.encode() + "=",
 		"empty":        "",
 	}

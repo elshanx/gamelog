@@ -1,13 +1,14 @@
 package auth
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"testing"
 )
 
 func TestHashAndVerifyPassword(t *testing.T) {
-	hash, err := HashPassword("correct horse battery staple")
+	hash, err := HashPassword(context.Background(), "correct horse battery staple")
 	if err != nil {
 		t.Fatalf("HashPassword: %v", err)
 	}
@@ -27,7 +28,7 @@ func TestHashAndVerifyPassword(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := VerifyPassword(tt.password, hash)
+			got, err := VerifyPassword(context.Background(), tt.password, hash)
 			if err != nil {
 				t.Fatalf("VerifyPassword: %v", err)
 			}
@@ -39,11 +40,11 @@ func TestHashAndVerifyPassword(t *testing.T) {
 }
 
 func TestHashPasswordIsSalted(t *testing.T) {
-	first, err := HashPassword("same password")
+	first, err := HashPassword(context.Background(), "same password")
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := HashPassword("same password")
+	second, err := HashPassword(context.Background(), "same password")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +68,7 @@ func TestVerifyPasswordRejectsMalformedHash(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, err := VerifyPassword("password", tt.hash); !errors.Is(err, ErrInvalidHash) {
+			if _, err := VerifyPassword(context.Background(), "password", tt.hash); !errors.Is(err, ErrInvalidHash) {
 				t.Errorf("err = %v, want ErrInvalidHash", err)
 			}
 		})

@@ -6,8 +6,10 @@ import (
 	"io"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
+
+	"golang.org/x/sync/semaphore"
+	"golang.org/x/time/rate"
 )
 
 const (
@@ -15,8 +17,11 @@ const (
 	DefaultAPIURL   = "https://api.igdb.com/v4"
 
 	maxResponseBytes  = 4 << 20
-	requestTimeout    = 10 * time.Second
+	requestTimeout    = 8 * time.Second
 	tokenExpiryLeeway = time.Minute
+
+	requestInterval = 260 * time.Millisecond
+	maxInFlight     = 8
 )
 
 type Client struct {
@@ -25,8 +30,11 @@ type Client struct {
 	tokenURL     string
 	apiURL       string
 	httpClient   *http.Client
+	timeout      time.Duration
+	slots        *semaphore.Weighted
+	limiter      *rate.Limiter
 
-	mu        sync.Mutex
+	tokenLock *semaphore.Weighted
 	token     string
 	expiresAt time.Time
 }
@@ -38,10 +46,17 @@ func NewClient(clientID, clientSecret, tokenURL, apiURL string) *Client {
 		tokenURL:     tokenURL,
 		apiURL:       apiURL,
 		httpClient:   &http.Client{Timeout: requestTimeout},
+		timeout:      requestTimeout,
+		slots:        semaphore.NewWeighted(maxInFlight),
+		limiter:      rate.NewLimiter(rate.Every(requestInterval), 1),
+		tokenLock:    semaphore.NewWeighted(1),
 	}
 }
 
 func (c *Client) post(ctx context.Context, body string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+
 	for retried := false; ; retried = true {
 		token, err := c.accessToken(ctx)
 		if err != nil {
@@ -54,7 +69,7 @@ func (c *Client) post(ctx context.Context, body string) ([]byte, error) {
 		}
 		switch {
 		case status == http.StatusUnauthorized && !retried:
-			c.invalidate(token)
+			c.invalidate(ctx, token)
 		case status != http.StatusOK:
 			return nil, fmt.Errorf("igdb request: unexpected status %d", status)
 		default:
@@ -70,6 +85,14 @@ func (c *Client) do(ctx context.Context, token, body string) (int, []byte, error
 	}
 	req.Header.Set("Client-ID", c.clientID)
 	req.Header.Set("Authorization", "Bearer "+token)
+
+	if err := c.slots.Acquire(ctx, 1); err != nil {
+		return 0, nil, fmt.Errorf("wait for an igdb slot: %w", err)
+	}
+	defer c.slots.Release(1)
+	if err := c.limiter.Wait(ctx); err != nil {
+		return 0, nil, fmt.Errorf("wait for the igdb rate limit: %w", err)
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

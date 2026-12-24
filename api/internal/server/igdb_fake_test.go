@@ -15,6 +15,7 @@ import (
 )
 
 type fakeIGDB struct {
+	gate
 	mu     sync.Mutex
 	calls  int
 	status int
@@ -36,13 +37,23 @@ func (f *fakeIGDB) callCount() int {
 
 func (f *fakeIGDB) handleGames(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.calls++
+	f.mu.Unlock()
+	f.wait(r)
+
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	w.WriteHeader(f.status)
 	io.WriteString(w, f.body)
 }
 
 func newGameTestApp(t *testing.T) (*httptest.Server, *pgxpool.Pool, *fakeIGDB) {
+	t.Helper()
+	ts, srv, fake := startGameTestApp(t)
+	return ts, srv.pool, fake
+}
+
+func startGameTestApp(t *testing.T) (*httptest.Server, *Server, *fakeIGDB) {
 	t.Helper()
 
 	fake := &fakeIGDB{status: http.StatusOK, body: `[]`, images: newFakeImages(t)}
@@ -54,8 +65,8 @@ func newGameTestApp(t *testing.T) (*httptest.Server, *pgxpool.Pool, *fakeIGDB) {
 	upstream := httptest.NewServer(mux)
 	t.Cleanup(upstream.Close)
 
-	ts, pool := newTestApp(t, igdb.NewClient("id", "secret", upstream.URL+"/token", upstream.URL+"/v4"), fake.images)
-	return ts, pool, fake
+	ts, srv := startTestApp(t, igdb.NewClient("id", "secret", upstream.URL+"/token", upstream.URL+"/v4"), fake.images)
+	return ts, srv, fake
 }
 
 func uniqueGame(t *testing.T, pool *pgxpool.Pool) (id int64, slug string) {

@@ -23,3 +23,11 @@ select * from games where slug = $1;
 -- name: SetGameTheme :exec
 update games set theme = @theme
 where id = @id and artwork_url = @artwork_url and cover_url = @cover_url;
+
+-- name: LockGames :exec
+select pg_advisory_xact_lock(hashtext('games'));
+
+-- name: ReleaseSlugs :exec
+update games set slug = games.slug || '~' || games.id
+from (select unnest(@slugs::text[]) as slug, unnest(@ids::bigint[]) as id) as incoming
+where games.slug = incoming.slug and games.id <> incoming.id;

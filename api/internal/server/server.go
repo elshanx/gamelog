@@ -1,9 +1,11 @@
 package server
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/config"
@@ -22,10 +24,14 @@ type Server struct {
 	painter   *theme.Painter
 	logger    *slog.Logger
 	dummyHash string
+	shared    *detached
+
+	paintFailures     paintFailures
+	favouritesTimeout time.Duration
 }
 
 func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, painter *theme.Painter, logger *slog.Logger) (*Server, error) {
-	dummyHash, err := auth.HashPassword("dummy-password-for-timing-equalization")
+	dummyHash, err := auth.HashPassword(context.Background(), "dummy-password-for-timing-equalization")
 	if err != nil {
 		return nil, fmt.Errorf("hash dummy password: %w", err)
 	}
@@ -40,6 +46,10 @@ func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, painter
 		painter:   painter,
 		logger:    logger,
 		dummyHash: dummyHash,
+		shared:    newDetached(),
+
+		paintFailures:     paintFailures{retryAt: map[string]time.Time{}},
+		favouritesTimeout: defaultFavouritesTimeout,
 	}, nil
 }
 
@@ -66,5 +76,5 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/feed", s.handleFeed)
 	mux.HandleFunc("PATCH /v1/me", s.handlePatchMe)
 
-	return s.recoverPanics(s.logRequests(s.cors(s.authenticate(mux))))
+	return s.recoverPanics(s.logRequests(s.cors(s.rejectBadURL(s.authenticate(s.routeErrorsAsJSON(mux))))))
 }

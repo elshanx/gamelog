@@ -14,6 +14,7 @@ import (
 )
 
 type fakeImages struct {
+	gate
 	mu        sync.Mutex
 	status    int
 	requested []string
@@ -28,8 +29,12 @@ func newFakeImages(t *testing.T) *fakeImages {
 
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fake.mu.Lock()
-		defer fake.mu.Unlock()
 		fake.requested = append(fake.requested, r.URL.Path)
+		fake.mu.Unlock()
+		fake.wait(r)
+
+		fake.mu.Lock()
+		defer fake.mu.Unlock()
 		w.WriteHeader(fake.status)
 		if err := jpeg.Encode(w, img, nil); err != nil {
 			t.Errorf("encode image: %v", err)

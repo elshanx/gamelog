@@ -113,7 +113,8 @@ func TestSearchNeverPaintsAndKeepsStoredTheme(t *testing.T) {
 }
 
 func TestThemeIsNullWhenImagesFail(t *testing.T) {
-	ts, pool, fake := newGameTestApp(t)
+	ts, srv, fake := startGameTestApp(t)
+	pool := srv.pool
 	id, slug := uniqueGame(t, pool)
 	fake.respond(http.StatusOK, "["+artGameJSON(id, slug, "art1", "cov1")+"]")
 	fake.images.respond(http.StatusInternalServerError)
@@ -124,6 +125,7 @@ func TestThemeIsNullWhenImagesFail(t *testing.T) {
 		t.Errorf("game = %+v, want null theme", failed)
 	}
 	fake.images.respond(http.StatusOK)
+	clear(srv.paintFailures.retryAt)
 	expectTheme(t, getGame(t, ts, slug).Theme)
 }
 

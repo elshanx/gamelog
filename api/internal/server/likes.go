@@ -13,7 +13,12 @@ func (s *Server) handlePutLike(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if err := s.queries.PutLogLike(r.Context(), db.PutLogLikeParams{UserID: viewer.ID, LogID: logID}); err != nil {
+	err := s.queries.PutLogLike(r.Context(), db.PutLogLikeParams{UserID: viewer.ID, LogID: logID})
+	if hasPgCode(err, foreignKeyViolation) {
+		s.writeError(w, http.StatusNotFound, "not_found", "log not found")
+		return
+	}
+	if err != nil {
 		s.writeInternalError(w, r, fmt.Errorf("put like: %w", err))
 		return
 	}

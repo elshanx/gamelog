@@ -4,13 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
-	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
 )
 
 var errUpstream = errors.New("game data source unavailable")
@@ -29,13 +28,34 @@ func (s *Server) resolveGame(ctx context.Context, slug string) (db.Game, error) 
 }
 
 func (s *Server) loadGame(ctx context.Context, slug string) (db.Game, error) {
-	cached, err := s.queries.GetGameBySlug(ctx, slug)
-	hasCached := err == nil
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+	cached, err := s.cachedGame(ctx, slug)
+	if err != nil || isCurrent(cached) {
+		return cached, err
+	}
+	return share(ctx, s.shared, "game:"+slug, func(ctx context.Context) (db.Game, error) {
+		return s.refreshGame(ctx, slug)
+	})
+}
+
+func (s *Server) cachedGame(ctx context.Context, slug string) (db.Game, error) {
+	game, err := s.queries.GetGameBySlug(ctx, slug)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return db.Game{}, nil
+	}
+	if err != nil {
 		return db.Game{}, fmt.Errorf("get cached game: %w", err)
 	}
-	if hasCached && time.Since(cached.FetchedAt) < gameCacheTTL {
-		return cached, nil
+	return game, nil
+}
+
+func isCurrent(game db.Game) bool {
+	return game.ID != 0 && (time.Since(game.FetchedAt) < gameCacheTTL || strings.Contains(game.Slug, retiredSlugMark))
+}
+
+func (s *Server) refreshGame(ctx context.Context, slug string) (db.Game, error) {
+	cached, err := s.cachedGame(ctx, slug)
+	if err != nil || isCurrent(cached) {
+		return cached, err
 	}
 
 	fetched, err := s.igdb.GameBySlug(ctx, slug)
@@ -46,7 +66,7 @@ func (s *Server) loadGame(ctx context.Context, slug string) (db.Game, error) {
 			return db.Game{}, err
 		}
 		return saved[0], nil
-	case hasCached:
+	case cached.ID != 0:
 		s.logger.Warn("serving stale game", "slug", slug, "error", err)
 		return cached, nil
 	case errors.Is(err, igdb.ErrNotFound):
@@ -54,58 +74,4 @@ func (s *Server) loadGame(ctx context.Context, slug string) (db.Game, error) {
 	default:
 		return db.Game{}, fmt.Errorf("%w: %w", errUpstream, err)
 	}
-}
-
-func (s *Server) paintGame(ctx context.Context, game db.Game) *apitypes.Theme {
-	if game.ArtworkUrl == "" && game.CoverUrl == "" {
-		return nil
-	}
-	painted, err := s.painter.Paint(ctx, game.ArtworkUrl, game.CoverUrl)
-	if err != nil {
-		s.logger.Warn("game theme unavailable", "slug", game.Slug, "error", err)
-		return nil
-	}
-	if err := s.queries.SetGameTheme(ctx, db.SetGameThemeParams{
-		Theme:      &painted,
-		ID:         game.ID,
-		ArtworkUrl: game.ArtworkUrl,
-		CoverUrl:   game.CoverUrl,
-	}); err != nil {
-		s.logger.Warn("game theme not saved", "slug", game.Slug, "error", err)
-	}
-	return &painted
-}
-
-func (s *Server) saveGames(ctx context.Context, games []igdb.Game) ([]db.Game, error) {
-	params := make([]db.UpsertGameParams, len(games))
-	for i, game := range games {
-		params[i] = db.UpsertGameParams{
-			ID:         game.ID,
-			Slug:       game.Slug,
-			Name:       game.Name,
-			Summary:    game.Summary,
-			CoverUrl:   game.CoverURL,
-			Genres:     game.Genres,
-			Platforms:  game.Platforms,
-			ArtworkUrl: game.ArtworkURL,
-			Developer:  game.Developer,
-		}
-		if game.ReleaseDate != nil {
-			params[i].ReleaseDate = pgtype.Date{Time: *game.ReleaseDate, Valid: true}
-		}
-	}
-
-	saved := make([]db.Game, 0, len(games))
-	var saveErr error
-	s.queries.UpsertGame(ctx, params).QueryRow(func(_ int, game db.Game, err error) {
-		if err != nil {
-			saveErr = errors.Join(saveErr, err)
-			return
-		}
-		saved = append(saved, game)
-	})
-	if saveErr != nil {
-		return nil, fmt.Errorf("upsert games: %w", saveErr)
-	}
-	return saved, nil
 }

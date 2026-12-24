@@ -2,7 +2,6 @@ package server
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -10,11 +9,7 @@ import (
 	"github.com/elshanx/gamelog/api/internal/auth"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgtype"
 )
-
-const uniqueViolation = "23505"
 
 func newSelfResponse(user db.User) apitypes.User {
 	return apitypes.User{
@@ -49,7 +44,7 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	passwordHash, err := auth.HashPassword(req.Password)
+	passwordHash, err := auth.HashPassword(r.Context(), req.Password)
 	if err != nil {
 		s.writeInternalError(w, r, err)
 		return
@@ -69,8 +64,7 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 		PasswordHash: passwordHash,
 		DisplayName:  req.Username,
 	})
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == uniqueViolation {
+	if hasPgCode(err, uniqueViolation) {
 		s.writeError(w, http.StatusConflict, "already_exists", "username or email is already taken")
 		return
 	}
@@ -112,7 +106,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if found {
 		hash = user.PasswordHash
 	}
-	matches, err := auth.VerifyPassword(req.Password, hash)
+	matches, err := auth.VerifyPassword(r.Context(), req.Password, hash)
 	if err != nil {
 		s.writeInternalError(w, r, err)
 		return
@@ -143,41 +137,4 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.writeJSON(w, http.StatusOK, newSelfResponse(user))
-}
-
-func (s *Server) handlePatchMe(w http.ResponseWriter, r *http.Request) {
-	user, ok := s.requireUser(w, r)
-	if !ok {
-		return
-	}
-	var req apitypes.ProfileInput
-	if !s.decodeJSON(w, r, &req) {
-		return
-	}
-	if req.DisplayName != nil {
-		trimmed := strings.TrimSpace(*req.DisplayName)
-		req.DisplayName = &trimmed
-	}
-	if err := validateProfile(req); err != nil {
-		s.writeError(w, http.StatusBadRequest, "validation_error", err.Error())
-		return
-	}
-
-	updated, err := s.queries.UpdateUserProfile(r.Context(), db.UpdateUserProfileParams{
-		ID:          user.ID,
-		DisplayName: optionalText(req.DisplayName),
-		Bio:         optionalText(req.Bio),
-	})
-	if err != nil {
-		s.writeInternalError(w, r, fmt.Errorf("update profile: %w", err))
-		return
-	}
-	s.writeJSON(w, http.StatusOK, newSelfResponse(updated))
-}
-
-func optionalText(value *string) pgtype.Text {
-	if value == nil {
-		return pgtype.Text{}
-	}
-	return pgtype.Text{String: *value, Valid: true}
 }

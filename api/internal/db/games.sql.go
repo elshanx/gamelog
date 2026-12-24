@@ -35,6 +35,31 @@ func (q *Queries) GetGameBySlug(ctx context.Context, slug string) (Game, error) 
 	return i, err
 }
 
+const lockGames = `-- name: LockGames :exec
+select pg_advisory_xact_lock(hashtext('games'))
+`
+
+func (q *Queries) LockGames(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, lockGames)
+	return err
+}
+
+const releaseSlugs = `-- name: ReleaseSlugs :exec
+update games set slug = games.slug || '~' || games.id
+from (select unnest($1::text[]) as slug, unnest($2::bigint[]) as id) as incoming
+where games.slug = incoming.slug and games.id <> incoming.id
+`
+
+type ReleaseSlugsParams struct {
+	Slugs []string
+	Ids   []int64
+}
+
+func (q *Queries) ReleaseSlugs(ctx context.Context, arg ReleaseSlugsParams) error {
+	_, err := q.db.Exec(ctx, releaseSlugs, arg.Slugs, arg.Ids)
+	return err
+}
+
 const setGameTheme = `-- name: SetGameTheme :exec
 update games set theme = $1
 where id = $2 and artwork_url = $3 and cover_url = $4

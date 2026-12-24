@@ -1,14 +1,17 @@
 package auth
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 
 	"golang.org/x/crypto/argon2"
+	"golang.org/x/sync/semaphore"
 )
 
 const (
@@ -21,20 +24,34 @@ const (
 
 var ErrInvalidHash = errors.New("invalid password hash")
 
-var phcEncoding = base64.RawStdEncoding
+var (
+	phcEncoding = base64.RawStdEncoding
+	hashSlots   = semaphore.NewWeighted(int64(runtime.GOMAXPROCS(0)))
+)
 
-func HashPassword(password string) (string, error) {
+func deriveKey(ctx context.Context, password string, salt []byte, iterations, memory uint32, threads uint8, keyLen uint32) ([]byte, error) {
+	if err := hashSlots.Acquire(ctx, 1); err != nil {
+		return nil, fmt.Errorf("wait to hash password: %w", err)
+	}
+	defer hashSlots.Release(1)
+	return argon2.IDKey([]byte(password), salt, iterations, memory, threads, keyLen), nil
+}
+
+func HashPassword(ctx context.Context, password string) (string, error) {
 	salt := make([]byte, argonSaltLen)
 	if _, err := rand.Read(salt); err != nil {
 		return "", fmt.Errorf("generate salt: %w", err)
 	}
-	key := argon2.IDKey([]byte(password), salt, argonTime, argonMemoryKiB, argonThreads, argonKeyLen)
+	key, err := deriveKey(ctx, password, salt, argonTime, argonMemoryKiB, argonThreads, argonKeyLen)
+	if err != nil {
+		return "", err
+	}
 	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
 		argon2.Version, argonMemoryKiB, argonTime, argonThreads,
 		phcEncoding.EncodeToString(salt), phcEncoding.EncodeToString(key)), nil
 }
 
-func VerifyPassword(password, encodedHash string) (bool, error) {
+func VerifyPassword(ctx context.Context, password, encodedHash string) (bool, error) {
 	parts := strings.Split(encodedHash, "$")
 	if len(parts) != 6 || parts[1] != "argon2id" {
 		return false, ErrInvalidHash
@@ -63,6 +80,9 @@ func VerifyPassword(password, encodedHash string) (bool, error) {
 		return false, ErrInvalidHash
 	}
 
-	got := argon2.IDKey([]byte(password), salt, iterations, memory, threads, uint32(len(want)))
+	got, err := deriveKey(ctx, password, salt, iterations, memory, threads, uint32(len(want)))
+	if err != nil {
+		return false, err
+	}
 	return subtle.ConstantTimeCompare(got, want) == 1, nil
 }
