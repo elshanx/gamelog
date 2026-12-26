@@ -1,4 +1,5 @@
-import { Bar, Loading } from "@/components/skeleton";
+import { Loading } from "@/components/skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const TILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
@@ -9,7 +10,7 @@ export function TileSkeleton({ className = "mt-8" }: { className?: string }) {
     <Loading>
       <div className={`${className} grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8`}>
         {TILES.map((tile) => (
-          <Bar key={tile} className="aspect-[3/4] w-full" />
+          <Skeleton key={tile} className="aspect-[3/4] w-full" />
         ))}
       </div>
     </Loading>
@@ -21,7 +22,7 @@ export function RowSkeleton() {
     <Loading>
       <div className="mt-8 space-y-3">
         {ROWS.map((row) => (
-          <Bar key={row} className="h-16 w-full" />
+          <Skeleton key={row} className="h-16 w-full" />
         ))}
       </div>
     </Loading>

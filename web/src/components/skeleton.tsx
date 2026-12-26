@@ -8,7 +8,3 @@ export function Loading({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
-export function Bar({ className }: { className: string }) {
-  return <div className={`rounded-md bg-tint ${className}`} />;
-}

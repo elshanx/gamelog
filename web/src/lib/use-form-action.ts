@@ -1,6 +1,8 @@
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, type FormEvent } from "react";
 import { readableError } from "@/lib/field-errors";
 import type { FormAction } from "@/lib/form-state";
+
+export const keepFields = (event: FormEvent<HTMLFormElement>) => event.preventDefault();
 
 export function useFormAction(action: FormAction) {
   const [state, formAction] = useActionState(action, { error: null });

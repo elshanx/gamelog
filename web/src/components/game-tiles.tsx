@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { quickButtonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
 import { Hearts } from "@/components/hearts";
 import { QuickLog } from "@/components/quick-log";
@@ -43,7 +43,7 @@ function GameTile({ game, date, viewer, eager }: { game: TileGame; date: string;
         {viewer.signedIn ? (
           <QuickLog slug={slug} name={name} returnTo={viewer.returnTo} variant={viewer.own ? "cover" : "add"} />
         ) : (
-          <Link href={authHref("/login", viewer.returnTo)} aria-label={`Log in to log ${name}`} className={quickButtonClass}>
+          <Link href={authHref("/login", viewer.returnTo)} aria-label={`Log in to log ${name}`} className={buttonVariants({ variant: "tile", size: "tile" })}>
             +
           </Link>
         )}

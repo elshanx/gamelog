@@ -4,6 +4,8 @@ import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FormError } from "@/components/form-error";
 import { RemoveLog } from "@/components/remove-log";
 import { ToneIcon } from "@/components/tone-icon";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import type { SavedLog } from "./draft";
 import { HeartInput } from "./heart-input";
@@ -42,7 +44,7 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
     if (pending) return;
     if (!values.status) {
       setUnpicked(true);
-      event.currentTarget.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+      event.currentTarget.querySelector<HTMLElement>('[role="radio"]')?.focus();
       return;
     }
     run({ type: "save", values });
@@ -55,17 +57,17 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
           Your log
         </h2>
         {stale && (
-          <div role="status" className="rounded-md bg-panel px-3 pt-2 ring-1 ring-warning">
+          <Alert variant="warning" role="status">
             <p>
               <span className="text-warning">
                 <ToneIcon tone="warning" />
               </span>
               Your saved log changed somewhere else. This is your unsaved draft.
             </p>
-            <button type="button" className="link min-h-11 cursor-pointer font-semibold" onClick={discard}>
+            <Button variant="link" onClick={discard}>
               Use the saved one
-            </button>
-          </div>
+            </Button>
+          </Alert>
         )}
         <StatusPicker
           value={values.status}

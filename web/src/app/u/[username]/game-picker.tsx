@@ -1,4 +1,6 @@
-import { buttonClass, fieldClass } from "@/components/class-names";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { MAX_FAVOURITES, type FavouriteGame } from "@/lib/favourites";
 import type { GamePage } from "@/lib/social";
 import { PickerList } from "./picker-list";
@@ -12,17 +14,16 @@ export function GamePicker({ games: firstPage, picks, onToggle }: PickerProps) {
   const full = picks.length >= MAX_FAVOURITES;
   return (
     <>
-      <label className="block">
+      <Label className="block font-normal">
         <span className="sr-only">Search your games</span>
-        <input
+        <Input
           type="search"
-          className={fieldClass}
           placeholder="Search your games"
           maxLength={100}
           value={query}
           onChange={(event) => search(event.target.value)}
         />
-      </label>
+      </Label>
       <p role="status" className="text-sm text-mute">
         {full ? "Four chosen. Remove one to add another." : `${picks.length} of ${MAX_FAVOURITES} chosen.`}
         {failed && " Search failed. Type again to retry."}
@@ -31,9 +32,9 @@ export function GamePicker({ games: firstPage, picks, onToggle }: PickerProps) {
         {games.length === 0 && !pending && <li className="py-3 text-mute">No game of yours matches that.</li>}
         {games.length < total && (
           <li className="py-2 text-center">
-            <button type="button" className={buttonClass("secondary")} aria-disabled={pending} onClick={() => !pending && more()}>
+            <Button variant="secondary" aria-disabled={pending} onClick={() => !pending && more()}>
               {pending ? "Loading" : "Show more"}
-            </button>
+            </Button>
           </li>
         )}
       </PickerList>

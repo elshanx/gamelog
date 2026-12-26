@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { DateText } from "@/components/date-text";
 import { GameCover } from "@/components/game-cover";
-import { reportClass } from "@/components/class-names";
 import { GgButton } from "@/components/gg-button";
 import { Hearts } from "@/components/hearts";
 import { QuickLog } from "@/components/quick-log";
@@ -50,7 +49,7 @@ export function LogEntry({ log, showUser, canLike, eagerCover, returnTo, editabl
         <div className="flex items-center gap-2 text-xs text-mute">
           <DateText value={updatedAt} />
           <GgButton logId={id} count={likeCount} liked={likedByViewer} canGive={canLike} name={user.displayName} returnTo={returnTo} />
-          {canLike && review && <ReportButton target={{ kind: "review", logId: id }} name={user.displayName} triggerClass={reportClass} />}
+          {canLike && review && <ReportButton target={{ kind: "review", logId: id }} name={user.displayName} quiet />}
           {editable && <QuickLog slug={game.slug} name={game.name} returnTo={profilePath(user.username)} variant="row" />}
         </div>
       </div>

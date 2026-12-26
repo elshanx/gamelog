@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { buttonClass } from "@/components/class-names";
 import { ToneIcon } from "@/components/tone-icon";
+import { Button } from "@/components/ui/button";
 
 export function LoadError({ what }: { what: string }) {
   const router = useRouter();
@@ -14,14 +14,13 @@ export function LoadError({ what }: { what: string }) {
         <ToneIcon tone="danger" />
         Could not load {what}.
       </p>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         aria-disabled={pending}
         onClick={() => !pending && startTransition(() => router.refresh())}
-        className={buttonClass("secondary")}
       >
         {pending ? "Trying again" : "Try again"}
-      </button>
+      </Button>
     </div>
   );
 }

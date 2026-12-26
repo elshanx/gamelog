@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import type { LogStatus } from "@/lib/log";
 import type { LibraryQuery } from "@/lib/social";
 import { PAGE_SIZE, profileHref } from "./profile-info";
@@ -13,7 +13,7 @@ export function LibraryPager({ username, view, total }: LibraryPagerProps) {
   return (
     <nav aria-label="Pages" className="mt-6 flex items-center justify-center gap-3">
       {page > 1 && (
-        <Link href={profileHref(username, { ...view, page: page - 1 })} className={buttonClass("secondary")}>
+        <Link href={profileHref(username, { ...view, page: page - 1 })} className={buttonVariants({ variant: "secondary" })}>
           Previous
         </Link>
       )}
@@ -21,7 +21,7 @@ export function LibraryPager({ username, view, total }: LibraryPagerProps) {
         Page {page} of {pages}
       </span>
       {page < pages && (
-        <Link href={profileHref(username, { ...view, page: page + 1 })} className={buttonClass("secondary")}>
+        <Link href={profileHref(username, { ...view, page: page + 1 })} className={buttonVariants({ variant: "secondary" })}>
           Next
         </Link>
       )}

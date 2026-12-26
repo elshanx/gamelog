@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import type { User } from "@/lib/api";
 import type { Game } from "@/lib/games";
 import { authHref, gamePath } from "@/lib/return-path";
@@ -10,7 +10,7 @@ function LogInvite({ slug }: { slug: string }) {
   return (
     <div>
       <h2 className="sr-only">Your log</h2>
-      <Link href={authHref("/login", next)} className={`${buttonClass("primary")} w-full`}>
+      <Link href={authHref("/login", next)} className={buttonVariants({ className: "w-full" })}>
         Log in to log this game
       </Link>
       <p className="mt-2 text-center text-mute">

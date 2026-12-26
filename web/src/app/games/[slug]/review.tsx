@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
-import { reportClass } from "@/components/class-names";
 import { DateText } from "@/components/date-text";
 import { GgButton } from "@/components/gg-button";
 import { Hearts } from "@/components/hearts";
@@ -42,7 +41,7 @@ export function Review({ log, viewerId }: { log: Log; viewerId: number | undefin
             returnTo={gamePath(game.slug)}
           />
           {viewerId !== undefined && !own && review && (
-            <ReportButton target={{ kind: "review", logId: id }} name={user.displayName} triggerClass={reportClass} />
+            <ReportButton target={{ kind: "review", logId: id }} name={user.displayName} quiet />
           )}
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { tidyBreaks } from "@/lib/format";
 
 type ClampedTextProps = { text: string; clamp: string; openClass?: string; moreLabel?: string };
@@ -19,14 +20,14 @@ export function ClampedText({ text, clamp, openClass = "", moreLabel = "Read all
         {tidyBreaks(text)}
       </p>
       {(clipped || open) && (
-        <button
-          type="button"
+        <Button
+          variant="link"
+          size="text"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="link inline-flex min-h-11 cursor-pointer items-center font-semibold pointer-fine:min-h-7"
         >
           {open ? "Show less" : moreLabel}
-        </button>
+        </Button>
       )}
     </>
   );

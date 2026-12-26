@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 
 export function FeedEmpty() {
   return (
@@ -7,7 +7,7 @@ export function FeedEmpty() {
       <p className="max-w-[48ch] text-mute">
         Nothing from friends yet. Open a trending game, choose a player in its reviews and follow them. Their logs show up here.
       </p>
-      <Link href="/games" className={buttonClass("secondary")}>
+      <Link href="/games" className={buttonVariants({ variant: "secondary" })}>
         Browse trending games
       </Link>
     </div>

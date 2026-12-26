@@ -1,10 +1,12 @@
 import { ToneIcon } from "@/components/tone-icon";
+import { Alert } from "@/components/ui/alert";
+
 export function FormError({ message, id }: { message: string | null; id?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="flex items-baseline rounded-md bg-danger/12 px-3 py-2 font-semibold text-danger">
+    <Alert id={id}>
       <ToneIcon tone="danger" />
       <span className="min-w-0 first-letter:uppercase">{message}</span>
-    </p>
+    </Alert>
   );
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
-import { Field, TextAreaField } from "@/components/field";
+import { TextAreaField, TextField } from "@/components/field";
 import { FormError } from "@/components/form-error";
 import { ProfileIdentity } from "@/components/profile-identity";
 import { Section } from "@/components/section";
@@ -47,7 +47,7 @@ export function SettingsForm({ action, user, favourites, aside, photo, account }
           {photo}
           <Section title="Profile">
           <form ref={form} action={formAction} className="grid grid-cols-1 gap-4">
-            <Field label="Display name" name="displayName" dir="auto" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="nickname" {...fieldState("displayName", name, MAX_DISPLAY_NAME_LENGTH)} />
+            <TextField label="Display name" name="displayName" dir="auto" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="nickname" {...fieldState("displayName", name, MAX_DISPLAY_NAME_LENGTH)} />
             <TextAreaField label="Bio" name="bio" dir="auto" value={bio} onChange={(event) => setBio(event.target.value)} rows={4} {...fieldState("bio", bio, MAX_BIO_LENGTH)} />
             <FormError id={errorId} message={invalid.length === 1 ? null : error} />
             <div className="grid sm:justify-start">

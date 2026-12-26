@@ -3,6 +3,7 @@
 import { useFormStatus } from "react-dom";
 import { likeLogAction } from "@/app/actions";
 import { ToneIcon } from "@/components/tone-icon";
+import { Button } from "@/components/ui/button";
 
 type GgButtonProps = {
   logId: number;
@@ -30,16 +31,18 @@ function GgToggle({ count, liked, name }: Pick<GgButtonProps, "count" | "liked" 
   const given = pending ? !liked : liked;
   const shown = count + Number(given) - Number(liked);
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
       type="submit"
       aria-pressed={given}
       aria-disabled={pending}
       aria-label={`GG ${name}’s log, ${shown} so far`}
       onClick={(event) => pending && event.preventDefault()}
-      className={`${PILL} cursor-pointer text-ink ring-1 ring-rule ring-inset aria-pressed:text-primary aria-pressed:ring-primary`}
+      className="gap-1 tabular-nums"
     >
       <GgMark count={shown} given={given} />
-    </button>
+    </Button>
   );
 }
 

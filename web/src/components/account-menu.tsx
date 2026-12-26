@@ -2,32 +2,30 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { buttonClass } from "@/components/class-names";
-import { usePopover } from "@/components/use-popover";
+import { logoutAction } from "@/app/actions";
+import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLinkItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { profilePath } from "@/lib/params";
+import { useOverlay } from "@/lib/use-overlay";
 
-type AccountMenuProps = { username: string; avatar: ReactNode; children: ReactNode };
-
-const ITEM = `${buttonClass("quiet")} w-full justify-start!`;
-
-export function AccountMenu({ username, avatar, children }: AccountMenuProps) {
-  const { trigger, menu } = usePopover();
-  const close = () => menu.ref.current?.hidePopover();
+export function AccountMenu({ username, avatar }: { username: string; avatar: ReactNode }) {
+  const { open, setOpen } = useOverlay();
   return (
-    <>
-      <button {...trigger} aria-label={`Account menu for ${username}`} className={`${buttonClass("quiet")} min-w-11 px-1!`}>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger render={<Button variant="ghost" className="min-w-11 px-1" aria-label={`Account menu for ${username}`} />}>
         {avatar}
         <span className="max-w-32 truncate max-md:hidden lg:max-w-56">{username}</span>
-      </button>
-      <div {...menu}>
-        <Link href={profilePath(username)} onClick={close} className={ITEM}>
-          Profile
-        </Link>
-        <Link href="/settings" onClick={close} className={ITEM}>
-          Settings
-        </Link>
-        {children}
-      </div>
-    </>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuLinkItem render={<Link href={profilePath(username)} />}>Profile</DropdownMenuLinkItem>
+        <DropdownMenuLinkItem render={<Link href="/settings" />}>Settings</DropdownMenuLinkItem>
+        <form action={logoutAction}>
+          <DropdownMenuItem nativeButton closeOnClick={false} render={<SubmitButton variant="ghost" pendingLabel="Logging out" />}>
+            Log out
+          </DropdownMenuItem>
+        </form>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

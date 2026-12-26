@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import type { LogStatus } from "@/lib/log";
 import type { LibraryQuery } from "@/lib/social";
 import { profileHref } from "./profile-info";
@@ -36,7 +36,7 @@ export function LibraryEmpty({ username, view, own, total }: LibraryEmptyProps) 
         {message} {own && hint}
       </p>
       {own && (
-        <Link href="/games" className={`${buttonClass("primary")} mt-3`}>
+        <Link href="/games" className={buttonVariants({ className: "mt-3" })}>
           Find a game
         </Link>
       )}

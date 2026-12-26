@@ -1,7 +1,5 @@
 @import "tailwindcss";
 @import "./styles/base.css";
-@import "./styles/popover.css";
-@import "./styles/picker.css";
 
 @theme {
   --color-*: initial;
@@ -13,6 +11,14 @@
   --radius-lg: 8px;
   --radius-cover: 6px;
   --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-rise: rise 220ms var(--ease-snap);
+
+  @keyframes rise {
+    from {
+      opacity: 0.001;
+      transform: translateY(12px);
+    }
+  }
 }
 
 @theme inline {

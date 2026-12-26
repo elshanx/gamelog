@@ -5,7 +5,7 @@ export function FollowButton({ username, name, following }: { username: string; 
   return (
     <form action={followAction.bind(null, username, !following)}>
       <SubmitButton
-        variant={following ? "secondary" : "primary"}
+        variant={following ? "secondary" : "default"}
         pendingLabel="Saving"
         label={`${following ? "Unfollow" : "Follow"} ${name}`}
       >

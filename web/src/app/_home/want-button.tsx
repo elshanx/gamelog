@@ -1,8 +1,8 @@
 "use client";
 
 import { wantGameAction } from "@/app/quick-log-actions";
-import { buttonClass } from "@/components/class-names";
 import { ToneIcon } from "@/components/tone-icon";
+import { Button } from "@/components/ui/button";
 import { useQuickLog } from "@/components/use-quick-log";
 import { STATUS_LABEL, type LogStatus } from "@/lib/log";
 
@@ -15,15 +15,15 @@ export function WantButton({ slug, name, status }: { slug: string; name: string;
         {result.error && <ToneIcon tone="danger" />}
         {result.error}
       </span>
-      <button
-        type="button"
+      <Button
+        variant={done ? "ghost" : "secondary"}
         aria-label={done ? `${name}: ${done}` : `Want ${name}`}
         aria-disabled={pending || done !== undefined}
         onClick={() => !pending && !done && run(() => wantGameAction(slug, "/"))}
-        className={`${buttonClass(done ? "quiet" : "secondary")} aria-disabled:cursor-default`}
+        className="aria-disabled:cursor-default"
       >
         {done ?? (pending ? "Saving" : "Want")}
-      </button>
+      </Button>
     </div>
   );
 }

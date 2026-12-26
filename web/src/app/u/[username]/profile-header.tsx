@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BlockButton } from "@/components/block-button";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import { ProfileIdentity } from "@/components/profile-identity";
 import { ReportButton } from "@/components/report-button";
 import { plural } from "@/lib/format";
@@ -16,14 +16,14 @@ function ProfileAction({ profile, viewerId }: Omit<ProfileHeaderProps, "children
   const { user, viewerFollows } = profile;
   if (viewerId === user.id) {
     return (
-      <Link href="/settings" className={buttonClass("secondary")}>
+      <Link href="/settings" className={buttonVariants({ variant: "secondary" })}>
         Edit profile
       </Link>
     );
   }
   if (viewerId === undefined) {
     return (
-      <Link href={authHref("/login", profilePath(user.username))} className={buttonClass("primary")}>
+      <Link href={authHref("/login", profilePath(user.username))} className={buttonVariants()}>
         Follow
       </Link>
     );
@@ -32,7 +32,7 @@ function ProfileAction({ profile, viewerId }: Omit<ProfileHeaderProps, "children
     <>
       <FollowButton username={user.username} name={user.displayName} following={viewerFollows} />
       <BlockButton username={user.username} name={user.displayName} />
-      <ReportButton target={{ kind: "profile", username: user.username }} name={user.displayName} triggerClass={buttonClass("quiet")} />
+      <ReportButton target={{ kind: "profile", username: user.username }} name={user.displayName} />
     </>
   );
 }

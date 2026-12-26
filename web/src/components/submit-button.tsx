@@ -1,21 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { buttonClass, type ButtonVariant } from "@/components/class-names";
+import { Button, type ButtonProps } from "@/components/ui/button";
 
-type SubmitButtonProps = {
-  children: ReactNode;
-  pendingLabel: string;
-  variant?: ButtonVariant;
-  label?: string;
-};
+type SubmitButtonProps = ButtonProps & { pendingLabel: string; label?: string };
 
-export function SubmitButton({ children, pendingLabel, variant = "primary", label }: SubmitButtonProps) {
+export function SubmitButton({ children, pendingLabel, label, ...props }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} aria-label={pending ? undefined : label} className={buttonClass(variant)}>
+    <Button {...props} type="submit" disabled={pending} aria-label={pending ? undefined : label}>
       {pending ? pendingLabel : children}
-    </button>
+    </Button>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useState, type ComponentProps } from "react";
-import { Field } from "@/components/field";
+import { TextField } from "@/components/field";
+import { Button } from "@/components/ui/button";
 
 function EyeIcon({ crossed }: { crossed: boolean }) {
   return (
@@ -13,26 +14,27 @@ function EyeIcon({ crossed }: { crossed: boolean }) {
   );
 }
 
-export function PasswordField(props: ComponentProps<typeof Field>) {
+export function PasswordField(props: ComponentProps<typeof TextField>) {
   const [shown, setShown] = useState(false);
   useLayoutEffect(() => () => setShown(false), []);
   return (
-    <Field
+    <TextField
       {...props}
       type={shown ? "text" : "password"}
       autoCapitalize="none"
       spellCheck={false}
       className="pr-13"
       trailing={
-        <button
-          type="button"
-          className="icon-button absolute top-1/2 right-1 -translate-y-1/2 pointer-fine:size-8"
+        <Button
+          variant="icon"
+          size="icon"
+          className="absolute top-1/2 right-1 -translate-y-1/2 pointer-fine:size-8"
           aria-label="Show password"
           aria-pressed={shown}
           onClick={() => setShown((current) => !current)}
         >
           <EyeIcon crossed={shown} />
-        </button>
+        </Button>
       }
     />
   );

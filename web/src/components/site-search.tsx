@@ -3,7 +3,8 @@
 import Form from "next/form";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { fieldClass } from "@/components/class-names";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { MAX_QUERY_LENGTH } from "@/lib/validation";
 
 export const SEARCH_ID = "site-search";
@@ -24,10 +25,10 @@ function QuerySync() {
 export function SiteSearch({ className }: { className: string }) {
   return (
     <Form action="/games" role="search" className={className}>
-      <label htmlFor={SEARCH_ID} className="sr-only">
+      <Label htmlFor={SEARCH_ID} className="sr-only">
         Search games
-      </label>
-      <input
+      </Label>
+      <Input
         id={SEARCH_ID}
         name="q"
         type="search"
@@ -35,7 +36,6 @@ export function SiteSearch({ className }: { className: string }) {
         maxLength={MAX_QUERY_LENGTH}
         enterKeyHint="search"
         placeholder="Search games"
-        className={fieldClass}
       />
       <Suspense fallback={null}>
         <QuerySync />

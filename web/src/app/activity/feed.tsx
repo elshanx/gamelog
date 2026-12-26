@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import { FeedEmpty } from "@/components/feed-empty";
 import { LoadError } from "@/components/load-error";
 import { LogRows } from "@/components/log-list";
@@ -24,12 +24,12 @@ export async function Feed({ cursor }: { cursor: string | undefined }) {
       {page.items.length === 0 && <p className="py-4 text-mute">No older logs.</p>}
       <div className="mt-4 flex flex-wrap gap-3">
         {cursor && (
-          <Link href="/activity" className={buttonClass("secondary")}>
+          <Link href="/activity" className={buttonVariants({ variant: "secondary" })}>
             Newest
           </Link>
         )}
         {page.nextCursor && (
-          <Link href={withQuery("/activity", { cursor: page.nextCursor })} className={buttonClass("secondary")}>
+          <Link href={withQuery("/activity", { cursor: page.nextCursor })} className={buttonVariants({ variant: "secondary" })}>
             Older
           </Link>
         )}

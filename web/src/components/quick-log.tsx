@@ -1,49 +1,49 @@
 "use client";
 
-import { useState, type ToggleEvent } from "react";
 import { quickLogAction, readQuickLogAction, removeLogAction } from "@/app/quick-log-actions";
-import { buttonClass, quickButtonClass } from "@/components/class-names";
+import { QuickLogOverlay } from "@/components/quick-log-overlay";
 import { QuickLogPanel } from "@/components/quick-log-panel";
-import { usePopover } from "@/components/use-popover";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { useQuickLog } from "@/components/use-quick-log";
 import { gameHref } from "@/lib/params";
+import { useOverlay } from "@/lib/use-overlay";
+
+type Trigger = { text: string; action: string; style: Pick<ButtonProps, "variant" | "size" | "className"> };
 
 const TRIGGERS = {
-  add: { text: "+", action: "Log ", className: quickButtonClass },
-  cover: { text: "⋯", action: "Edit log: ", className: `${quickButtonClass} opacity-100!` },
-  row: { text: "Edit log", action: "Edit log: ", className: buttonClass("quiet") },
-};
+  add: { text: "+", action: "Log ", style: { variant: "tile", size: "tile" } },
+  cover: { text: "⋯", action: "Edit log: ", style: { variant: "tile", size: "tile", className: "opacity-100 pointer-fine:opacity-100" } },
+  row: { text: "Edit log", action: "Edit log: ", style: { variant: "ghost" } },
+} satisfies Record<string, Trigger>;
 
 type QuickLogProps = { slug: string; name: string; returnTo: string; variant?: keyof typeof TRIGGERS };
 
 export function QuickLog({ slug, name, returnTo, variant = "add" }: QuickLogProps) {
-  const { text, action, className } = TRIGGERS[variant];
-  const { trigger, menu } = usePopover();
-  const [open, setOpen] = useState(false);
+  const { text, action, style }: Trigger = TRIGGERS[variant];
+  const { open, setOpen } = useOverlay();
   const { result, pending, run } = useQuickLog();
 
-  function toggle({ newState }: ToggleEvent<HTMLDivElement>) {
-    setOpen(newState === "open");
-    if (newState === "open") run(() => readQuickLogAction(slug));
+  function change(next: boolean) {
+    setOpen(next);
+    if (next) run(() => readQuickLogAction(slug));
   }
 
+  const trigger = (
+    <Button {...style} aria-label={`${action}${name}`}>
+      {text}
+    </Button>
+  );
+
   return (
-    <>
-      <button {...trigger} aria-label={`${action}${name}`} className={`${className} ${open ? "opacity-100!" : ""}`}>
-        {text}
-      </button>
-      <div {...menu} role="dialog" aria-label={`Log ${name}`} onToggle={toggle}>
-        {open && (
-          <QuickLogPanel
-            name={name}
-            href={gameHref(slug)}
-            result={result}
-            pending={pending}
-            onChange={(change) => run(() => quickLogAction(slug, change, returnTo))}
-            onRemove={() => run(() => removeLogAction(slug, returnTo))}
-          />
-        )}
-      </div>
-    </>
+    <QuickLogOverlay open={open} onOpenChange={change} label={`Log ${name}`} trigger={trigger}>
+      <QuickLogPanel
+        name={name}
+        href={gameHref(slug)}
+        result={result}
+        pending={pending}
+        onChange={(next) => run(() => quickLogAction(slug, next, returnTo))}
+        onRemove={() => run(() => removeLogAction(slug, returnTo))}
+      />
+    </QuickLogOverlay>
   );
 }

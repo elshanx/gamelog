@@ -41,7 +41,7 @@ export function FavouriteSlots({ picks, onMove, onRemove }: SlotsProps) {
               icon="close"
               label={`Remove ${game.name}`}
               onClick={(button) => {
-                button.closest("dialog")?.querySelector("input")?.focus();
+                button.closest('[role="dialog"]')?.querySelector("input")?.focus();
                 onRemove(game);
               }}
             />

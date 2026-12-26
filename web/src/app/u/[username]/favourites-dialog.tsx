@@ -1,6 +1,6 @@
-import { buttonClass } from "@/components/class-names";
 import { FormError } from "@/components/form-error";
-import { closeDialog, showAsModal } from "@/components/modal";
+import { Button } from "@/components/ui/button";
+import { DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { GamePage } from "@/lib/social";
 import { FavouriteSlots } from "./favourite-slots";
 import { GamePicker } from "./game-picker";
@@ -10,34 +10,20 @@ type FavouritesDialogProps = { games: GamePage; draft: FavouritesDraft; onClose:
 
 export function FavouritesDialog({ games, draft, onClose }: FavouritesDialogProps) {
   return (
-    <dialog ref={showAsModal} tabIndex={-1} className="picker" aria-labelledby="picker-title" onClose={onClose}>
-      <h2 id="picker-title" className="text-lg font-bold">
-        Your four favourites
-      </h2>
-      <p className="text-sm text-mute">They show at the top of your profile, in this order.</p>
+    <DialogContent>
+      <DialogTitle>Your four favourites</DialogTitle>
+      <DialogDescription>They show at the top of your profile, in this order.</DialogDescription>
       <FavouriteSlots picks={draft.picks} onMove={draft.move} onRemove={draft.toggle} />
       <FormError message={draft.error} />
       <div className="flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          className={buttonClass("quiet")}
-          onClick={(event) => {
-            draft.discard();
-            closeDialog(event.currentTarget);
-          }}
-        >
+        <DialogClose render={<Button variant="ghost" />} onClick={draft.discard}>
           Cancel
-        </button>
-        <button
-          type="button"
-          className={buttonClass("primary")}
-          aria-disabled={draft.pending}
-          onClick={({ currentTarget }) => !draft.pending && draft.save(() => closeDialog(currentTarget))}
-        >
+        </DialogClose>
+        <Button aria-disabled={draft.pending} onClick={() => !draft.pending && draft.save(onClose)}>
           {draft.pending ? "Saving" : "Save favourites"}
-        </button>
+        </Button>
       </div>
       <GamePicker games={games} picks={draft.picks} onToggle={draft.toggle} />
-    </dialog>
+    </DialogContent>
   );
 }

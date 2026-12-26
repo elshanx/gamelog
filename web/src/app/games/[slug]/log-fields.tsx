@@ -1,5 +1,7 @@
 import type { ChangeEvent } from "react";
-import { buttonClass, fieldClass } from "@/components/class-names";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { MAX_REVIEW_LENGTH } from "@/lib/validation";
 
 const COUNT_FROM = MAX_REVIEW_LENGTH - 500;
@@ -7,10 +9,10 @@ const COUNT_FROM = MAX_REVIEW_LENGTH - 500;
 export function ReviewField({ id, value, onChange }: { id: string; value: string; onChange: (review: string) => void }) {
   return (
     <div>
-      <label htmlFor={id} className="sr-only">
+      <Label htmlFor={id} className="sr-only">
         Your review
-      </label>
-      <textarea
+      </Label>
+      <Textarea
         id={id}
         name="review"
         dir="auto"
@@ -19,7 +21,7 @@ export function ReviewField({ id, value, onChange }: { id: string; value: string
         placeholder="Add a review (optional)"
         value={value}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>) => onChange(event.target.value)}
-        className={`${fieldClass} block max-h-80 resize-y py-2 field-sizing-content min-h-18! wrap-anywhere`}
+        className="max-h-80 min-h-18 resize-y py-2 field-sizing-content wrap-anywhere pointer-fine:min-h-18"
       />
       {value.length > COUNT_FROM && (
         <p className="text-xs text-mute tabular-nums">{MAX_REVIEW_LENGTH - value.length} characters left</p>
@@ -34,8 +36,8 @@ export function SaveButton({ pending, saved, existing, ready }: SaveButtonProps)
   const idle = existing ? "Update log" : "Save log";
   const label = pending ? "Saving" : saved ? "Saved" : idle;
   return (
-    <button type="submit" disabled={!ready} aria-disabled={pending} className={`${buttonClass("primary")} w-full`}>
+    <Button type="submit" disabled={!ready} aria-disabled={pending} className="w-full">
       {label}
-    </button>
+    </Button>
   );
 }

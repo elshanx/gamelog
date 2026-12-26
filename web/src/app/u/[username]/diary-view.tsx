@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import { LogRows } from "@/components/log-list";
 import { groupByDay } from "@/lib/feed";
 import { profilePath } from "@/lib/params";
@@ -31,12 +31,12 @@ export async function DiaryView({ username, cursor, canLike, own }: DiaryViewPro
       {items.length === 0 && <p className="py-6 text-mute">{cursor ? "No older logs." : "No logs yet."}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         {cursor && (
-          <Link href={profileHref(username, { tab: "diary", cursor: undefined })} className={buttonClass("secondary")}>
+          <Link href={profileHref(username, { tab: "diary", cursor: undefined })} className={buttonVariants({ variant: "secondary" })}>
             Newest
           </Link>
         )}
         {nextCursor && (
-          <Link href={profileHref(username, { tab: "diary", cursor: nextCursor })} className={buttonClass("secondary")}>
+          <Link href={profileHref(username, { tab: "diary", cursor: nextCursor })} className={buttonVariants({ variant: "secondary" })}>
             Older
           </Link>
         )}

@@ -38,7 +38,7 @@ export function AccountForms() {
           fields={deleteFields}
           submitLabel="Delete my account"
           pendingLabel="Deleting"
-          variant="danger"
+          variant="destructive"
           inSettings
         />
       </Section>

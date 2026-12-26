@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import type { ButtonVariant } from "@/components/class-names";
-import { Field } from "@/components/field";
+import { TextField } from "@/components/field";
 import { FormError } from "@/components/form-error";
 import { PasswordField } from "@/components/password-field";
 import { SubmitButton } from "@/components/submit-button";
+import type { ButtonVariant } from "@/components/ui/button";
 import { namedFields } from "@/lib/field-errors";
 import type { FormAction } from "@/lib/form-state";
 import { useFormAction } from "@/lib/use-form-action";
@@ -45,7 +45,7 @@ export function FieldsForm({ action, fields, submitLabel, pendingLabel, variant,
           describedBy: errorId,
         };
         if (type === "password") return <PasswordField key={field.name} {...props} />;
-        return <Field key={field.name} {...props} type={type} autoCapitalize="none" spellCheck={false} />;
+        return <TextField key={field.name} {...props} type={type} autoCapitalize="none" spellCheck={false} />;
       })}
       <FormError id={errorId} message={single ? null : error} />
       <div className={inSettings ? "grid sm:justify-start" : "grid"}>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { DateText } from "@/components/date-text";
 import { ToneIcon } from "@/components/tone-icon";
+import { Badge } from "@/components/ui/badge";
 import type { Report } from "@/lib/moderation";
 import { gameHref, profilePath } from "@/lib/params";
 import { REPORT_REASONS } from "@/lib/validation";
@@ -44,11 +45,10 @@ export function ReportCard({ report }: { report: Report }) {
             <bdi>{target.displayName}</bdi> (<span className="slashed-zero">@{target.username}</span>)
           </Link>
           {target.suspended && (
-            <span className="text-danger">
-              {" "}
-              · <ToneIcon tone="danger" />
+            <Badge className="ml-2 align-middle">
+              <ToneIcon tone="danger" />
               suspended
-            </span>
+            </Badge>
           )}
         </h2>
         <p className="text-mute wrap-anywhere">

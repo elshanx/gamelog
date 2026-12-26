@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
 import { LoadError } from "@/components/load-error";
 import { Section } from "@/components/section";
@@ -53,7 +53,7 @@ export async function Announced({ user }: { user: User | null }) {
             {statuses ? (
               <WantButton slug={game.slug} name={game.name} status={statuses[game.slug]} />
             ) : (
-              <Link href={authHref("/login", "/")} aria-label={`Log in to want ${game.name}`} className={buttonClass("secondary")}>
+              <Link href={authHref("/login", "/")} aria-label={`Log in to want ${game.name}`} className={buttonVariants({ variant: "secondary" })}>
                 Want
               </Link>
             )}

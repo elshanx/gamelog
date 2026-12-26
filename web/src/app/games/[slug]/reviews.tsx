@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import { Section } from "@/components/section";
 import { ToneIcon } from "@/components/tone-icon";
 import { withQuery } from "@/lib/params";
@@ -45,12 +45,12 @@ export function Reviews(props: ReviewsProps) {
         {(older || page?.nextCursor) && (
           <nav aria-label="Review pages" className="mt-3 flex flex-wrap gap-2">
             {older && (
-              <Link href={`${path}#reviews`} className={buttonClass("secondary")}>
+              <Link href={`${path}#reviews`} className={buttonVariants({ variant: "secondary" })}>
                 Newest reviews
               </Link>
             )}
             {page?.nextCursor && (
-              <Link href={`${withQuery(path, { cursor: page.nextCursor })}#reviews`} className={buttonClass("secondary")}>
+              <Link href={`${withQuery(path, { cursor: page.nextCursor })}#reviews`} className={buttonVariants({ variant: "secondary" })}>
                 Older reviews
               </Link>
             )}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClass } from "@/components/class-names";
+import { buttonVariants } from "@/components/ui/button";
 import { Section } from "@/components/section";
 import { profilePath } from "@/lib/params";
 
@@ -12,7 +12,7 @@ export function FavouritesLink({ username, hasGames }: { username: string; hasGa
             ? "Pick up to four. They show at the top of your profile."
             : "Log a game first. Then you can pick four favourites for your profile."}
         </p>
-        <Link href={hasGames ? `${profilePath(username)}#favourites` : "/games"} className={buttonClass("secondary")}>
+        <Link href={hasGames ? `${profilePath(username)}#favourites` : "/games"} className={buttonVariants({ variant: "secondary" })}>
           {hasGames ? "Edit them on your profile" : "Find a game"}
         </Link>
       </div>

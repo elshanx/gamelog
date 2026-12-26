@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Hearts } from "@/components/hearts";
+import { Button } from "@/components/ui/button";
 import { formatHearts, MAX_RATING } from "@/lib/log";
 import { useRatingPointer } from "./use-rating-pointer";
 
@@ -45,9 +46,9 @@ export function HeartInput({ value, disabled, onChange }: HeartInputProps) {
           {disabled ? "Rating unlocks once you have played it." : shown ? `${formatHearts(shown)} of 5` : "No rating"}
         </output>
         {value > 0 && !disabled && (
-          <button type="button" className="-mr-2 min-h-11 cursor-pointer rounded-md px-2 font-semibold hover:bg-tint hover:text-ink pointer-fine:min-h-7" onClick={() => change(0)}>
+          <Button variant="ghost" size="text" className="-mr-2 px-2 text-xs text-inherit hover:text-foreground" onClick={() => change(0)}>
             Clear rating
-          </button>
+          </Button>
         )}
       </div>
     </div>
