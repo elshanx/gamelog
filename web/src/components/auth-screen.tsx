@@ -40,7 +40,7 @@ export async function AuthScreen({ searchParams, title, intro, other, ...form }:
           {game && <GameCover name={game.name} coverUrl={game.coverUrl} sizes="4rem" className="w-16 shrink-0" eager />}
           <div className="min-w-0">
             <h1 className="text-xl font-bold">{title}</h1>
-            <p className="wrap-anywhere text-mute">{game ? `Then straight back to ${game.name}.` : intro}</p>
+            <p className="wrap-anywhere text-mute">{game ? `Then straight back to ${game.name.replace(/\.$/, "")}.` : intro}</p>
           </div>
         </header>
       }
