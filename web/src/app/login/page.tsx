@@ -5,7 +5,10 @@ import { AuthSkeleton } from "@/components/auth-skeleton";
 import { TextLink } from "@/components/text-link";
 import { loginAction } from "./actions";
 
-export const metadata: Metadata = { title: "Log in" };
+export const metadata: Metadata = {
+  title: "Log in",
+  description: "Log in to your gamelog diary.",
+};
 
 const fields = [
   { name: "login", label: "Username or email", type: "text", autoComplete: "username" },

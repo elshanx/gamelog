@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { formatRelease, truncate } from "@/lib/format";
 import type { Game } from "@/lib/games";
+import { openGraph } from "@/lib/site";
 
 const PLATFORMS: [name: string, short: string][] = [
   ["PC (Microsoft Windows)", "PC"],
@@ -46,11 +47,11 @@ export function description(summary: string): string {
 
 export function gameMetadata({ name, summary, artworkUrl, coverUrl }: Game): Metadata {
   const image = artworkUrl || coverUrl;
-  const text = description(summary) || undefined;
+  const text = description(summary) || `Ratings and reviews of ${name} on gamelog.`;
   return {
     title: name,
     description: text,
-    openGraph: { title: name, description: text, images: image ? [image] : [] },
-    twitter: { card: artworkUrl ? "summary_large_image" : "summary" },
+    openGraph: openGraph(name, text, image),
+    twitter: { card: artworkUrl || !coverUrl ? "summary_large_image" : "summary" },
   };
 }

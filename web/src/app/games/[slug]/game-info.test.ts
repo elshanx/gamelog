@@ -57,7 +57,7 @@ describe("gameMetadata", () => {
     expect(metadata.twitter).toEqual({ card: "summary_large_image" });
   });
 
-  it("has no image for a game without art", () => {
-    expect(gameMetadata(game({})).openGraph).toMatchObject({ images: [] });
+  it("shares the site image for a game without art", () => {
+    expect(gameMetadata(game({})).openGraph).toMatchObject({ images: [{ url: "/opengraph-image" }] });
   });
 });

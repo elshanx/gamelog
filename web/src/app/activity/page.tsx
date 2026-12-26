@@ -8,7 +8,10 @@ import { SignedOut } from "./signed-out";
 
 type SearchParams = Promise<{ cursor?: string | string[] }>;
 
-export const metadata: Metadata = { title: "Activity" };
+export const metadata: Metadata = {
+  title: "Activity",
+  description: "The latest games your friends have played, are playing and want to play.",
+};
 
 async function Activity({ searchParams }: { searchParams: SearchParams }) {
   const [user, { cursor }] = await Promise.all([getCurrentUser(), searchParams]);

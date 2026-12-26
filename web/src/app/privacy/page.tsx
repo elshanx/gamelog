@@ -6,7 +6,6 @@ import { COLLECTED, HANDLING } from "./sections";
 export const metadata: Metadata = {
   title: "Privacy policy",
   description: "What gamelog stores about you, what is public, which services it uses and how to delete your account.",
-  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {

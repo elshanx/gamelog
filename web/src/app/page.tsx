@@ -7,7 +7,10 @@ import { Announced } from "./_home/announced";
 import { Friends } from "./_home/friends";
 import { GameRow } from "./_home/game-row";
 
-export const metadata: Metadata = { title: { absolute: "gamelog · track the games you play" } };
+export const metadata: Metadata = {
+  title: { absolute: "gamelog · track the games you play" },
+  description: "See trending and new games, log what you play, rate it and follow friends.",
+};
 
 async function GuestLine() {
   if ((await lookUpUser()) !== null) return null;

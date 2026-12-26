@@ -3,6 +3,7 @@ import { truncate } from "@/lib/format";
 import { isLogStatus, MAX_RATING, type LogStatus } from "@/lib/log";
 import { firstParam, profilePath, withQuery } from "@/lib/params";
 import type { LibraryQuery, LibrarySort, Profile } from "@/lib/social";
+import { openGraph } from "@/lib/site";
 
 export const PAGE_SIZE = 48;
 
@@ -56,5 +57,5 @@ export function profileMetadata({ user, favourites }: Profile): Metadata {
   const description = truncate(user.bio, 160) || `The games ${user.displayName} has played, is playing and wants to play.`;
   const lead = favourites[0];
   const image = lead?.artworkUrl || lead?.coverUrl;
-  return { title: name, description, openGraph: { title, description, images: image ? [image] : [] } };
+  return { title: name, description, openGraph: openGraph(title, description, image) };
 }

@@ -21,7 +21,9 @@ async function readParams(searchParams: SearchParams) {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { query, tab } = await readParams(searchParams);
-  return { title: query.kind === "ok" ? `Search: ${truncate(query.text, 40)}` : BROWSE[tab].title };
+  if (query.kind !== "ok") return { title: BROWSE[tab].title, description: BROWSE[tab].description };
+  const text = truncate(query.text, 40);
+  return { title: `Search: ${text}`, description: `Games matching ${text}.`, robots: { index: false } };
 }
 
 async function Games({ searchParams }: Props) {

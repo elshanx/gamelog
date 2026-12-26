@@ -4,7 +4,10 @@ import { AuthHeader } from "@/components/auth-header";
 import { TextLink } from "@/components/text-link";
 import { forgotPasswordAction } from "./actions";
 
-export const metadata: Metadata = { title: "Forgot password" };
+export const metadata: Metadata = {
+  title: "Forgot password",
+  description: "Get a link by email to choose a new gamelog password.",
+};
 
 const fields = [{ name: "email", label: "Email", type: "email", autoComplete: "email" }];
 

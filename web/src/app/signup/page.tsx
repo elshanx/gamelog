@@ -5,7 +5,10 @@ import { AuthSkeleton } from "@/components/auth-skeleton";
 import { TextLink } from "@/components/text-link";
 import { signupAction } from "./actions";
 
-export const metadata: Metadata = { title: "Sign up" };
+export const metadata: Metadata = {
+  title: "Sign up",
+  description: "Create a gamelog account and start a diary of the games you play.",
+};
 
 const fields = [
   { name: "username", label: "Username", type: "text", autoComplete: "username", hint: "3 to 30 lowercase letters, digits or underscores. It is your page address." },

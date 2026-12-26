@@ -6,7 +6,11 @@ import { getCurrentUser } from "@/lib/api";
 import { listReports } from "@/lib/moderation";
 import { ReportCard } from "./report-card";
 
-export const metadata: Metadata = { title: "Reports", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Reports",
+  description: "Open reports waiting for a moderator.",
+  robots: { index: false, follow: false },
+};
 
 async function Reports() {
   const viewer = await getCurrentUser();

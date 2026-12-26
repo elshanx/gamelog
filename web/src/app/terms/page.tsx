@@ -6,7 +6,6 @@ import { SECTIONS } from "./sections";
 export const metadata: Metadata = {
   title: "Terms of use",
   description: "The rules for using gamelog: your account, what you may post, moderation and ending your account.",
-  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

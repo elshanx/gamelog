@@ -11,7 +11,11 @@ import { FavouritesLink } from "./favourites-link";
 import { SettingsForm } from "./settings-form";
 import { SettingsSkeleton } from "./settings-skeleton";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = {
+  title: "Settings",
+  description: "Change your photo, profile, password and account.",
+  robots: { index: false },
+};
 
 async function Settings() {
   const user = await requireUser();
