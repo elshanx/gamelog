@@ -20,6 +20,7 @@ Logging happens after a play session or when a game is finished, often on a phon
 
 ## Capabilities and Constraints
 - Game catalog from IGDB, with covers, release dates, genres and platforms.
+- Similar games on each game page: the same series and IGDB's related games.
 - Logs with status (played, playing, backlog), half-star ratings from 0.5 to 5, and optional reviews.
 - Likes on logs, follows, public profiles with a diary view, and a follow-based feed.
 - Account sign-up and login with username or email.

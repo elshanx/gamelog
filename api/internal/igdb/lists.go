@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"slices"
-	"strconv"
-	"strings"
 	"time"
 )
 
@@ -70,11 +68,11 @@ func (c *Client) gamesInOrder(ctx context.Context, ranked []popularity, where st
 	if len(ranked) == 0 {
 		return nil, nil
 	}
-	ids := make([]string, len(ranked))
+	ids := make([]int64, len(ranked))
 	for i, r := range ranked {
-		ids[i] = strconv.FormatInt(r.GameID, 10)
+		ids[i] = r.GameID
 	}
-	found, err := c.listGames(ctx, fmt.Sprintf("id = (%s) & %s", strings.Join(ids, ","), where))
+	found, err := c.listGames(ctx, fmt.Sprintf("id = (%s) & %s", joinIDs(ids), where))
 	if err != nil {
 		return nil, err
 	}

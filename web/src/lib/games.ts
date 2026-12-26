@@ -20,6 +20,15 @@ export async function loadGameList(list: GameListName): Promise<GameListItem[] |
   }
 }
 
+export async function loadSimilarGames(slug: string): Promise<GameListItem[]> {
+  try {
+    return (await api<components["schemas"]["GameList"]>(`/v1/games/${encodeURIComponent(slug)}/similar`)).games;
+  } catch (error) {
+    unstable_rethrow(error);
+    return [];
+  }
+}
+
 export async function searchGames(query: string): Promise<GameSummary[]> {
   const { games } = await api<components["schemas"]["GameSearchResult"]>(
     `/v1/games/search?q=${encodeURIComponent(query)}`,

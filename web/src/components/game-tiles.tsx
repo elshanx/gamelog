@@ -52,14 +52,14 @@ function GameTile({ game, date, viewer, eager }: { game: TileGame; date: string;
   );
 }
 
-type GameTilesProps = { games: TileGame[]; layout: keyof typeof LAYOUTS; viewer: TileViewer; showDate?: boolean };
+type GameTilesProps = { games: TileGame[]; layout: keyof typeof LAYOUTS; viewer: TileViewer; showDate?: boolean; lazy?: boolean };
 
-export function GameTiles({ games, layout, viewer, showDate }: GameTilesProps) {
+export function GameTiles({ games, layout, viewer, showDate, lazy }: GameTilesProps) {
   const List = layout === "row" ? ScrollRow : "ul";
   return (
     <List className={LAYOUTS[layout]}>
       {games.map((game, index) => (
-        <GameTile key={game.slug} game={game} date={showDate ? releaseLabel(game) : ""} viewer={viewer} eager={index < 8} />
+        <GameTile key={game.slug} game={game} date={showDate ? releaseLabel(game) : ""} viewer={viewer} eager={!lazy && index < 8} />
       ))}
     </List>
   );

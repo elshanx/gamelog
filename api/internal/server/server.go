@@ -95,6 +95,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/games/search", s.handleSearchGames)
 	mux.HandleFunc("GET /v1/game-lists/{list}", s.handleGameList)
 	mux.HandleFunc("GET /v1/games/{slug}", s.handleGetGame)
+	mux.HandleFunc("GET /v1/games/{slug}/similar", s.handleSimilarGames)
 	mux.HandleFunc("PUT /v1/games/{slug}/log", s.handlePutLog)
 	mux.HandleFunc("DELETE /v1/games/{slug}/log", s.handleDeleteLog)
 	mux.HandleFunc("GET /v1/games/{slug}/logs", s.handleGameLogs)

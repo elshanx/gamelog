@@ -15,6 +15,7 @@ import { GameSkeleton } from "./game-skeleton";
 import { LogPanel } from "./log-panel";
 import { Ratings } from "./ratings";
 import { Reviews } from "./reviews";
+import { SimilarGames } from "./similar-games";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ cursor?: string | string[] }> };
 
@@ -71,6 +72,9 @@ async function GameScreen({ params, searchParams }: Props) {
           </div>
         </div>
       </div>
+      <Suspense fallback={null}>
+        <SimilarGames slug={game.slug} signedIn={Boolean(viewer)} />
+      </Suspense>
     </div>
   );
 }

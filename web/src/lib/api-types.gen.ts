@@ -274,6 +274,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/games/{slug}/similar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["Slug"];
+            };
+            cookie?: never;
+        };
+        /** @description Up to 3 of the most rated games in the same series, alternated with IGDB's similar games, most rated first. Cached for a week; an old list is served while a refresh runs or fails. For a signed-in player, games they play or have played come last. */
+        get: operations["getSimilarGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/games/{slug}/log": {
         parameters: {
             query?: never;
@@ -1394,6 +1413,34 @@ export interface operations {
             /** @description internal */
             500: components["responses"]["Error"];
             /** @description upstream_unavailable */
+            502: components["responses"]["Error"];
+        };
+    };
+    getSimilarGames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: components["parameters"]["Slug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 8 games in display order, none when nothing is related. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameList"];
+                };
+            };
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+            /** @description upstream_unavailable, and the list was never fetched */
             502: components["responses"]["Error"];
         };
     };

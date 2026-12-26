@@ -368,6 +368,26 @@ paths:
         "500": {$ref: "#/components/responses/Error", description: internal}
         "502": {$ref: "#/components/responses/Error", description: upstream_unavailable}
 
+  /v1/games/{slug}/similar:
+    parameters:
+      - $ref: "#/components/parameters/Slug"
+    get:
+      operationId: getSimilarGames
+      security: [{}, {cookieAuth: []}]
+      description: >-
+        Up to 3 of the most rated games in the same series, alternated with IGDB's similar games, most rated first.
+        Cached for a week; an old list is served while a refresh runs or fails.
+        For a signed-in player, games they play or have played come last.
+      responses:
+        "200":
+          description: Up to 8 games in display order, none when nothing is related.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/GameList"}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+        "502": {$ref: "#/components/responses/Error", description: "upstream_unavailable, and the list was never fetched"}
+
   /v1/games/{slug}/log:
     parameters:
       - $ref: "#/components/parameters/Slug"

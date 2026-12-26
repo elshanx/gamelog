@@ -22,6 +22,7 @@ type fakeIGDB struct {
 	status int
 	body   string
 	ranks  string
+	answer func(body string) string
 }
 
 func (f *fakeIGDB) respond(status int, body string) {
@@ -37,6 +38,7 @@ func (f *fakeIGDB) callCount() int {
 }
 
 func (f *fakeIGDB) handleGames(w http.ResponseWriter, r *http.Request) {
+	request, _ := io.ReadAll(r.Body)
 	f.mu.Lock()
 	f.calls++
 	f.mu.Unlock()
@@ -47,6 +49,10 @@ func (f *fakeIGDB) handleGames(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(f.status)
 	if strings.HasSuffix(r.URL.Path, "popularity_primitives") {
 		io.WriteString(w, f.ranks)
+		return
+	}
+	if f.answer != nil {
+		io.WriteString(w, f.answer(string(request)))
 		return
 	}
 	io.WriteString(w, f.body)

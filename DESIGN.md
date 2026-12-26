@@ -85,7 +85,7 @@ In shadcn code `accent` is the hover surface, not the coral. The default Tailwin
 
 ## Pages
 
-- **Game:** a faded artwork banner, the cover with the log panel under it, then the facts, summary, ratings, friends and reviews. Phones put a small cover beside the title, then the log panel.
+- **Game:** a faded artwork banner, the cover with the log panel under it, then the facts, summary, ratings, friends and reviews. Phones put a small cover beside the title, then the log panel. A "Similar games" cover row spans the page at the bottom; it streams in and is left out when there is nothing to show.
 - **Profile:** avatar, name, bio, counts and four favourite covers, then Played, Playing, Backlog and Diary tabs. Sort, rating filter and page live in the URL.
 - **Removing a log:** "Remove log" sits in the quick log menu and the game page panel. A log with a review asks first, inline.
 - **Login and sign-up:** one narrow column with a heading over a divider. A visit from a game page shows its cover and name.
