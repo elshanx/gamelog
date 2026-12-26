@@ -58,5 +58,7 @@ Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 
 - **Profile:** avatar, name, bio, counts and four favourite covers, then Played, Playing, Backlog and Diary tabs. Sort, rating filter and page live in the URL.
 - **Removing a log:** "Remove log" sits in the quick log menu and the game page panel. A log with a review asks first, inline.
 - **Login and sign-up:** one narrow column with a heading over a divider. A visit from a game page shows its cover and name.
-- **Settings:** Profile, Preview and Favourites sections. The preview sits beside the form on wide screens and under it on phones.
+- **Settings:** Photo, Profile, Preview, Favourites, Password and Delete account sections. The preview sits beside the forms on wide screens and after the profile form on phones.
+- **Forgot and new password:** the login column. The answer never says whether an account exists.
+- **Favourites picker:** searches the player's whole library and shows 48 games at a time.
 - **404 and errors:** left-aligned heading over a divider, one line of advice, then the actions. The global error screen keeps the wordmark.
