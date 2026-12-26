@@ -1,0 +1,152 @@
+# Launch checklist
+
+The steps only you can do, in order. Day-to-day operation is in [deploy/README.md](deploy/README.md).
+
+## 1. Choose what to deploy
+
+The new design is on the `redesign` branch and is not merged. Look at it, then merge it into `main` yourself. The commands below clone the default branch. To launch without merging, add `-b redesign` to the clone.
+
+## 2. Domain
+
+Buy a domain. You need access to its DNS records.
+
+## 3. Twitch credentials for production
+
+Register a second application so that your local one keeps working. A "New Secret" on the existing app would stop the old secret.
+
+1. Turn on two-factor authentication on your Twitch account.
+2. <https://dev.twitch.tv/console/apps> → Register Your Application. Any unique name, OAuth redirect URL `http://localhost`, client type Confidential.
+3. Manage → copy the Client ID → New Secret. Keep both for step 9. Do not paste them into chat or commit them.
+
+## 4. Email provider
+
+Password reset needs one. Without it the site works and the reset is off.
+
+1. Create an account with a transactional email provider that offers SMTP on port 587.
+2. Add your domain there and create the SPF, DKIM and DMARC records it shows.
+3. Note the SMTP host, username, password and a sender address such as `no-reply@your-domain`.
+
+## 5. Contact address and legal values
+
+- `CONTACT_EMAIL`: an address that you read. Set up mail or forwarding for it and send it a test message.
+- `LEGAL_NAME`: the person or company that runs the site.
+- `LEGAL_JURISDICTION`: the country whose law applies.
+
+Read `/privacy` and `/terms` once on the live site. They are your statements, not legal advice.
+
+## 6. IGDB, only if the site will make money
+
+The API is free for non-commercial use. Before ads, payments or affiliate links, email `partner@igdb.com` for a commercial partnership. They ask for visible credit to IGDB.com, which the footer already has.
+
+## 7. Server
+
+1. Create a Linux server with Ubuntu 24.04 or 26.04 LTS, 2 vCPU, 4 GB RAM, with your SSH key. Hetzner Cloud is one choice. It blocks outgoing ports 25 and 465, so use 587.
+2. In the provider's firewall allow inbound TCP 22, 80, 443 and UDP 443. Do not rely on `ufw`: ports published by Docker bypass it.
+3. DNS: one `A` record from your domain to the server's IPv4 address. No `AAAA` record.
+4. On the server, turn off SSH password login and turn on automatic security updates:
+
+```sh
+echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/00-keys-only.conf && systemctl reload ssh
+apt update && apt install -y unattended-upgrades && dpkg-reconfigure -plow unattended-upgrades
+```
+
+## 8. Docker and the code
+
+Install Docker Engine from its apt repository (<https://docs.docker.com/engine/install/ubuntu/>), as root:
+
+```sh
+apt update && apt install -y ca-certificates curl git
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+tee /etc/apt/sources.list.d/docker.sources <<SOURCES
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+SOURCES
+apt update && apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+The repository is private, so give the server a read-only deploy key:
+
+```sh
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ''
+cat ~/.ssh/id_ed25519.pub
+```
+
+Add that line at GitHub → the repository → Settings → Deploy keys (no write access), then:
+
+```sh
+git clone git@github.com:elshanx/gamelog.git /opt/gamelog
+```
+
+## 9. Secrets
+
+```sh
+cd /opt/gamelog/deploy
+cp .env.example .env
+chmod 600 .env
+openssl rand -hex 24
+nano .env
+```
+
+Use the random string as `POSTGRES_PASSWORD`. Fill in `DOMAIN` and the values from steps 3 to 5. Keep a copy of `.env` in your password manager.
+
+## 10. First deploy
+
+```sh
+sh deploy.sh
+```
+
+The database starts empty and the API creates the tables. Do not run `scripts/seed` here. Then check:
+
+```sh
+docker compose ps
+curl -fsS https://YOUR_DOMAIN/healthz
+```
+
+In a browser: the home page shows games, sign-up works, "Forgot password" delivers an email, and `/privacy` shows your values.
+
+If there is no certificate, check the `A` record and ports 80 and 443, then `docker compose logs caddy`.
+
+## 11. First admin
+
+Sign up with your own account, then:
+
+```sh
+docker compose exec postgres psql -U gamelog -d gamelog -c "update users set is_admin = true where username = 'YOUR_USERNAME'"
+```
+
+## 12. Off-site backups
+
+Backups contain email addresses and password hashes, so send them to storage you control, encrypted.
+
+```sh
+apt install -y rclone
+rclone config
+```
+
+Create a remote for your storage (S3, Backblaze B2, a storage box), then a `crypt` remote named `offsite` on top of it. Save the crypt passwords in your password manager. Then add with `crontab -e`:
+
+```
+30 3 * * * rclone copy /opt/gamelog/deploy/backups offsite: --include '*.dump' && rclone delete offsite: --min-age 14d
+```
+
+The privacy page says backups are kept for 14 days, so keep that number in both places. Run the two commands once by hand and check `rclone ls offsite:`.
+
+## 13. Uptime alerts
+
+Create a monitor in an uptime service (UptimeRobot, Better Stack or similar) for `https://YOUR_DOMAIN/healthz` and `https://YOUR_DOMAIN/`, with email or phone alerts.
+
+## 14. Rehearse a restore
+
+```sh
+cd /opt/gamelog/deploy
+docker compose run --rm --no-deps backup once
+sh restore.sh backups/<the file it printed>
+```
+
+Do this now, while losing data would cost nothing.

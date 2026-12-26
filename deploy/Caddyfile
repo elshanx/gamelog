@@ -1,0 +1,58 @@
+{
+	log {
+		format filter {
+			wrap json
+			fields {
+				remote_ip delete
+				request>remote_ip delete
+				request>client_ip delete
+				request>headers delete
+			}
+		}
+	}
+}
+
+{$DOMAIN} {
+	request_body {
+		max_size 6MB
+	}
+
+	rate_limit {
+		zone sign_in {
+			match {
+				method POST
+				path /login /signup /forgot-password /reset-password
+			}
+			key {remote_host}
+			ipv6_prefix 64
+			events 10
+			window 1m
+		}
+		zone writes {
+			match {
+				method POST
+			}
+			key {remote_host}
+			ipv6_prefix 64
+			events 60
+			window 1m
+		}
+		zone requests {
+			match {
+				not path /_next/static/*
+			}
+			key {remote_host}
+			ipv6_prefix 64
+			events 600
+			window 1m
+		}
+	}
+
+	handle /healthz {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

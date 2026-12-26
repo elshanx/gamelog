@@ -64,7 +64,10 @@ export const HANDLING: LegalSection[] = [
           For each request the service records the method, the address requested (which can include a username or game name), the
           result and the time taken, plus error messages when something fails. It does not record IP addresses.
         </p>
-        <p>To slow down password guessing and spam, we count attempts per login name or account in memory for a short time.</p>
+        <p>
+          To slow down password guessing and spam, we count attempts per login name or account, and requests per IP address, in
+          memory for a short time.
+        </p>
         <p>The company that hosts the site receives your IP address with every request and may keep its own logs.</p>
       </>
     ),
@@ -98,7 +101,7 @@ export const HANDLING: LegalSection[] = [
       <>
         <p>
           Sign-in sessions expire after 30 days and password reset links after one hour. Everything else stays until you delete it
-          or your account.
+          or your account. We keep daily database backups for 14 days, so deleted information can stay in them that long.
         </p>
         <p>
           Deleting your account in Settings removes your profile, photo, logs, reviews, favourites, follows, GGs, blocks, sessions
