@@ -5,6 +5,7 @@ import { TabBar } from "@/components/tab-bar";
 import { getCurrentUser } from "@/lib/api";
 import { LOG_STATUSES, STATUS_LABEL } from "@/lib/log";
 import { getMyGames, getProfile, type Profile } from "@/lib/social";
+import { BlockedProfile } from "./blocked-profile";
 import { DiaryView } from "./diary-view";
 import { Favourites } from "./favourites";
 import { LibraryView } from "./library-view";
@@ -35,6 +36,7 @@ async function ProfileScreen({ params, searchParams }: Props) {
   const [{ username }, query] = await Promise.all([params, searchParams]);
   const [viewer, profile] = await Promise.all([getCurrentUser(), getProfile(username)]);
   if (!profile) notFound();
+  if (profile.viewerBlocks) return <BlockedProfile user={profile.user} />;
 
   const { user, favourites } = profile;
   const own = viewer?.id === user.id;

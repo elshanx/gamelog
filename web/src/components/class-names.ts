@@ -20,6 +20,9 @@ export const fieldClass = "min-h-11 w-full rounded-field bg-panel px-3 text-ink 
 export const quickButtonClass =
   "pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-xl border-6 border-transparent bg-deep/90 bg-clip-padding text-xl text-ink pointer-fine:size-8 pointer-fine:rounded-field pointer-fine:border-0 pointer-fine:opacity-0 group-hover:opacity-100 focus-visible:opacity-100";
 
+export const reportClass =
+  "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-field px-2 text-xs text-mute hover:text-ink pointer-fine:min-h-7";
+
 export const segmentGroupClass = "grid grid-cols-3 overflow-hidden rounded-field ring-1 ring-rule";
 
 export const segmentClass = "flex min-h-11 cursor-pointer items-center justify-center hover:bg-tint pointer-fine:min-h-9";

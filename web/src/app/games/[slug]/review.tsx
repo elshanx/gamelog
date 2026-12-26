@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
-import { ClampedText } from "@/components/clamped-text";
+import { reportClass } from "@/components/class-names";
 import { DateText } from "@/components/date-text";
 import { GgButton } from "@/components/gg-button";
 import { Hearts } from "@/components/hearts";
+import { ReportButton } from "@/components/report-button";
+import { ReviewText } from "@/components/review-text";
 import { STATUS_VERB } from "@/lib/feed";
 import { profilePath } from "@/lib/params";
 import { gamePath } from "@/lib/return-path";
 import type { Log } from "@/lib/social";
 
 export function Review({ log, viewerId }: { log: Log; viewerId: number | undefined }) {
-  const { id, status, rating, review, updatedAt, likeCount, likedByViewer, user, game } = log;
+  const { id, status, rating, review, reviewHidden, updatedAt, likeCount, likedByViewer, user, game } = log;
   const own = user.id === viewerId;
   const profile = profilePath(user.username);
   return (
@@ -29,12 +31,8 @@ export function Review({ log, viewerId }: { log: Log; viewerId: number | undefin
             {STATUS_VERB[status]} · <DateText value={updatedAt} />
           </span>
         </h3>
-        {review && (
-          <div className="mt-0.5 max-w-[70ch] text-soft">
-            <ClampedText text={review} clamp="line-clamp-5" />
-          </div>
-        )}
-        <div className="mt-1 flex">
+        <ReviewText text={review} hidden={reviewHidden} clamp="line-clamp-5" className="max-w-[70ch]" />
+        <div className="mt-1 flex gap-2">
           <GgButton
             logId={id}
             count={likeCount}
@@ -43,6 +41,9 @@ export function Review({ log, viewerId }: { log: Log; viewerId: number | undefin
             name={user.displayName}
             returnTo={gamePath(game.slug)}
           />
+          {viewerId !== undefined && !own && review && (
+            <ReportButton target={{ kind: "review", logId: id }} name={user.displayName} triggerClass={reportClass} />
+          )}
         </div>
       </div>
     </article>

@@ -1,6 +1,7 @@
 import type { PasswordChangeInput, PasswordResetInput } from "@/lib/account";
 import type { LoginInput, SignupInput } from "@/lib/auth";
 import { isLogStatus, MAX_RATING } from "@/lib/log";
+import type { ReportInput } from "@/lib/moderation";
 import type { LogInput, ProfileInput } from "@/lib/social";
 
 export const MAX_SLUG_LENGTH = 200;
@@ -11,6 +12,15 @@ export const MAX_DISPLAY_NAME_LENGTH = 50;
 export const MAX_BIO_LENGTH = 300;
 export const MAX_REVIEW_LENGTH = 10000;
 export const MAX_QUERY_LENGTH = 100;
+export const MAX_REPORT_DETAILS_LENGTH = 500;
+
+export const REPORT_REASONS: Record<ReportInput["reason"], string> = {
+  spam: "Spam or advertising",
+  harassment: "Harassment or bullying",
+  hate: "Hate speech",
+  sexual: "Sexual content",
+  other: "Something else",
+};
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -107,6 +117,16 @@ export function parseProfileInput(formData: FormData): Parsed<ProfileInput> {
     { displayName, bio },
     lengthError("Display name", displayName, MAX_DISPLAY_NAME_LENGTH),
     lengthError("Bio", bio, MAX_BIO_LENGTH, false),
+  );
+}
+
+export function parseReport(formData: FormData): Parsed<ReportInput> {
+  const reason = field(formData, "reason") as ReportInput["reason"];
+  const details = field(formData, "details").trim();
+  return parsed(
+    { reason, details },
+    Object.hasOwn(REPORT_REASONS, reason) ? null : "Choose a reason",
+    lengthError("Details", details, MAX_REPORT_DETAILS_LENGTH, false),
   );
 }
 

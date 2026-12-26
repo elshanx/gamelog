@@ -1,0 +1,47 @@
+"use client";
+
+import { useId } from "react";
+import { reportAction } from "@/app/moderation-actions";
+import { TextAreaField } from "@/components/field";
+import { FormError } from "@/components/form-error";
+import { CloseButton } from "@/components/modal";
+import { SubmitButton } from "@/components/submit-button";
+import type { ReportTarget } from "@/lib/moderation";
+import { useFormAction } from "@/lib/use-form-action";
+import { MAX_REPORT_DETAILS_LENGTH, REPORT_REASONS } from "@/lib/validation";
+
+export function ReportForm({ target }: { target: ReportTarget }) {
+  const { form, state, error, formAction, keptValue } = useFormAction(reportAction.bind(null, target));
+  const errorId = useId();
+  if (state.saved) {
+    return (
+      <>
+        <p role="status" className="text-soft">
+          Report sent. A moderator will look at it.
+        </p>
+        <div className="flex justify-end">
+          <CloseButton>Close</CloseButton>
+        </div>
+      </>
+    );
+  }
+  return (
+    <form ref={form} action={formAction} className="grid grid-cols-1 gap-3 text-ink">
+      <fieldset aria-describedby={errorId}>
+        <legend className="mb-1 font-semibold">Reason</legend>
+        {Object.entries(REPORT_REASONS).map(([value, label]) => (
+          <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 pointer-fine:min-h-8">
+            <input type="radio" name="reason" value={value} required defaultChecked={keptValue("reason") === value} />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+      <TextAreaField label="Details (optional)" name="details" dir="auto" rows={3} maxLength={MAX_REPORT_DETAILS_LENGTH} defaultValue={keptValue("details")} />
+      <FormError id={errorId} message={error} />
+      <div className="flex flex-wrap justify-end gap-2">
+        <CloseButton>Cancel</CloseButton>
+        <SubmitButton pendingLabel="Sending">Send report</SubmitButton>
+      </div>
+    </form>
+  );
+}

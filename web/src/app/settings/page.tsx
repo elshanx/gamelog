@@ -6,6 +6,7 @@ import { getProfile } from "@/lib/social";
 import { AccountForms } from "./account-forms";
 import { updateProfileAction } from "./actions";
 import { AvatarForm } from "./avatar-form";
+import { BlockedPlayers } from "./blocked-players";
 import { FavouritesLink } from "./favourites-link";
 import { SettingsForm } from "./settings-form";
 import { SettingsSkeleton } from "./settings-skeleton";
@@ -31,7 +32,12 @@ async function Settings() {
       }
       aside={<FavouritesLink username={user.username} hasGames={hasGames} />}
       photo={<AvatarForm user={user} />}
-      account={<AccountForms />}
+      account={
+        <>
+          <BlockedPlayers />
+          <AccountForms />
+        </>
+      }
     />
   );
 }

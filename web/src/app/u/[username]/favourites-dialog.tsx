@@ -1,19 +1,12 @@
 import { buttonClass } from "@/components/class-names";
 import { FormError } from "@/components/form-error";
+import { closeDialog, showAsModal } from "@/components/modal";
 import type { GamePage } from "@/lib/social";
 import { FavouriteSlots } from "./favourite-slots";
 import { GamePicker } from "./game-picker";
 import type { FavouritesDraft } from "./use-favourites-draft";
 
 type FavouritesDialogProps = { games: GamePage; draft: FavouritesDraft; onClose: () => void };
-
-const showAsModal = (dialog: HTMLDialogElement | null) => {
-  if (!dialog || dialog.open) return;
-  dialog.showModal();
-  dialog.focus();
-};
-
-const closeDialog = (from: HTMLElement) => from.closest("dialog")?.close();
 
 export function FavouritesDialog({ games, draft, onClose }: FavouritesDialogProps) {
   return (

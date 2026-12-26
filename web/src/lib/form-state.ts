@@ -1,7 +1,7 @@
 import "server-only";
 import { ApiError } from "@/lib/api";
 
-const KEPT_FIELDS = ["login", "username", "email", "displayName", "bio", "status", "rating", "review"];
+const KEPT_FIELDS = ["login", "username", "email", "displayName", "bio", "status", "rating", "review", "reason", "details"];
 
 const UNREACHABLE = "Could not reach the server. What you typed is still here, so try again.";
 
