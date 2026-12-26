@@ -8,7 +8,7 @@ import type { GameListItem, GameSummary } from "@/lib/games";
 import { gameHref } from "@/lib/params";
 import { authHref } from "@/lib/return-path";
 
-export type TileViewer = { signedIn: boolean; returnTo: string };
+export type TileViewer = { signedIn: boolean; returnTo: string; own?: boolean };
 
 type TileGame = (GameSummary | GameListItem) & { rating?: number | null };
 
@@ -40,7 +40,7 @@ function GameTile({ game, date, viewer, eager }: { game: TileGame; date: string;
       </Link>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/4] items-end justify-end pointer-fine:p-1.5">
         {viewer.signedIn ? (
-          <QuickLog slug={slug} name={name} returnTo={viewer.returnTo} />
+          <QuickLog slug={slug} name={name} returnTo={viewer.returnTo} variant={viewer.own ? "cover" : "add"} />
         ) : (
           <Link href={authHref("/login", viewer.returnTo)} aria-label={`Log in to log ${name}`} className={quickButtonClass}>
             +

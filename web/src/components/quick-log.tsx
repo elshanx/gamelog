@@ -8,9 +8,16 @@ import { usePopover } from "@/components/use-popover";
 import { useQuickLog } from "@/components/use-quick-log";
 import { gameHref } from "@/lib/params";
 
-type QuickLogProps = { slug: string; name: string; returnTo: string; label?: string };
+const TRIGGERS = {
+  add: { text: "+", action: "Log ", className: quickButtonClass },
+  cover: { text: "⋯", action: "Edit log: ", className: `${quickButtonClass} opacity-100!` },
+  row: { text: "Edit log", action: "Edit log: ", className: buttonClass("quiet") },
+};
 
-export function QuickLog({ slug, name, returnTo, label }: QuickLogProps) {
+type QuickLogProps = { slug: string; name: string; returnTo: string; variant?: keyof typeof TRIGGERS };
+
+export function QuickLog({ slug, name, returnTo, variant = "add" }: QuickLogProps) {
+  const { text, action, className } = TRIGGERS[variant];
   const { trigger, menu } = usePopover();
   const [open, setOpen] = useState(false);
   const { result, pending, run } = useQuickLog();
@@ -22,12 +29,8 @@ export function QuickLog({ slug, name, returnTo, label }: QuickLogProps) {
 
   return (
     <>
-      <button
-        {...trigger}
-        aria-label={label ? `${label}: ${name}` : `Log ${name}`}
-        className={label ? buttonClass("quiet") : `${quickButtonClass} ${open ? "opacity-100!" : ""}`}
-      >
-        {label ?? "+"}
+      <button {...trigger} aria-label={`${action}${name}`} className={`${className} ${open ? "opacity-100!" : ""}`}>
+        {text}
       </button>
       <div {...menu} role="dialog" aria-label={`Log ${name}`} onToggle={toggle}>
         {open && (

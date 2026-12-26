@@ -26,7 +26,7 @@ export async function LibraryView({ username, view, own, signedIn }: LibraryView
       {items.length === 0 ? (
         <LibraryEmpty username={username} view={view} own={own} total={total} />
       ) : (
-        <GameTiles games={games} layout="grid" viewer={{ signedIn, returnTo: profileHref(username, view) }} />
+        <GameTiles games={games} layout="grid" viewer={{ signedIn, own, returnTo: profileHref(username, view) }} />
       )}
       <LibraryPager username={username} view={view} total={total} />
     </section>

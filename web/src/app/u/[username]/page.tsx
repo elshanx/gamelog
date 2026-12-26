@@ -53,7 +53,7 @@ async function ProfileScreen({ params, searchParams }: Props) {
         <Favourites games={favourites} own={own} pickable={pickable} />
       </ProfileHeader>
       <TabBar label="Library" tabs={profileTabs(profile, view.tab)} />
-      <Suspense key={profileHref(user.username, view)} fallback={<TileSkeleton />}>
+      <Suspense key={view.tab} fallback={<TileSkeleton />}>
         {view.tab === "diary" ? (
           <DiaryView username={user.username} cursor={view.cursor} canLike={viewer !== null && !own} own={own} />
         ) : (

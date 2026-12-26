@@ -50,7 +50,7 @@ export function LogEntry({ log, showUser, canLike, eagerCover, returnTo, editabl
         <div className="flex items-center gap-2 text-xs text-mute">
           <DateText value={updatedAt} />
           <GgButton logId={id} count={likeCount} liked={likedByViewer} canGive={canLike} name={user.displayName} returnTo={returnTo} />
-          {editable && <QuickLog slug={game.slug} name={game.name} returnTo={profilePath(user.username)} label="Edit log" />}
+          {editable && <QuickLog slug={game.slug} name={game.name} returnTo={profilePath(user.username)} variant="row" />}
         </div>
       </div>
     </article>

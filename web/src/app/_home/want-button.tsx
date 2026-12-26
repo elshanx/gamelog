@@ -7,8 +7,7 @@ import { STATUS_LABEL, type LogStatus } from "@/lib/log";
 
 export function WantButton({ slug, name, status }: { slug: string; name: string; status: LogStatus | undefined }) {
   const { result, pending, run } = useQuickLog();
-  const current = result.log?.status ?? status;
-  const done = current === "backlog" ? "In backlog" : current && STATUS_LABEL[current];
+  const done = status === "backlog" ? "In backlog" : status && STATUS_LABEL[status];
   return (
     <div className="flex shrink-0 items-center gap-2">
       <span role="alert" className="text-xs text-danger">
