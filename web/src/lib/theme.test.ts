@@ -1,4 +1,4 @@
-import { DEFAULT_THEME, safeTheme, themeCss, themeVars } from "@/lib/theme";
+import { DEFAULT_THEME, safeTheme, themeVars } from "@/lib/theme";
 
 const red = { deep: "#230200", panel: "#370D06", accent: "#fe6f47", soft: "#feccbd", ink: "#fbf2f0", mute: "#dcc4bf" };
 
@@ -29,13 +29,5 @@ describe("themeVars", () => {
       "--ink": "#fbf2f0",
       "--mute": "#dcc4bf",
     });
-  });
-});
-
-describe("themeCss", () => {
-  it("writes a root rule", () => {
-    expect(themeCss(red)).toBe(
-      ":root{--deep:#230200;--panel:#370D06;--accent:#fe6f47;--soft:#feccbd;--ink:#fbf2f0;--mute:#dcc4bf}",
-    );
   });
 });

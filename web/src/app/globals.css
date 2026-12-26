@@ -19,48 +19,12 @@
 @import "./styles/settings.css";
 @import "./styles/lost.css";
 
-@property --deep {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #040f1b;
-}
-
-@property --panel {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #101f2d;
-}
-
-@property --accent {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #82adfd;
-}
-
-@property --soft {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #c6dafd;
-}
-
-@property --ink {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #f1f4fb;
-}
-
-@property --mute {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #c2cbdd;
-}
-
 @theme {
   --color-*: initial;
   --color-danger: #ff9b92;
-  --radius-field: 12px;
-  --radius-cover: 14px;
-  --radius-panel: 20px;
+  --radius-field: 6px;
+  --radius-cover: 6px;
+  --radius-panel: 8px;
   --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -71,24 +35,23 @@
   --color-soft: var(--soft);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
-  --color-rule: color-mix(in oklab, var(--ink) 14%, transparent);
+  --color-rule: var(--line);
   --color-tint: color-mix(in oklab, var(--ink) 9%, transparent);
-  --font-sans: var(--font-onest), sans-serif;
-  --font-display: var(--font-anybody), sans-serif;
+  --font-sans: system-ui, sans-serif;
+  --font-display: system-ui, sans-serif;
 }
 
 @utility display {
   font-family: var(--font-display);
-  font-weight: 850;
-  font-stretch: 128%;
-  letter-spacing: -0.022em;
-  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 @utility page-width {
   margin-inline: auto;
   width: 100%;
-  max-width: 68.75rem;
+  max-width: 75rem;
   padding-inline: 1rem;
 
   @media (width >= 40rem) {
@@ -99,15 +62,11 @@
 @utility page-frame {
   margin-inline: auto;
   width: 100%;
-  max-width: 68.75rem;
-  padding: 8.25rem 1rem 4rem;
+  max-width: 75rem;
+  padding: 1.5rem 1rem 4rem;
 
   @media (width >= 40rem) {
     padding-inline: 1.5rem;
-  }
-
-  @media (width >= 48rem) {
-    padding-top: 7rem;
   }
 }
 
