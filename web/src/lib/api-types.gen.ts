@@ -125,7 +125,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description popular is ranked by how many players are playing each game, new holds games released in the last 75 days by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games. Lists are cached and refreshed every few hours; an old list is served while a refresh runs or fails. */
+        /** @description popular ranks trending games by fusing IGDB visits, want to play, Steam peak players and Twitch hours watched, new holds games released in the last 75 days by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games. Lists are cached and refreshed every few hours; an old list is served while a refresh runs or fails. */
         get: operations["getGameList"];
         put?: never;
         post?: never;

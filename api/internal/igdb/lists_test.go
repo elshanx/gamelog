@@ -54,20 +54,26 @@ func TestReleasePrecision(t *testing.T) {
 	}
 }
 
-func TestPopularKeepsPopularityOrder(t *testing.T) {
+func TestPopularFusesTrendingSignals(t *testing.T) {
 	upstream, client := newFakeUpstream(t, respondWith(
-		`[{"game_id":3},{"game_id":9},{"game_id":1}]`,
-		"["+released(1, "0")+","+released(3, "0")+"]",
+		`[{"game_id":7},{"game_id":3},{"game_id":9}]`,
+		`[{"game_id":1},{"game_id":3}]`,
+		`[{"game_id":9}]`,
+		`[]`,
+		"["+released(1, "0")+","+released(3, "0")+","+released(7, "0")+"]",
 	)...)
 
 	games, err := client.Popular(context.Background())
 
-	if err != nil || !slices.Equal(ids(games), []int64{3, 1}) {
-		t.Fatalf("ids = %v, err = %v, want [3 1]", ids(games), err)
+	if err != nil || !slices.Equal(ids(games), []int64{3, 7, 1}) {
+		t.Fatalf("ids = %v, err = %v, want [3 7 1]", ids(games), err)
 	}
 	for i, wants := range [][]string{
-		{"popularity_type = 3;", "sort value desc;"},
-		{"id = (3,9,1)", "game_type = (0,4,8,9,10)", "version_parent = null", "themes != (42)", "keywords != (2004,24124,60347)", "release_dates.date_format"},
+		{"popularity_type = 1;", "sort value desc;", "limit 100;"},
+		{"popularity_type = 2;"},
+		{"popularity_type = 5;"},
+		{"popularity_type = 34;"},
+		{"id = (9,3,7,1)", "game_type = (0,4,8,9,10)", "version_parent = null", "themes != (42)", "keywords != (2004,24124,60347)", "release_dates.date_format"},
 	} {
 		for _, want := range wants {
 			if !strings.Contains(upstream.apiBodies[i], want) {

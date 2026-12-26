@@ -50,8 +50,8 @@ func TestGameListIsCachedAndItsGamesOpen(t *testing.T) {
 		}
 	}
 	expectStatus(t, send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+secondSlug, nil), http.StatusOK)
-	if fake.callCount() != 2 {
-		t.Errorf("igdb calls = %d, want 2", fake.callCount())
+	if fake.callCount() != 5 {
+		t.Errorf("igdb calls = %d, want 5", fake.callCount())
 	}
 }
 

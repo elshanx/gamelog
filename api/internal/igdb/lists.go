@@ -13,7 +13,6 @@ const (
 	ListLimit          = 48
 	listCandidates     = 100
 	newReleaseWindow   = 75 * 24 * time.Hour
-	popularityPlaying  = 3
 	popularityWishlist = 10
 	listFilter         = mainGameFilter + " & themes != (" + eroticTheme + ") & keywords != (" + fanGameKeywords + ")"
 	eroticTheme        = "42"
@@ -23,11 +22,6 @@ const (
 
 type popularity struct {
 	GameID int64 `json:"game_id"`
-}
-
-func (c *Client) Popular(ctx context.Context) ([]Game, error) {
-	games, err := c.rankedGames(ctx, popularityPlaying, listFilter)
-	return capped(games), err
 }
 
 func (c *Client) NewReleases(ctx context.Context) ([]Game, error) {
@@ -58,12 +52,24 @@ func (c *Client) listGames(ctx context.Context, where string) ([]Game, error) {
 }
 
 func (c *Client) rankedGames(ctx context.Context, popularityType int, where string) ([]Game, error) {
-	var ranked []popularity
-	body := fmt.Sprintf("fields game_id,value; where popularity_type = %d; sort value desc; limit %d;", popularityType, listCandidates)
-	if err := c.query(ctx, "/popularity_primitives", body, &ranked); err != nil || len(ranked) == 0 {
+	ranked, err := c.topRanked(ctx, popularityType)
+	if err != nil {
 		return nil, err
 	}
+	return c.gamesInOrder(ctx, ranked, where)
+}
 
+func (c *Client) topRanked(ctx context.Context, popularityType int) ([]popularity, error) {
+	var ranked []popularity
+	body := fmt.Sprintf("fields game_id,value; where popularity_type = %d; sort value desc; limit %d;", popularityType, listCandidates)
+	err := c.query(ctx, "/popularity_primitives", body, &ranked)
+	return ranked, err
+}
+
+func (c *Client) gamesInOrder(ctx context.Context, ranked []popularity, where string) ([]Game, error) {
+	if len(ranked) == 0 {
+		return nil, nil
+	}
 	ids := make([]string, len(ranked))
 	for i, r := range ranked {
 		ids[i] = strconv.FormatInt(r.GameID, 10)

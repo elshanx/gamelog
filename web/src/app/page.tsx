@@ -44,7 +44,7 @@ export default function Home() {
         <GuestLine />
       </Suspense>
       <Suspense fallback={<TileSkeleton />}>
-        <GameRow list="popular" title="Popular now" href="/games" />
+        <GameRow list="popular" title="Trending now" href="/games" />
       </Suspense>
       <Suspense fallback={<TileSkeleton />}>
         <GameRow list="new" title="New releases" href="/games?list=new" showDate />
