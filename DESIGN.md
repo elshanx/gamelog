@@ -62,3 +62,8 @@ Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 
 - **Forgot and new password:** the login column. The answer never says whether an account exists.
 - **Favourites picker:** searches the player's whole library and shows 48 games at a time.
 - **404 and errors:** left-aligned heading over a divider, one line of advice, then the actions. The global error screen keeps the wordmark.
+- **Report and block:** quiet "Report" text buttons on reviews and profiles, "Block" beside Follow. Both ask in a modal. A blocked player's page shows only their name, with Unblock and Report. Settings lists blocked players.
+- **Hidden review:** others see "Moderators hid this review." The author still sees the text.
+- **Admin reports:** `/admin/reports`, one row per report with checkboxes for what to do and one button to close it.
+- **Privacy and terms:** one column of short titled sections. Unset owner values show as highlighted placeholders.
+- **Share image and icons:** the coral heart on the page background. The share image adds the wordmark and one line.

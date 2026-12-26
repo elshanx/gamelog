@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { AuthScreen, type AuthSearchParams } from "@/components/auth-screen";
 import { AuthSkeleton } from "@/components/auth-skeleton";
-import { TextLink } from "@/components/text-link";
 import { signupAction } from "./actions";
 
 export const metadata: Metadata = {
@@ -28,9 +28,16 @@ export default function SignupPage({ searchParams }: { searchParams: AuthSearchP
           action={signupAction}
           fields={fields}
           help={
-            <p>
-              Signing up means you accept the <TextLink href="/terms">terms</TextLink> and the{" "}
-              <TextLink href="/privacy">privacy policy</TextLink>.
+            <p className="mt-2">
+              Signing up means you accept the{" "}
+              <Link href="/terms" className="link">
+                terms
+              </Link>{" "}
+              and the{" "}
+              <Link href="/privacy" className="link">
+                privacy policy
+              </Link>
+              .
             </p>
           }
           submitLabel="Sign up"
