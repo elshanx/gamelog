@@ -9,7 +9,7 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 const POPUP_CLASS =
-  "fixed inset-0 z-50 m-auto flex h-fit max-h-[min(52rem,calc(100svh-1rem))] w-[min(36rem,calc(100vw-1rem))] flex-col gap-3 overflow-y-auto rounded-lg bg-popover p-5 text-sm font-normal text-popover-foreground shadow-[0_40px_80px_-30px_var(--shade),inset_0_0_0_1px_color-mix(in_oklab,var(--ink)_14%,transparent)] outline-none *:flex-none data-open:animate-rise";
+  "fixed inset-0 z-50 m-auto flex h-fit max-h-[min(52rem,calc(100svh-1rem))] w-[min(36rem,calc(100vw-1rem))] max-w-[calc(100%-6px-2em)] flex-col gap-3 overflow-y-auto rounded-lg bg-popover p-5 text-sm font-normal text-popover-foreground shadow-[0_40px_80px_-30px_var(--shade),inset_0_0_0_1px_color-mix(in_oklab,var(--ink)_14%,transparent)] outline-none *:flex-none data-open:animate-rise";
 
 export function DialogContent({ className, ...props }: ComponentProps<"div">) {
   const popup = useRef<HTMLDivElement>(null);
