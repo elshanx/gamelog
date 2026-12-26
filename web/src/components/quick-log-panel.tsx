@@ -19,7 +19,7 @@ const NOTE_COLOR = { danger: "text-danger", success: "text-success" };
 
 const HEART_VALUES = [2, 4, 6, 8, 10];
 
-const HEART_FILL: Record<number, string> = { 1: "fill-accent stroke-accent", 0.5: "fill-accent/50 stroke-accent", 0: "fill-transparent stroke-mute" };
+const HEART_FILL: Record<number, string> = { 1: "fill-primary stroke-primary", 0.5: "fill-primary/50 stroke-primary", 0: "fill-transparent stroke-mute" };
 
 export function QuickLogPanel({ name, href, result, pending, onChange, onRemove }: QuickLogPanelProps) {
   const { log, error, saved } = result;
@@ -51,7 +51,7 @@ export function QuickLogPanel({ name, href, result, pending, onChange, onRemove 
             aria-label={`${value / 2} of 5 hearts`}
             aria-pressed={log?.rating === value}
             onClick={() => onChange({ rating: value })}
-            className="flex size-11 cursor-pointer items-center justify-center rounded-field -outline-offset-2 hover:bg-tint"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-md -outline-offset-2 hover:bg-tint"
           >
             <HeartIcon className={`w-6 ${HEART_FILL[fills[position]]}`} />
           </button>

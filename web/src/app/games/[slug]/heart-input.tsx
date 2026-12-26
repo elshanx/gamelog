@@ -16,7 +16,7 @@ export function HeartInput({ value, disabled, onChange }: HeartInputProps) {
   return (
     <div>
       <div className={disabled ? "pointer-events-none opacity-35" : undefined}>
-        <label className="mx-auto block w-fit rounded-field has-focus-visible:outline-2 has-focus-visible:outline-accent">
+        <label className="mx-auto block w-fit rounded-md has-focus-visible:outline-2 has-focus-visible:outline-primary">
           <input
             ref={input}
             type="range"
@@ -45,7 +45,7 @@ export function HeartInput({ value, disabled, onChange }: HeartInputProps) {
           {disabled ? "Rating unlocks once you have played it." : shown ? `${formatHearts(shown)} of 5` : "No rating"}
         </output>
         {value > 0 && !disabled && (
-          <button type="button" className="-mr-2 min-h-11 cursor-pointer rounded-field px-2 font-semibold hover:bg-tint hover:text-ink pointer-fine:min-h-7" onClick={() => change(0)}>
+          <button type="button" className="-mr-2 min-h-11 cursor-pointer rounded-md px-2 font-semibold hover:bg-tint hover:text-ink pointer-fine:min-h-7" onClick={() => change(0)}>
             Clear rating
           </button>
         )}

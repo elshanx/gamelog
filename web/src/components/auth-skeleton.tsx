@@ -14,7 +14,7 @@ export function AuthSkeleton({ fields }: { fields: FormFieldSpec[] }) {
             <div key={name} className="space-y-1.5">
               <Bar className="h-5 w-28" />
               <Bar className="h-11 pointer-fine:h-9" />
-              {hint && <p className="rounded-field bg-tint text-sm text-transparent">{hint}</p>}
+              {hint && <p className="rounded-md bg-tint text-sm text-transparent">{hint}</p>}
             </div>
           ))}
           <Bar className="h-11 pointer-fine:h-9" />

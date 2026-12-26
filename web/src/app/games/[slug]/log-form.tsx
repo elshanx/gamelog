@@ -55,7 +55,7 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
           Your log
         </h2>
         {stale && (
-          <div role="status" className="rounded-field bg-panel px-3 pt-2 ring-1 ring-warning">
+          <div role="status" className="rounded-md bg-panel px-3 pt-2 ring-1 ring-warning">
             <p>
               <span className="text-warning">
                 <ToneIcon tone="warning" />

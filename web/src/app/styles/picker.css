@@ -5,7 +5,7 @@
     margin: auto;
     padding: 1.25rem;
     border: 0;
-    border-radius: var(--radius-panel);
+    border-radius: var(--radius-lg);
     background: var(--panel);
     box-shadow: 0 40px 80px -30px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
     color: var(--ink);
@@ -51,7 +51,7 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.25rem 0.75rem 0.25rem 0.5rem;
-    border-radius: var(--radius-field);
+    border-radius: var(--radius-md);
     text-align: left;
     cursor: pointer;
   }
@@ -61,7 +61,7 @@
   }
 
   .picker-game[aria-pressed="true"] {
-    background: var(--accent);
+    background: var(--primary);
     color: var(--deep);
   }
 

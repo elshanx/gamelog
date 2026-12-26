@@ -21,8 +21,8 @@ export function Hearts({ rating, size }: { rating: number; size: keyof typeof SI
         const shift = `translate(${position * STEP})`;
         return (
           <g key={shift} transform={shift}>
-            <path d={HEART} className={fill === 1 ? "fill-accent stroke-accent" : shell} />
-            {fill === 0.5 && <path d={HALF_HEART} className="fill-accent stroke-accent" />}
+            <path d={HEART} className={fill === 1 ? "fill-primary stroke-primary" : shell} />
+            {fill === 0.5 && <path d={HALF_HEART} className="fill-primary stroke-primary" />}
           </g>
         );
       })}

@@ -44,7 +44,7 @@ export function AvatarForm({ user }: { user: Pick<User, "displayName" | "avatarU
                 name="avatar"
                 required
                 accept="image/jpeg,image/png,image/webp"
-                className="w-full min-w-0 text-soft file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-field file:border-0 file:bg-panel file:px-3 file:font-semibold file:text-ink pointer-fine:file:min-h-9"
+                className="w-full min-w-0 text-soft file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border-0 file:bg-panel file:px-3 file:font-semibold file:text-ink pointer-fine:file:min-h-9"
               />
             </label>
             <FormError message={error} />

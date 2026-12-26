@@ -11,7 +11,7 @@ export function TabBar({ label, tabs }: { label: string; tabs: Tab[] }) {
             key={text}
             href={href}
             aria-current={current ? "page" : undefined}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2 text-mute -outline-offset-2 hover:text-ink aria-[current=page]:border-accent aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2 text-mute -outline-offset-2 hover:text-ink aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-ink"
           >
             {text}
             {count !== undefined && <span className="text-xs font-normal tabular-nums">{count}</span>}

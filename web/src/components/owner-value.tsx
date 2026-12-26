@@ -5,7 +5,7 @@ export function OwnerValue({ name }: { name: keyof typeof OWNER }) {
   const value = OWNER[name];
   if (!value) {
     return (
-      <mark className="inline-block rounded-field bg-warning/12 px-1 font-semibold text-warning wrap-anywhere">
+      <mark className="inline-block rounded-md bg-warning/12 px-1 font-semibold text-warning wrap-anywhere">
         <ToneIcon tone="warning" />[{name} not set]
       </mark>
     );

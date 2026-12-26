@@ -10,7 +10,7 @@ export function SiteHeader() {
     <header className="z-20 border-b border-rule bg-deep md:sticky md:top-0">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-field focus:bg-accent focus:px-3 focus:py-2 focus:text-deep"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-deep"
       >
         Skip to content
       </a>

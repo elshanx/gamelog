@@ -3,14 +3,14 @@
     --deep: #14161a;
     --panel: #1d2026;
     --line: #2c3038;
-    --accent: #ff6b5e;
+    --primary: #ff6b5e;
     --soft: #c5c8ce;
     --ink: #e8e9ec;
     --mute: #9aa0aa;
     --shade: #06080c;
     color-scheme: dark;
-    accent-color: var(--accent);
-    caret-color: var(--accent);
+    accent-color: var(--primary);
+    caret-color: var(--primary);
   }
 
   @media (width >= 48rem) {
@@ -43,7 +43,7 @@
   }
 
   ::selection {
-    background: var(--accent);
+    background: var(--primary);
     color: var(--deep);
   }
 
@@ -52,7 +52,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
 

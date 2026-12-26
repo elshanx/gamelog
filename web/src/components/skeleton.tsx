@@ -10,5 +10,5 @@ export function Loading({ children }: { children: ReactNode }) {
 }
 
 export function Bar({ className }: { className: string }) {
-  return <div className={`rounded-field bg-tint ${className}`} />;
+  return <div className={`rounded-md bg-tint ${className}`} />;
 }

@@ -13,7 +13,7 @@ type GgButtonProps = {
   returnTo?: string;
 };
 
-const PILL = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-field px-2 text-xs tabular-nums pointer-fine:min-h-7";
+const PILL = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-xs tabular-nums pointer-fine:min-h-7";
 
 function GgMark({ count, given }: { count: number; given?: boolean }) {
   return (
@@ -36,7 +36,7 @@ function GgToggle({ count, liked, name }: Pick<GgButtonProps, "count" | "liked" 
       aria-disabled={pending}
       aria-label={`GG ${name}’s log, ${shown} so far`}
       onClick={(event) => pending && event.preventDefault()}
-      className={`${PILL} cursor-pointer text-ink ring-1 ring-rule ring-inset aria-pressed:text-accent aria-pressed:ring-accent`}
+      className={`${PILL} cursor-pointer text-ink ring-1 ring-rule ring-inset aria-pressed:text-primary aria-pressed:ring-primary`}
     >
       <GgMark count={shown} given={given} />
     </button>

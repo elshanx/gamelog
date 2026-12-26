@@ -8,7 +8,7 @@ export function Avatar({ name, src, size, className = "" }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
-      className={`relative font-bold inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-panel text-ink ring-[var(--ring,var(--accent))] ${SIZES[size]} ${className}`}
+      className={`relative font-bold inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-panel text-ink ring-[var(--ring,var(--primary))] ${SIZES[size]} ${className}`}
     >
       {initials(name)}
       {src && <span className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${JSON.stringify(src)})` }} />}
