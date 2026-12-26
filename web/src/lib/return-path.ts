@@ -1,11 +1,13 @@
 const GAME_PATH = /^\/games\/(?!\.{1,2}$)(?:[A-Za-z0-9_.!~*'()-]|%[0-9A-Fa-f]{2})+$/;
 
+const BROWSE_PATH = /^(?:\/|\/activity|\/games(?:\?(?:list=(?:new|announced)|q=[A-Za-z0-9*._+%-]+))?)$/;
+
 export function gamePath(slug: string): string {
   return `/games/${encodeURIComponent(slug)}`;
 }
 
 export function returnPath(value: unknown): string | null {
-  return typeof value === "string" && GAME_PATH.test(value) ? value : null;
+  return typeof value === "string" && (GAME_PATH.test(value) || BROWSE_PATH.test(value)) ? value : null;
 }
 
 export function authHref(page: "/login" | "/signup", next: unknown): string {
@@ -14,7 +16,7 @@ export function authHref(page: "/login" | "/signup", next: unknown): string {
 }
 
 export function gameSlugFrom(path: string | null): string | null {
-  if (!path) return null;
+  if (!path || !GAME_PATH.test(path)) return null;
   try {
     return decodeURIComponent(path.slice("/games/".length));
   } catch {

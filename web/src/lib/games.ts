@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { api, orNull } from "@/lib/api";
 import type { components } from "@/lib/api-types.gen";
@@ -5,6 +6,19 @@ import type { components } from "@/lib/api-types.gen";
 export type GameSummary = components["schemas"]["GameSummary"];
 
 export type Game = components["schemas"]["Game"];
+
+export type GameListItem = components["schemas"]["GameListItem"];
+
+export type GameListName = "popular" | "new" | "upcoming";
+
+export async function loadGameList(list: GameListName): Promise<GameListItem[] | null> {
+  try {
+    return (await api<components["schemas"]["GameList"]>(`/v1/game-lists/${list}`)).games;
+  } catch (error) {
+    unstable_rethrow(error);
+    return null;
+  }
+}
 
 export async function searchGames(query: string): Promise<GameSummary[]> {
   const { games } = await api<components["schemas"]["GameSearchResult"]>(

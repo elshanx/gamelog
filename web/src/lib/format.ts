@@ -9,6 +9,16 @@ export function formatDate(isoDate: string): string {
   return dateFormat.format(new Date(isoDate.slice(0, 10)));
 }
 
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+
+export function formatRelease(date: string | null, precision: "day" | "month" | "quarter" | "year" | null): string {
+  if (!date || !precision) return "TBA";
+  if (precision === "day") return formatDate(date);
+  if (precision === "month") return monthFormat.format(new Date(date));
+  const year = date.slice(0, 4);
+  return precision === "year" ? year : `Q${Math.ceil(Number(date.slice(5, 7)) / 3)} ${year}`;
+}
+
 export function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }

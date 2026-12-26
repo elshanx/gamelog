@@ -1,7 +1,7 @@
 import { authHref, gamePath, returnPath, gameSlugFrom } from "@/lib/return-path";
 
 describe("returnPath", () => {
-  it.each(["/games/hades", gamePath("a b/c?d")])("accepts the game page %s", (path) => {
+  it.each(["/games/hades", gamePath("a b/c?d"), "/", "/activity", "/games", "/games?list=new", "/games?q=half+life%3A2"])("accepts %s", (path) => {
     expect(returnPath(path)).toBe(path);
   });
 
@@ -13,6 +13,10 @@ describe("returnPath", () => {
     "/games/hades?next=//evil.example",
     "/games/%",
     "/settings",
+    "/\\evil.example",
+    "/games?list=new&next=//evil.example",
+    "/games?q=a#b",
+    "/activity/../settings",
     null,
   ])("rejects %s", (path) => {
     expect(returnPath(path)).toBeNull();
@@ -33,6 +37,11 @@ describe("gameSlugFrom", () => {
   it("decodes the slug of a game path", () => {
     expect(gameSlugFrom("/games/hollow-knight")).toBe("hollow-knight");
     expect(gameSlugFrom(null)).toBeNull();
+  });
+
+  it("ignores return paths that are not games", () => {
+    expect(gameSlugFrom("/games?list=new")).toBeNull();
+    expect(gameSlugFrom("/activity")).toBeNull();
   });
 
   it("gives up on broken percent encoding", () => {

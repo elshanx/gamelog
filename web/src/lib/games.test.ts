@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/api";
-import { getGame, searchGames } from "@/lib/games";
+import { getGame, loadGameList, searchGames } from "@/lib/games";
 
 jest.mock("server-only", () => ({}));
 
@@ -52,5 +52,20 @@ describe("getGame", () => {
     mockApi.mockRejectedValue(new ApiError(502, "upstream_unavailable", "down"));
 
     await expect(getGame("x")).rejects.toMatchObject({ status: 502 });
+  });
+});
+
+describe("loadGameList", () => {
+  it("unwraps the list", async () => {
+    mockApi.mockResolvedValue({ games: [] });
+
+    await expect(loadGameList("upcoming")).resolves.toEqual([]);
+    expect(mockApi).toHaveBeenCalledWith("/v1/game-lists/upcoming");
+  });
+
+  it("returns null instead of throwing when the list fails", async () => {
+    mockApi.mockRejectedValue(new ApiError(502, "upstream_unavailable", "down"));
+
+    await expect(loadGameList("popular")).resolves.toBeNull();
   });
 });
