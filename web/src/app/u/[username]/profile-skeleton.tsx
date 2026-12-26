@@ -1,4 +1,5 @@
-import { TileSkeleton } from "@/components/row-skeletons";
+import type { ReactNode } from "react";
+import { RowSkeleton, TileSkeleton } from "@/components/row-skeletons";
 import { Bar, Loading } from "@/components/skeleton";
 
 const TABS = ["played", "playing", "backlog", "diary"];
@@ -18,7 +19,16 @@ export function LibrarySkeleton() {
   );
 }
 
-export function ProfileSkeleton() {
+export function TabSkeleton({ tab }: { tab?: string | string[] }) {
+  if (tab !== "diary") return <LibrarySkeleton />;
+  return (
+    <div className="max-w-[50rem]">
+      <RowSkeleton />
+    </div>
+  );
+}
+
+export function ProfileSkeleton({ children }: { children?: ReactNode }) {
   return (
     <div className="page-width pb-12">
       <Loading>
@@ -38,7 +48,7 @@ export function ProfileSkeleton() {
           ))}
         </div>
       </Loading>
-      <LibrarySkeleton />
+      {children}
     </div>
   );
 }

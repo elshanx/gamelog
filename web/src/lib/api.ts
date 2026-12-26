@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import type { components } from "@/lib/api-types.gen";
 
@@ -72,3 +73,12 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     throw error;
   }
 });
+
+export async function lookUpUser(): Promise<User | null | undefined> {
+  try {
+    return await getCurrentUser();
+  } catch (error) {
+    unstable_rethrow(error);
+    return undefined;
+  }
+}

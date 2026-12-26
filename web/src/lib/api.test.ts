@@ -1,4 +1,4 @@
-import { api, ApiError, apiWithHeaders, getCurrentUser } from "@/lib/api";
+import { api, ApiError, apiWithHeaders, getCurrentUser, lookUpUser } from "@/lib/api";
 
 jest.mock("server-only", () => ({}));
 
@@ -138,5 +138,13 @@ describe("getCurrentUser", () => {
     );
 
     await expect(getCurrentUser()).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("lookUpUser", () => {
+  it("answers undefined, not guest, when the API is unreachable", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+
+    await expect(lookUpUser()).resolves.toBeUndefined();
   });
 });

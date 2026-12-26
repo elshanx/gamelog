@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RowSkeleton, TileSkeleton } from "@/components/row-skeletons";
-import { getCurrentUser } from "@/lib/api";
+import { lookUpUser } from "@/lib/api";
 import { Announced } from "./_home/announced";
 import { Friends } from "./_home/friends";
 import { GameRow } from "./_home/game-row";
@@ -10,7 +10,7 @@ import { GameRow } from "./_home/game-row";
 export const metadata: Metadata = { title: { absolute: "gamelog · track the games you play" } };
 
 async function GuestLine() {
-  if (await getCurrentUser()) return null;
+  if ((await lookUpUser()) !== null) return null;
   return (
     <p className="pt-4 text-soft">
       Log the games you play, rate them and see what friends play.{" "}
@@ -22,15 +22,15 @@ async function GuestLine() {
 }
 
 async function Lower() {
-  const user = await getCurrentUser();
-  if (!user) return <Announced user={null} />;
+  const user = await lookUpUser();
+  if (user === null) return <Announced user={null} />;
   return (
     <div className="grid gap-x-8 lg:grid-cols-[3fr_2fr]">
       <Suspense fallback={<RowSkeleton />}>
         <Friends />
       </Suspense>
       <Suspense fallback={<RowSkeleton />}>
-        <Announced user={user} />
+        <Announced user={user ?? null} />
       </Suspense>
     </div>
   );

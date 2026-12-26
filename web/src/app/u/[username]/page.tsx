@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { TileSkeleton } from "@/components/row-skeletons";
 import { TabBar } from "@/components/tab-bar";
 import { getCurrentUser } from "@/lib/api";
 import { pickableGames } from "@/lib/favourites";
@@ -12,7 +11,7 @@ import { Favourites } from "./favourites";
 import { LibraryView } from "./library-view";
 import { ProfileHeader } from "./profile-header";
 import { parseView, profileHref, profileMetadata, type ProfileQuery, type ProfileView } from "./profile-info";
-import { LibrarySkeleton, ProfileSkeleton } from "./profile-skeleton";
+import { ProfileSkeleton, TabSkeleton } from "./profile-skeleton";
 
 type Props = { params: Promise<{ username: string }>; searchParams: Promise<ProfileQuery> };
 
@@ -53,7 +52,7 @@ async function ProfileScreen({ params, searchParams }: Props) {
         <Favourites games={favourites} own={own} pickable={pickable} />
       </ProfileHeader>
       <TabBar label="Library" tabs={profileTabs(profile, view.tab)} />
-      <Suspense key={view.tab} fallback={view.tab === "diary" ? <TileSkeleton /> : <LibrarySkeleton />}>
+      <Suspense key={view.tab} fallback={<TabSkeleton tab={view.tab} />}>
         {view.tab === "diary" ? (
           <DiaryView username={user.username} cursor={view.cursor} canLike={viewer !== null && !own} own={own} />
         ) : (
@@ -64,9 +63,23 @@ async function ProfileScreen({ params, searchParams }: Props) {
   );
 }
 
-export default function ProfilePage(props: Props) {
+async function TabbedSkeleton({ searchParams }: Pick<Props, "searchParams">) {
+  const { tab } = await searchParams;
   return (
+    <ProfileSkeleton>
+      <TabSkeleton tab={tab} />
+    </ProfileSkeleton>
+  );
+}
+
+export default function ProfilePage(props: Props) {
+  const fallback = (
     <Suspense fallback={<ProfileSkeleton />}>
+      <TabbedSkeleton searchParams={props.searchParams} />
+    </Suspense>
+  );
+  return (
+    <Suspense fallback={fallback}>
       <ProfileScreen {...props} />
     </Suspense>
   );
