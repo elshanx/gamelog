@@ -92,12 +92,16 @@ jobs:
       - run: |
           curl -fsSk --retry 10 --retry-all-errors https://localhost/healthz
           curl -fsSk -o /dev/null https://localhost/
+          docker compose logs api | grep -m1 "token request: unexpected status"
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/u/nobody)" = 404
       - run: |
           sh restore.sh "$(ls backups/*.dump | tail -1)"
           curl -fsSk --retry 10 --retry-all-errors https://localhost/healthz
       - run: |
-          for i in $(seq 11); do code=$(curl -sk -o /dev/null -w '%{http_code}' -X POST https://localhost/login); done
+          for i in $(seq 11); do code=$(curl -sk -o body -w '%{http_code}' -X POST https://localhost/login); done
+          test "$code" = 429
+          grep "Too many requests" body
+          for i in $(seq 31); do code=$(curl -sk -o /dev/null -w '%{http_code}' "https://localhost/games?q=zelda"); done
           test "$code" = 429
       - run: '! docker compose logs caddy | grep -E "remote_ip|client_ip"'
       - if: failure()

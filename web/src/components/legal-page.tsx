@@ -4,7 +4,7 @@ export type LegalSection = { title: string; body: ReactNode };
 
 type LegalPageProps = { title: string; intro: ReactNode; sections: LegalSection[] };
 
-const UPDATED = "26 December 2026";
+const UPDATED = "27 December 2026";
 
 export function LegalPage({ title, intro, sections }: LegalPageProps) {
   return (

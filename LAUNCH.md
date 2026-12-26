@@ -114,11 +114,13 @@ If there is no certificate, check the `A` record and ports 80 and 443, then `doc
 
 ## 11. First admin
 
-Sign up with your own account, then:
+Sign up with your own account, then run this with your username in lowercase (sign-up stores it that way):
 
 ```sh
 docker compose exec postgres psql -U gamelog -d gamelog -c "update users set is_admin = true where username = 'YOUR_USERNAME'"
 ```
+
+It must print `UPDATE 1`. `UPDATE 0` means the username did not match.
 
 ## 12. Off-site backups
 
@@ -132,14 +134,19 @@ rclone config
 Create a remote for your storage (S3, Backblaze B2, a storage box), then a `crypt` remote named `offsite` on top of it. Save the crypt passwords in your password manager. Then add with `crontab -e`:
 
 ```
-30 3 * * * rclone copy /opt/gamelog/deploy/backups offsite: --include '*.dump' && rclone delete offsite: --min-age 14d
+30 3 * * * find /opt/gamelog/deploy/backups -name '*.dump' -mtime -2 | grep -q . && rclone copy /opt/gamelog/deploy/backups offsite: --include '*.dump' && rclone delete offsite: --min-age 14d && curl -fsS -m 10 HEARTBEAT_URL
 ```
+
+It deletes old copies only while new backups keep arriving. `HEARTBEAT_URL` comes from step 13.
 
 The privacy page says backups are kept for 14 days, so keep that number in both places. Run the two commands once by hand and check `rclone ls offsite:`.
 
 ## 13. Uptime alerts
 
-Create a monitor in an uptime service (UptimeRobot, Better Stack or similar) for `https://YOUR_DOMAIN/healthz` and `https://YOUR_DOMAIN/`, with email or phone alerts.
+In an uptime service (UptimeRobot, Better Stack, Healthchecks.io or similar), with email or phone alerts, create:
+
+- monitors for `https://YOUR_DOMAIN/healthz` and `https://YOUR_DOMAIN/`
+- a daily heartbeat (cron) monitor, and put its address in the cron line of step 12. It alerts you when backups stop, which the two monitors above cannot see.
 
 ## 14. Rehearse a restore
 
@@ -148,5 +155,7 @@ cd /opt/gamelog/deploy
 docker compose run --rm --no-deps backup once
 sh restore.sh backups/<the file it printed>
 ```
+
+`restore.sh` runs as is on a new server too, after step 10.
 
 Do this now, while losing data would cost nothing.

@@ -50,7 +50,7 @@ docker compose build
 sh restore.sh backups/<the backup deploy.sh just printed>
 ```
 
-Anything saved after that backup is lost.
+Anything saved after that backup is lost. The checkout leaves you off the branch: once a fix is pushed, run `git switch main` (or `redesign`) and release as usual.
 
 ## Backups
 
@@ -88,17 +88,20 @@ Per IP address (IPv6 per /64), in `Caddyfile`:
 | --- | --- |
 | POSTs to `/login`, `/signup`, `/forgot-password`, `/reset-password` | 10 |
 | All POSTs (every save, like, follow and sign-in) | 60 |
+| Game searches (`/games?q=`) | 30 |
 | Everything except `/_next/static` | 600 |
 
 A form action can be sent to any page address, so the 60 limit is the one that holds against a script. Many mobile users can share one address: raise the numbers if real users hit them, then run `sh deploy.sh`.
 
 The limits assume visitors reach Caddy directly. Publish only an `A` record: on the default Docker network, IPv6 visitors would all appear as one address. If you put a CDN or load balancer in front, configure Caddy's `trusted_proxies` and change the key, or every visitor shares one limit.
 
+IGDB allows the whole site 4 requests a second. The search limit keeps one address from using it up. Addresses of games that are not stored yet (`/games/<name>`) also reach IGDB and only the 600 limit covers them.
+
 The API's own limits (logins per account, sign-ups and reset emails per second) still apply.
 
 ## First admin
 
-Sign up on the site, then:
+Sign up on the site, then run this with your username in lowercase:
 
 ```sh
 docker compose exec postgres psql -U gamelog -d gamelog -c "update users set is_admin = true where username = 'YOUR_USERNAME'"

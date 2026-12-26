@@ -13,7 +13,10 @@ if [ "${1:-}" = once ]; then
 fi
 
 while true; do
-  backup || echo "backup failed" >&2
-  find /backups -name 'gamelog-*' -mtime +13 -delete
+  if backup; then
+    find /backups -name 'gamelog-*' -mtime +13 -delete
+  else
+    echo "backup failed" >&2
+  fi
   sleep 86400
 done

@@ -18,6 +18,16 @@
 	}
 
 	rate_limit {
+		zone searches {
+			match {
+				path /games
+				query q=*
+			}
+			key {remote_host}
+			ipv6_prefix 64
+			events 30
+			window 1m
+		}
 		zone sign_in {
 			match {
 				method POST
@@ -46,6 +56,10 @@
 			events 600
 			window 1m
 		}
+	}
+
+	handle_errors 429 {
+		respond "Too many requests. Wait a minute and try again." 429
 	}
 
 	handle /healthz {
