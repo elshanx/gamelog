@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { Field, FieldDescription, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -37,11 +36,11 @@ function FieldShell({ id, label, hint, error, trailing, children }: FieldProps &
   );
 }
 
-export function TextField({ label, hint, error, invalid, describedBy, trailing, name, className, ...input }: FieldProps & ComponentProps<"input">) {
+export function TextField({ label, hint, error, invalid, describedBy, trailing, name, ...input }: FieldProps & ComponentProps<"input">) {
   const control = useControl({ name, label, hint, error, invalid, describedBy });
   return (
     <FieldShell id={control.id} name={name} label={label} hint={hint} error={error} trailing={trailing}>
-      <Input {...input} {...control} className={cn(className)} />
+      <Input {...input} {...control} />
     </FieldShell>
   );
 }

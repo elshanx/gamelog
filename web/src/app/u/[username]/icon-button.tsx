@@ -1,4 +1,3 @@
-import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 
 const ICONS = { earlier: "m6 14 6-6 6 6", later: "m6 10 6 6 6-6", close: "M6 6l12 12M18 6 6 18" };
@@ -11,12 +10,12 @@ type IconButtonProps = {
   onClick: (button: HTMLButtonElement) => void;
 };
 
-export function IconButton({ icon, label, off, className = "", onClick }: IconButtonProps) {
+export function IconButton({ icon, label, off, className, onClick }: IconButtonProps) {
   return (
     <Button
       variant="icon"
       size="icon"
-      className={cn(className)}
+      className={className}
       aria-label={label}
       aria-disabled={off}
       onClick={(event) => !off && onClick(event.currentTarget)}

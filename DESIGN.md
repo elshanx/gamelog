@@ -2,25 +2,29 @@
 
 gamelog is a dense, quiet game library. Covers carry the colour; the interface stays neutral. The reference is the library layout of Backloggd, without its branding. The mockup is `.impeccable/mocks/library/` (local only).
 
-Tokens live in `web/src/app/globals.css` and `web/src/app/styles/base.css`. Shared classes live in `web/src/components/class-names.ts`. Use them instead of new values.
+Tokens live in `web/src/app/globals.css` and `web/src/app/styles/base.css`. Components are shadcn/ui on Base UI in `web/src/components/ui`, trimmed to what the app uses. Use them and their variants instead of new values.
 
 ## Colour
 
 Dark only, one palette. No page or game changes it.
 
-| Token | Value | Use |
-|---|---|---|
-| `deep` | `#14161a` | Page background, text on accent |
-| `panel` | `#1d2026` | Inputs, menus, secondary buttons |
-| `rule` | `#2c3038` | Dividers and borders |
-| `ink` | `#e8e9ec` | Text |
-| `soft` | `#c5c8ce` | Review text |
-| `mute` | `#9aa0aa` | Secondary text |
-| `accent` | `#ff6b5e` | Primary button, hearts, focus ring, current tab |
-| `danger` | `#ff9b92` | Errors, destructive actions |
-| `success` | `#86d6ae` | Saved, sent, changed |
-| `warning` | `#f2c46d` | Unsaved draft, hidden review, unset owner value |
-| `shade` | `#06080c` | Shadows and backdrops |
+| Token | shadcn name | Value | Use |
+|---|---|---|---|
+| `deep` | `background`, `primary-foreground` | `#14161a` | Page background, text on coral |
+| `panel` | `card`, `popover`, `secondary`, `muted` | `#1d2026` | Inputs, menus, secondary buttons |
+| `rule` | `border` | `#2c3038` | Dividers and borders |
+| `ink` | `foreground` | `#e8e9ec` | Text |
+| `soft` | | `#c5c8ce` | Review text |
+| `mute` | `muted-foreground` | `#9aa0aa` | Secondary text |
+| `primary` | `primary`, `ring` | `#ff6b5e` | Coral: primary button, hearts, focus ring, current tab |
+| `tint` | `accent` | `ink` at 9% | Hover and highlight surface |
+| | `input` | `ink` at 40% | Field and checkbox outline |
+| `danger` | `destructive` | `#ff9b92` | Errors, destructive actions |
+| `success` | | `#86d6ae` | Saved, sent, changed |
+| `warning` | | `#f2c46d` | Unsaved draft, hidden review, unset owner value |
+| `shade` | | `#06080c` | Shadows and backdrops |
+
+In shadcn code `accent` is the hover surface, not the coral. The default Tailwind palette is off, and there is no light theme.
 
 - Greys, borders and shadows share the blue-grey hue of `deep`. No neutral grey and no pure black.
 - Never use default green or red.
@@ -50,9 +54,15 @@ Dark only, one palette. No page or game changes it.
 - Controls are 44px high. With a mouse they may shrink to 36px or less.
 - Fields use 16px text on touch screens, so phones do not zoom.
 - Button labels stay on one line.
-- Every control shows the accent `:focus-visible` ring. Inside a scroller or a filled segment the ring is inset, and on a filled segment it is `deep`. A cover row scrolls a focused cover fully into view.
+- Every control shows the coral `:focus-visible` ring. Do not add `outline-none` or ring styles to a component. Inside a scroller or a filled segment the ring is inset, and on a filled segment it is `deep`. A cover row scrolls a focused cover fully into view.
 - A hover or focus highlight extends past the text, so the text stays on the shared left edge.
 - The header holds the only search field. "Log a game" opens `/games` and focuses it.
+- A link that looks like a button takes `buttonVariants()` and stays a link.
+- Tabs are navigation links with `aria-current`, not shadcn `Tabs`: each one changes the URL.
+- Selects are native (`NativeSelect`), so phones keep their own picker.
+- The account menu is a dropdown, and a bottom sheet on phones. Quick log is a popover, and a sheet on phones.
+- Every overlay holds its open state in `useOverlay`, so it closes when Next hides the route.
+- A server action form with radios or checkboxes sets `onReset={keepFields}`. React resets forms after an action, which would clear the hidden inputs.
 
 ## Signature elements
 
@@ -62,7 +72,7 @@ Dark only, one palette. No page or game changes it.
 
 ## Motion
 
-- Only `transform` and `opacity` move. Dialogs rise in 220ms. Reduced motion turns it off.
+- Only `transform` and `opacity` move. Dialogs and sheets rise in 220ms. Reduced motion turns it off.
 - A fade uses the multi-stop `fade-down` mask, never a two-stop gradient.
 
 ## Patterns
