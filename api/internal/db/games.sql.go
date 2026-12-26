@@ -12,7 +12,7 @@ import (
 )
 
 const getGameBySlug = `-- name: GetGameBySlug :one
-select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme from games where slug = $1
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme, release_precision from games where slug = $1
 `
 
 func (q *Queries) GetGameBySlug(ctx context.Context, slug string) (Game, error) {
@@ -31,8 +31,58 @@ func (q *Queries) GetGameBySlug(ctx context.Context, slug string) (Game, error) 
 		&i.ArtworkUrl,
 		&i.Developer,
 		&i.Theme,
+		&i.ReleasePrecision,
 	)
 	return i, err
+}
+
+const getGameList = `-- name: GetGameList :one
+select name, game_ids, fetched_at from game_lists where name = $1
+`
+
+func (q *Queries) GetGameList(ctx context.Context, name string) (GameList, error) {
+	row := q.db.QueryRow(ctx, getGameList, name)
+	var i GameList
+	err := row.Scan(&i.Name, &i.GameIds, &i.FetchedAt)
+	return i, err
+}
+
+const listGamesByIDs = `-- name: ListGamesByIDs :many
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme, release_precision from games where id = any($1::bigint[]) order by array_position($1::bigint[], id)
+`
+
+func (q *Queries) ListGamesByIDs(ctx context.Context, ids []int64) ([]Game, error) {
+	rows, err := q.db.Query(ctx, listGamesByIDs, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Game
+	for rows.Next() {
+		var i Game
+		if err := rows.Scan(
+			&i.ID,
+			&i.Slug,
+			&i.Name,
+			&i.Summary,
+			&i.CoverUrl,
+			&i.ReleaseDate,
+			&i.Genres,
+			&i.Platforms,
+			&i.FetchedAt,
+			&i.ArtworkUrl,
+			&i.Developer,
+			&i.Theme,
+			&i.ReleasePrecision,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const lockGames = `-- name: LockGames :exec
@@ -60,8 +110,26 @@ func (q *Queries) ReleaseSlugs(ctx context.Context, arg ReleaseSlugsParams) erro
 	return err
 }
 
+const saveGameList = `-- name: SaveGameList :one
+insert into game_lists (name, game_ids) values ($1, $2)
+on conflict (name) do update set game_ids = excluded.game_ids, fetched_at = now()
+returning name, game_ids, fetched_at
+`
+
+type SaveGameListParams struct {
+	Name    string
+	GameIds []int64
+}
+
+func (q *Queries) SaveGameList(ctx context.Context, arg SaveGameListParams) (GameList, error) {
+	row := q.db.QueryRow(ctx, saveGameList, arg.Name, arg.GameIds)
+	var i GameList
+	err := row.Scan(&i.Name, &i.GameIds, &i.FetchedAt)
+	return i, err
+}
+
 const searchStoredGames = `-- name: SearchStoredGames :many
-select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme from games
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme, release_precision from games
 where strpos(slug, '~') = 0
     and (strpos(lower(name), $1::text) > 0 or slug ~ ('(^|-)' || nullif($2::text, '') || '(-|$)'))
 order by coalesce(starts_with(lower(name), $1::text) or slug ~ ('^' || nullif($2::text, '') || '(-|$)'), false) desc,
@@ -97,6 +165,7 @@ func (q *Queries) SearchStoredGames(ctx context.Context, arg SearchStoredGamesPa
 			&i.ArtworkUrl,
 			&i.Developer,
 			&i.Theme,
+			&i.ReleasePrecision,
 		); err != nil {
 			return nil, err
 		}

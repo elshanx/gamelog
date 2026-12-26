@@ -57,15 +57,16 @@ func upsertGameParams(games []igdb.Game) []db.UpsertGameParams {
 		}
 		owners[slug] = game.ID
 		params[i] = db.UpsertGameParams{
-			ID:         game.ID,
-			Slug:       slug,
-			Name:       game.Name,
-			Summary:    game.Summary,
-			CoverUrl:   game.CoverURL,
-			Genres:     game.Genres,
-			Platforms:  game.Platforms,
-			ArtworkUrl: game.ArtworkURL,
-			Developer:  game.Developer,
+			ID:               game.ID,
+			Slug:             slug,
+			Name:             game.Name,
+			Summary:          game.Summary,
+			CoverUrl:         game.CoverURL,
+			Genres:           game.Genres,
+			Platforms:        game.Platforms,
+			ArtworkUrl:       game.ArtworkURL,
+			Developer:        game.Developer,
+			ReleasePrecision: game.ReleasePrecision,
 		}
 		if game.ReleaseDate != nil {
 			params[i].ReleaseDate = pgtype.Date{Time: *game.ReleaseDate, Valid: true}

@@ -35,6 +35,7 @@ func newFakeUpstream(t *testing.T, responses ...fakeResponse) (*fakeUpstream, *C
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /token", upstream.handleToken)
 	mux.HandleFunc("POST /v4/games", upstream.handleGames)
+	mux.HandleFunc("POST /v4/popularity_primitives", upstream.handleGames)
 	ts := httptest.NewServer(mux)
 	t.Cleanup(ts.Close)
 

@@ -24,18 +24,25 @@ type Follow struct {
 }
 
 type Game struct {
-	ID          int64
-	Slug        string
-	Name        string
-	Summary     string
-	CoverUrl    string
-	ReleaseDate pgtype.Date
-	Genres      []string
-	Platforms   []string
-	FetchedAt   time.Time
-	ArtworkUrl  string
-	Developer   string
-	Theme       *apitypes.Theme
+	ID               int64
+	Slug             string
+	Name             string
+	Summary          string
+	CoverUrl         string
+	ReleaseDate      pgtype.Date
+	Genres           []string
+	Platforms        []string
+	FetchedAt        time.Time
+	ArtworkUrl       string
+	Developer        string
+	Theme            *apitypes.Theme
+	ReleasePrecision string
+}
+
+type GameList struct {
+	Name      string
+	GameIds   []int64
+	FetchedAt time.Time
 }
 
 type Log struct {

@@ -38,11 +38,35 @@ func newGameResponse(game db.Game) apitypes.Game {
 		Developer:  game.Developer,
 		Theme:      game.Theme,
 	}
-	if game.ReleaseDate.Valid {
-		releaseDate := game.ReleaseDate.Time.Format(dateLayout)
-		response.ReleaseDate = &releaseDate
-	}
+	response.ReleaseDate = formatReleaseDate(game)
 	return response
+}
+
+func formatReleaseDate(game db.Game) *string {
+	if !game.ReleaseDate.Valid {
+		return nil
+	}
+	releaseDate := game.ReleaseDate.Time.Format(dateLayout)
+	return &releaseDate
+}
+
+func newGameListItemResponse(game db.Game) apitypes.GameListItem {
+	summary := newGameSummaryResponse(game)
+	item := apitypes.GameListItem{
+		ID:          summary.ID,
+		Slug:        summary.Slug,
+		Name:        summary.Name,
+		CoverURL:    summary.CoverURL,
+		ArtworkURL:  summary.ArtworkURL,
+		Theme:       summary.Theme,
+		ReleaseYear: summary.ReleaseYear,
+		ReleaseDate: formatReleaseDate(game),
+	}
+	if item.ReleaseDate != nil && game.ReleasePrecision != "" {
+		precision := apitypes.GameListItemReleasePrecision(game.ReleasePrecision)
+		item.ReleasePrecision = &precision
+	}
+	return item
 }
 
 func newGameStatsResponse(stats db.GetGameStatsRow) apitypes.GameStats {

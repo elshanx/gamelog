@@ -16,6 +16,7 @@ const (
 	gameFields     = "fields name,slug,summary,cover.image_id,first_release_date,genres.name,platforms.name," +
 		"artworks.image_id,artworks.width,artworks.height,artworks.alpha_channel,artworks.artwork_type," +
 		"screenshots.image_id,screenshots.width,screenshots.height," +
+		"release_dates.date,release_dates.date_format," +
 		"involved_companies.developer,involved_companies.company.name;"
 )
 
@@ -24,16 +25,17 @@ var ErrNotFound = errors.New("igdb: game not found")
 var queryEscaper = strings.NewReplacer(`\`, `\\`, `"`, `\"`)
 
 type Game struct {
-	ID          int64
-	Slug        string
-	Name        string
-	Summary     string
-	CoverURL    string
-	ArtworkURL  string
-	Developer   string
-	ReleaseDate *time.Time
-	Genres      []string
-	Platforms   []string
+	ID               int64
+	Slug             string
+	Name             string
+	Summary          string
+	CoverURL         string
+	ArtworkURL       string
+	Developer        string
+	ReleaseDate      *time.Time
+	ReleasePrecision string
+	Genres           []string
+	Platforms        []string
 }
 
 func (c *Client) Search(ctx context.Context, query string) ([]Game, error) {
@@ -58,18 +60,24 @@ func escape(value string) string {
 }
 
 func (c *Client) queryGames(ctx context.Context, body string) ([]Game, error) {
-	payload, err := c.post(ctx, body)
-	if err != nil {
-		return nil, err
-	}
-
 	var raw []apiGame
-	if err := json.Unmarshal(payload, &raw); err != nil {
-		return nil, fmt.Errorf("decode igdb response: %w", err)
+	if err := c.query(ctx, "/games", body, &raw); err != nil {
+		return nil, err
 	}
 	games := make([]Game, len(raw))
 	for i, g := range raw {
 		games[i] = g.toGame()
 	}
 	return games, nil
+}
+
+func (c *Client) query(ctx context.Context, path, body string, into any) error {
+	payload, err := c.post(ctx, path, body)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(payload, into); err != nil {
+		return fmt.Errorf("decode igdb response: %w", err)
+	}
+	return nil
 }

@@ -35,7 +35,7 @@ func (q *Queries) InsertFavourite(ctx context.Context, arg InsertFavouriteParams
 }
 
 const listFavourites = `-- name: ListFavourites :many
-select g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.theme
+select g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.theme, g.release_precision
 from favourites f
 join games g on g.id = f.game_id
 where f.user_id = $1
@@ -68,6 +68,7 @@ func (q *Queries) ListFavourites(ctx context.Context, userID int64) ([]ListFavou
 			&i.Game.ArtworkUrl,
 			&i.Game.Developer,
 			&i.Game.Theme,
+			&i.Game.ReleasePrecision,
 		); err != nil {
 			return nil, err
 		}

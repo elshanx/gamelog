@@ -113,7 +113,7 @@ const listLogs = `-- name: ListLogs :many
 select
     l.id, l.user_id, l.game_id, l.status, l.rating, l.review, l.created_at, l.updated_at, l.played_at,
     u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at,
-    g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.theme,
+    g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.theme, g.release_precision,
     (select count(*) from log_likes ll where ll.log_id = l.id) as like_count,
     exists (
         select 1 from log_likes ll
@@ -214,6 +214,7 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 			&i.Game.ArtworkUrl,
 			&i.Game.Developer,
 			&i.Game.Theme,
+			&i.Game.ReleasePrecision,
 			&i.LikeCount,
 			&i.LikedByViewer,
 		); err != nil {

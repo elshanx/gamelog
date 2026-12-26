@@ -146,6 +146,28 @@ paths:
         "500": {$ref: "#/components/responses/Error", description: internal}
         "502": {$ref: "#/components/responses/Error", description: "upstream_unavailable, and no stored game matches"}
 
+  /v1/game-lists/{list}:
+    get:
+      operationId: getGameList
+      description: >-
+        popular is ranked by how many players are playing each game, new holds games released in the last 75 days
+        by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games.
+        Lists are cached and refreshed every few hours; an old list is served while a refresh runs or fails.
+      parameters:
+        - name: list
+          in: path
+          required: true
+          schema: {type: string, enum: [popular, new, upcoming]}
+      responses:
+        "200":
+          description: Up to 48 games in display order.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/GameList"}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+        "502": {$ref: "#/components/responses/Error", description: "upstream_unavailable, and the list was never fetched"}
+
   /v1/games/{slug}:
     parameters:
       - $ref: "#/components/parameters/Slug"
@@ -459,6 +481,31 @@ components:
         games:
           type: array
           items: {$ref: "#/components/schemas/GameSummary"}
+
+    GameListItem:
+      allOf:
+        - $ref: "#/components/schemas/GameSummary"
+        - type: object
+          required: [releaseDate, releasePrecision]
+          properties:
+            releaseDate:
+              type: [string, "null"]
+              description: Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day.
+            releasePrecision:
+              description: How much of releaseDate is known. Null when releaseDate is null.
+              anyOf:
+                - type: string
+                  enum: [day, month, quarter, year]
+                - type: "null"
+
+    GameList:
+      type: object
+      required: [games]
+      properties:
+        games:
+          type: array
+          maxItems: 48
+          items: {$ref: "#/components/schemas/GameListItem"}
 
     Game:
       type: object

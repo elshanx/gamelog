@@ -7,6 +7,30 @@ import (
 	"time"
 )
 
+// Defines values for GameListItemReleasePrecision.
+const (
+	Day     GameListItemReleasePrecision = "day"
+	Month   GameListItemReleasePrecision = "month"
+	Quarter GameListItemReleasePrecision = "quarter"
+	Year    GameListItemReleasePrecision = "year"
+)
+
+// Valid indicates whether the value is a known member of the GameListItemReleasePrecision enum.
+func (e GameListItemReleasePrecision) Valid() bool {
+	switch e {
+	case Day:
+		return true
+	case Month:
+		return true
+	case Quarter:
+		return true
+	case Year:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LogStatus.
 const (
 	Backlog LogStatus = "backlog"
@@ -22,6 +46,27 @@ func (e LogStatus) Valid() bool {
 	case Played:
 		return true
 	case Playing:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetGameListParamsList.
+const (
+	New      GetGameListParamsList = "new"
+	Popular  GetGameListParamsList = "popular"
+	Upcoming GetGameListParamsList = "upcoming"
+)
+
+// Valid indicates whether the value is a known member of the GetGameListParamsList enum.
+func (e GetGameListParamsList) Valid() bool {
+	switch e {
+	case New:
+		return true
+	case Popular:
+		return true
+	case Upcoming:
 		return true
 	default:
 		return false
@@ -70,6 +115,34 @@ type Game struct {
 	// ViewerLog Null when signed out or when the viewer has not logged the game.
 	ViewerLog *Log `json:"viewerLog"`
 }
+
+// GameList defines model for GameList.
+type GameList struct {
+	Games []GameListItem `json:"games"`
+}
+
+// GameListItem defines model for GameListItem.
+type GameListItem struct {
+	// ArtworkURL Empty when the game has no suitable artwork.
+	ArtworkURL string `json:"artworkUrl"`
+	CoverURL   string `json:"coverUrl"`
+	ID         int64  `json:"id"`
+	Name       string `json:"name"`
+
+	// ReleaseDate Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day.
+	ReleaseDate *string `json:"releaseDate"`
+
+	// ReleasePrecision How much of releaseDate is known. Null when releaseDate is null.
+	ReleasePrecision *GameListItemReleasePrecision `json:"releasePrecision"`
+	ReleaseYear      *int                          `json:"releaseYear"`
+	Slug             string                        `json:"slug"`
+
+	// Theme Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable.
+	Theme *Theme `json:"theme"`
+}
+
+// GameListItemReleasePrecision defines model for GameListItem.ReleasePrecision.
+type GameListItemReleasePrecision string
 
 // GameSearchResult defines model for GameSearchResult.
 type GameSearchResult struct {
@@ -252,6 +325,9 @@ type GetFeedParams struct {
 	// Cursor The nextCursor of the previous page.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
+
+// GetGameListParamsList defines parameters for GetGameList.
+type GetGameListParamsList string
 
 // SearchGamesParams defines parameters for SearchGames.
 type SearchGamesParams struct {

@@ -118,6 +118,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/game-lists/{list}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description popular is ranked by how many players are playing each game, new holds games released in the last 75 days by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games. Lists are cached and refreshed every few hours; an old list is served while a refresh runs or fails. */
+        get: operations["getGameList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/games/{slug}": {
         parameters: {
             query?: never;
@@ -352,6 +369,15 @@ export interface components {
         };
         GameSearchResult: {
             games: components["schemas"]["GameSummary"][];
+        };
+        GameListItem: components["schemas"]["GameSummary"] & {
+            /** @description Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day. */
+            releaseDate: string | null;
+            /** @description How much of releaseDate is known. Null when releaseDate is null. */
+            releasePrecision: ("day" | "month" | "quarter" | "year") | null;
+        };
+        GameList: {
+            games: components["schemas"]["GameListItem"][];
         };
         Game: {
             /** Format: int64 */
@@ -749,6 +775,34 @@ export interface operations {
             /** @description internal */
             500: components["responses"]["Error"];
             /** @description upstream_unavailable, and no stored game matches */
+            502: components["responses"]["Error"];
+        };
+    };
+    getGameList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list: "popular" | "new" | "upcoming";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 48 games in display order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameList"];
+                };
+            };
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+            /** @description upstream_unavailable, and the list was never fetched */
             502: components["responses"]["Error"];
         };
     };

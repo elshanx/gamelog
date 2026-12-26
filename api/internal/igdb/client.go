@@ -53,7 +53,7 @@ func NewClient(clientID, clientSecret, tokenURL, apiURL string) *Client {
 	}
 }
 
-func (c *Client) post(ctx context.Context, body string) ([]byte, error) {
+func (c *Client) post(ctx context.Context, path, body string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 
@@ -63,7 +63,7 @@ func (c *Client) post(ctx context.Context, body string) ([]byte, error) {
 			return nil, err
 		}
 
-		status, payload, err := c.do(ctx, token, body)
+		status, payload, err := c.do(ctx, token, path, body)
 		if err != nil {
 			return nil, err
 		}
@@ -78,8 +78,8 @@ func (c *Client) post(ctx context.Context, body string) ([]byte, error) {
 	}
 }
 
-func (c *Client) do(ctx context.Context, token, body string) (int, []byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.apiURL+"/games", strings.NewReader(body))
+func (c *Client) do(ctx context.Context, token, path, body string) (int, []byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.apiURL+path, strings.NewReader(body))
 	if err != nil {
 		return 0, nil, fmt.Errorf("build igdb request: %w", err)
 	}

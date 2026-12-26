@@ -72,6 +72,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/auth/logout", s.handleLogout)
 	mux.HandleFunc("GET /v1/me", s.handleMe)
 	mux.HandleFunc("GET /v1/games/search", s.handleSearchGames)
+	mux.HandleFunc("GET /v1/game-lists/{list}", s.handleGameList)
 	mux.HandleFunc("GET /v1/games/{slug}", s.handleGetGame)
 	mux.HandleFunc("PUT /v1/games/{slug}/log", s.handlePutLog)
 	mux.HandleFunc("DELETE /v1/games/{slug}/log", s.handleDeleteLog)

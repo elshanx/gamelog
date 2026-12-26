@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -20,6 +21,7 @@ type fakeIGDB struct {
 	calls  int
 	status int
 	body   string
+	ranks  string
 	images *fakeImages
 }
 
@@ -44,6 +46,10 @@ func (f *fakeIGDB) handleGames(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	w.WriteHeader(f.status)
+	if strings.HasSuffix(r.URL.Path, "popularity_primitives") {
+		io.WriteString(w, f.ranks)
+		return
+	}
 	io.WriteString(w, f.body)
 }
 
@@ -56,12 +62,13 @@ func newGameTestApp(t *testing.T) (*httptest.Server, *pgxpool.Pool, *fakeIGDB) {
 func startGameTestApp(t *testing.T) (*httptest.Server, *Server, *fakeIGDB) {
 	t.Helper()
 
-	fake := &fakeIGDB{status: http.StatusOK, body: `[]`, images: newFakeImages(t)}
+	fake := &fakeIGDB{status: http.StatusOK, body: `[]`, ranks: `[]`, images: newFakeImages(t)}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"access_token":"token","expires_in":3600}`)
 	})
 	mux.HandleFunc("POST /v4/games", fake.handleGames)
+	mux.HandleFunc("POST /v4/popularity_primitives", fake.handleGames)
 	upstream := httptest.NewServer(mux)
 	t.Cleanup(upstream.Close)
 

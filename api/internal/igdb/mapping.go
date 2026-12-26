@@ -20,6 +20,8 @@ type apiGame struct {
 	Artworks    []apiImage        `json:"artworks"`
 	Screenshots []apiImage        `json:"screenshots"`
 	Companies   []involvedCompany `json:"involved_companies"`
+
+	ReleaseDates []apiReleaseDate `json:"release_dates"`
 }
 
 type namedItem struct {
@@ -49,6 +51,7 @@ func (g apiGame) toGame() Game {
 	if g.FirstReleaseDate != nil {
 		releaseDate := time.Unix(*g.FirstReleaseDate, 0).UTC()
 		game.ReleaseDate = &releaseDate
+		game.ReleasePrecision = releasePrecision(*g.FirstReleaseDate, g.ReleaseDates)
 	}
 	return game
 }
