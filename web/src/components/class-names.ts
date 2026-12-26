@@ -17,4 +17,4 @@ export function buttonClass(variant: ButtonVariant): string {
 export const fieldClass = "min-h-11 w-full rounded-field bg-panel px-3 text-ink ring-1 ring-ink/40 ring-inset pointer-fine:min-h-9";
 
 export const quickButtonClass =
-  "pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-field bg-deep/90 text-xl text-ink ring-1 ring-rule pointer-fine:size-8 pointer-fine:opacity-0 group-hover:opacity-100 focus-visible:opacity-100";
+  "pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-xl border-6 border-transparent bg-deep/90 bg-clip-padding text-xl text-ink pointer-fine:size-8 pointer-fine:rounded-field pointer-fine:border-0 pointer-fine:opacity-0 group-hover:opacity-100 focus-visible:opacity-100";

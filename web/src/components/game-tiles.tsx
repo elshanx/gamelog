@@ -32,7 +32,7 @@ function GameTile({ game, date, viewer, eager }: { game: TileGame; date: string;
         <span className="mt-1.5 block truncate text-[0.8125rem] font-medium">{name}</span>
         {date && <span className="block text-xs text-mute">{date}</span>}
       </Link>
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/4] items-end justify-end p-1.5">
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/4] items-end justify-end pointer-fine:p-1.5">
         {viewer.signedIn ? (
           <QuickLog slug={slug} name={name} returnTo={viewer.returnTo} />
         ) : (
@@ -51,7 +51,7 @@ export function GameTiles({ games, layout, viewer, showDate }: GameTilesProps) {
   return (
     <ul className={LAYOUTS[layout]}>
       {games.map((game, index) => (
-        <GameTile key={game.slug} game={game} date={showDate ? releaseLabel(game) : ""} viewer={viewer} eager={index < 4} />
+        <GameTile key={game.slug} game={game} date={showDate ? releaseLabel(game) : ""} viewer={viewer} eager={index < 8} />
       ))}
     </ul>
   );

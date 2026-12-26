@@ -21,7 +21,7 @@ export function FavouritesDialog({ games, draft, onClose }: FavouritesDialogProp
       <h2 id="picker-title" className="display text-2xl">
         Your four favourites
       </h2>
-      <p className="text-sm text-mute">The first one sets your page’s artwork and colours.</p>
+      <p className="text-sm text-mute">The first one sets your page’s artwork.</p>
       <FavouriteSlots picks={draft.picks} onMove={draft.move} onRemove={draft.toggle} />
       <FormError message={draft.error} />
       <div className="flex flex-wrap justify-end gap-2">

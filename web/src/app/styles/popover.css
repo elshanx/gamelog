@@ -1,5 +1,6 @@
 @layer components {
   .popover-menu {
+    pointer-events: auto;
     width: 16rem;
     border: 1px solid var(--line);
     border-radius: 8px;
