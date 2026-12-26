@@ -19,7 +19,7 @@ export function AccountForms() {
           submitLabel="Change password"
           pendingLabel="Saving"
           variant="secondary"
-          keepOpen
+          inSettings
           done={<p className="text-soft">Password changed. Other devices are signed out.</p>}
         />
       </Section>
@@ -33,6 +33,7 @@ export function AccountForms() {
           submitLabel="Delete my account"
           pendingLabel="Deleting"
           variant="danger"
+          inSettings
         />
       </Section>
     </>

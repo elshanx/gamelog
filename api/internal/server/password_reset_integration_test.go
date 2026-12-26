@@ -103,11 +103,13 @@ func TestPasswordResetLimitsAndAvailability(t *testing.T) {
 	ts, box := newResetApp(t)
 	user := signUp(t, ts, box.srv.pool)
 	expectStatus(t, requestReset(t, ts, "not-an-email"), http.StatusBadRequest)
+	token := issueToken(t, ts, box, user.self.Email)
 
 	box.srv.resetRequests = rate.NewLimiter(0, 0)
 	box.srv.resetAttempts = rate.NewLimiter(0, 0)
 	expectRateLimited(t, requestReset(t, ts, user.self.Email))
-	expectRateLimited(t, confirmReset(t, ts, "token", "a-brand-new-password"))
+	expectRateLimited(t, confirmReset(t, ts, token, "a-brand-new-password"))
+	expectStatus(t, confirmReset(t, ts, "junk", "a-brand-new-password"), http.StatusBadRequest)
 
 	box.srv.sendReset = nil
 	for _, email := range []string{user.self.Email, "nobody_at_all@example.com"} {

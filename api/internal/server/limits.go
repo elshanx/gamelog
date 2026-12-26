@@ -13,9 +13,9 @@ const (
 	signupBurst      = 200
 	signupRetry      = time.Second
 
-	resetsPerSecond   = 1
-	resetBurst        = 30
-	concurrentDecodes = 2
+	resetsPerSecond   = signupsPerSecond
+	resetBurst        = signupBurst
+	concurrentDecodes = 1
 )
 
 func (s *Server) writeRateLimited(w http.ResponseWriter, wait time.Duration) {

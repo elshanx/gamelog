@@ -43,6 +43,19 @@ export function SettingsSkeleton() {
             </div>
           </Section>
         }
+        account={
+          <Section title="Password">
+            <div className="space-y-4">
+              {["current", "new"].map((field) => (
+                <div key={field} className="space-y-1.5">
+                  <Bar className="h-5 w-28" />
+                  <Bar className="h-11 pointer-fine:h-9" />
+                </div>
+              ))}
+              <Bar className="h-11 sm:w-40 pointer-fine:h-9" />
+            </div>
+          </Section>
+        }
         favourites={
           <Section title="Favourites">
             <div className="space-y-2">

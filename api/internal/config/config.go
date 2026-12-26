@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/mail"
+	"net/url"
 	"os"
 	"strconv"
 
@@ -44,7 +45,7 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("parse COOKIE_SECURE: %w", err)
 	}
 	cfg.CookieSecure = cookieSecure
-	cfg.Development = os.Getenv("APP_ENV") == "development"
+	cfg.Development = os.Getenv("APP_ENV") == "development" && isLocal(cfg.AllowedOrigin)
 
 	cfg.SMTP, err = loadSMTP()
 	if err != nil {
@@ -52,6 +53,11 @@ func Load() (Config, error) {
 	}
 
 	return cfg, nil
+}
+
+func isLocal(origin string) bool {
+	parsed, err := url.Parse(origin)
+	return err == nil && mailer.IsLoopback(parsed.Hostname())
 }
 
 func loadSMTP() (mailer.SMTP, error) {

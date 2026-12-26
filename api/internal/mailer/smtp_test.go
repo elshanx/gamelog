@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-func fakeServer(t *testing.T) (string, <-chan string) {
+func fakeServer(t *testing.T, hangUpOnQuit bool) (string, <-chan string) {
 	t.Helper()
 	listener, err := net.Listen("tcp", "0.0.0.0:0")
 	if err != nil {
@@ -39,7 +39,9 @@ func fakeServer(t *testing.T) (string, <-chan string) {
 				reading = true
 				reply("354 go")
 			case line == "QUIT":
-				reply("221 bye")
+				if !hangUpOnQuit {
+					reply("221 bye")
+				}
 				received <- transcript.String()
 				return
 			default:
@@ -57,7 +59,7 @@ func fakeServer(t *testing.T) (string, <-chan string) {
 
 func send(t *testing.T, host, to string) (string, error) {
 	t.Helper()
-	port, received := fakeServer(t)
+	port, received := fakeServer(t, false)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	sender := SMTP{Host: host, Port: port, From: "gamelog <no-reply@example.com>"}
@@ -72,7 +74,7 @@ func TestSendDeliversAMessage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"RCPT TO:<player@example.com>", "To: <player@example.com>", "Subject: Reset", "open\nthis"} {
+	for _, want := range []string{"RCPT TO:<player@example.com>", "To: <player@example.com>", "Subject: Reset", "Message-ID: <", "@example.com>", "open\nthis"} {
 		if !strings.Contains(transcript, want) {
 			t.Errorf("transcript is missing %q:\n%s", want, transcript)
 		}
@@ -88,5 +90,17 @@ func TestSendRefusesExtraRecipientsAndPlainTextToRemoteHosts(t *testing.T) {
 	_, err := send(t, "0.0.0.0", "player@example.com")
 	if err == nil || !strings.Contains(err.Error(), "STARTTLS") {
 		t.Errorf("err = %v, want STARTTLS refusal", err)
+	}
+}
+
+func TestSendSucceedsWhenTheServerHangsUpAfterAcceptingTheMessage(t *testing.T) {
+	port, _ := fakeServer(t, true)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	err := SMTP{Host: "127.0.0.1", Port: port, From: "no-reply@example.com"}.Send(ctx, "player@example.com", "Reset", "link")
+
+	if err != nil {
+		t.Errorf("err = %v", err)
 	}
 }

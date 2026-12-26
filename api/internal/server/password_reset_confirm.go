@@ -13,7 +13,10 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-var errInvalidToken = errors.New("reset token is invalid or expired")
+var (
+	errInvalidToken = errors.New("reset token is invalid or expired")
+	errBusy         = errors.New("too many password resets at once")
+)
 
 func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request) {
 	var req apitypes.PasswordResetInput
@@ -24,12 +27,12 @@ func (s *Server) handleResetPassword(w http.ResponseWriter, r *http.Request) {
 		s.writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
 	}
-	if !s.resetAttempts.Allow() {
+
+	err := s.resetPassword(r.Context(), auth.HashToken(req.Token), req.Password)
+	if errors.Is(err, errBusy) {
 		s.writeRateLimited(w, time.Second)
 		return
 	}
-
-	err := s.resetPassword(r.Context(), auth.HashToken(req.Token), req.Password)
 	if errors.Is(err, errInvalidToken) {
 		s.writeError(w, http.StatusBadRequest, "invalid_token", "this link is invalid or has expired, request a new one")
 		return
@@ -48,6 +51,9 @@ func (s *Server) resetPassword(ctx context.Context, tokenHash []byte, password s
 	}
 	if err != nil {
 		return fmt.Errorf("find password reset: %w", err)
+	}
+	if !s.resetAttempts.Allow() {
+		return errBusy
 	}
 	passwordHash, err := auth.HashPassword(ctx, password)
 	if err != nil {

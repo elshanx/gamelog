@@ -20,15 +20,15 @@ export type FieldsFormSpec = {
   variant?: ButtonVariant;
 };
 
-type FieldsFormProps = FieldsFormSpec & { hidden?: Record<string, string>; done?: ReactNode; keepOpen?: boolean };
+type FieldsFormProps = FieldsFormSpec & { hidden?: Record<string, string>; done?: ReactNode; inSettings?: boolean };
 
-export function FieldsForm({ action, fields, submitLabel, pendingLabel, variant, hidden = {}, done, keepOpen }: FieldsFormProps) {
+export function FieldsForm({ action, fields, submitLabel, pendingLabel, variant, hidden = {}, done, inSettings }: FieldsFormProps) {
   const { form, state, error, formAction, keptValue } = useFormAction(action);
   const errorId = useId();
   const invalid = namedFields(error, fields.map((field) => field.name));
   const single = invalid.length === 1 ? invalid[0] : null;
   const message = state.saved && done ? <div role="status">{done}</div> : null;
-  if (message && !keepOpen) return message;
+  if (message && !inSettings) return message;
 
   return (
     <form ref={form} action={formAction} className="grid grid-cols-1 gap-4">
@@ -48,9 +48,11 @@ export function FieldsForm({ action, fields, submitLabel, pendingLabel, variant,
         return <Field key={field.name} {...props} type={type} autoCapitalize="none" spellCheck={false} />;
       })}
       <FormError id={errorId} message={single ? null : error} />
-      <SubmitButton variant={variant} pendingLabel={pendingLabel}>
-        {submitLabel}
-      </SubmitButton>
+      <div className={inSettings ? "grid sm:justify-start" : "grid"}>
+        <SubmitButton variant={variant} pendingLabel={pendingLabel}>
+          {submitLabel}
+        </SubmitButton>
+      </div>
       {message}
     </form>
   );

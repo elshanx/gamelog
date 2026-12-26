@@ -2,6 +2,7 @@ package mailer
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/tls"
 	"errors"
 	"fmt"
@@ -61,7 +62,8 @@ func (c SMTP) Send(ctx context.Context, to, subject, body string) error {
 	if err := writer.Close(); err != nil {
 		return fmt.Errorf("send message: %w", err)
 	}
-	return client.Quit()
+	_ = client.Quit()
+	return nil
 }
 
 func (c SMTP) connect(conn net.Conn) (*smtp.Client, error) {
@@ -78,7 +80,7 @@ func (c SMTP) connect(conn net.Conn) (*smtp.Client, error) {
 			if err := client.StartTLS(config); err != nil {
 				return nil, fmt.Errorf("start TLS: %w", err)
 			}
-		} else if !isLoopback(c.Host) {
+		} else if !IsLoopback(c.Host) {
 			return nil, errors.New("mail server does not offer STARTTLS")
 		}
 	}
@@ -90,16 +92,18 @@ func (c SMTP) connect(conn net.Conn) (*smtp.Client, error) {
 	return client, nil
 }
 
-func isLoopback(host string) bool {
+func IsLoopback(host string) bool {
 	return host == "localhost" || net.ParseIP(host).IsLoopback()
 }
 
 func message(from, to *mail.Address, subject, body string) string {
+	domain := from.Address[strings.LastIndex(from.Address, "@")+1:]
 	headers := []string{
 		"From: " + from.String(),
 		"To: " + to.String(),
 		"Subject: " + mime.QEncoding.Encode("utf-8", subject),
 		"Date: " + time.Now().Format(time.RFC1123Z),
+		"Message-ID: <" + rand.Text() + "@" + domain + ">",
 		"MIME-Version: 1.0",
 		"Content-Type: text/plain; charset=utf-8",
 	}
