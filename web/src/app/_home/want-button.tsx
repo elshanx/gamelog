@@ -2,6 +2,7 @@
 
 import { wantGameAction } from "@/app/quick-log-actions";
 import { buttonClass } from "@/components/class-names";
+import { ToneIcon } from "@/components/tone-icon";
 import { useQuickLog } from "@/components/use-quick-log";
 import { STATUS_LABEL, type LogStatus } from "@/lib/log";
 
@@ -11,6 +12,7 @@ export function WantButton({ slug, name, status }: { slug: string; name: string;
   return (
     <div className="flex shrink-0 items-center gap-2">
       <span role="alert" className="text-xs text-danger">
+        {result.error && <ToneIcon tone="danger" />}
         {result.error}
       </span>
       <button

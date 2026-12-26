@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonClass } from "@/components/class-names";
 import { Section } from "@/components/section";
+import { ToneIcon } from "@/components/tone-icon";
 import { withQuery } from "@/lib/params";
 import { gamePath } from "@/lib/return-path";
 import type { LogPage } from "@/lib/social";
@@ -11,7 +12,8 @@ type ReviewsProps = { slug: string; page: LogPage | null; older: boolean; viewer
 function ReviewRows({ page, slug, older, viewerId }: ReviewsProps) {
   if (!page) {
     return (
-      <p role="alert" className="py-4 text-mute">
+      <p role="alert" className="py-4 text-danger">
+        <ToneIcon tone="danger" />
         Reviews could not load.{" "}
         <a href={gamePath(slug)} className="link">
           Try again

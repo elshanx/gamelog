@@ -30,11 +30,13 @@ async function Reports() {
 
 export default function ReportsPage() {
   return (
-    <div className="page-width max-w-3xl! pb-10">
-      <h1 className="border-b border-rule pt-5 pb-2 text-[0.9375rem] font-bold">Open reports</h1>
-      <Suspense fallback={<RowSkeleton />}>
-        <Reports />
-      </Suspense>
+    <div className="page-width pb-10">
+      <div className="max-w-[45rem]">
+        <h1 className="border-b border-rule pt-5 pb-2 text-[0.9375rem] font-bold">Open reports</h1>
+        <Suspense fallback={<RowSkeleton />}>
+          <Reports />
+        </Suspense>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { DateText } from "@/components/date-text";
+import { ToneIcon } from "@/components/tone-icon";
 import type { Report } from "@/lib/moderation";
 import { gameHref, profilePath } from "@/lib/params";
 import { REPORT_REASONS } from "@/lib/validation";
@@ -40,14 +41,20 @@ export function ReportCard({ report }: { report: Report }) {
       <div className="grid min-w-0 flex-1 gap-1.5">
         <h2 className="font-semibold wrap-anywhere">
           <Link href={profilePath(target.username)} className="title-link">
-            <bdi>{target.displayName}</bdi> (@{target.username})
+            <bdi>{target.displayName}</bdi> (<span className="slashed-zero">@{target.username}</span>)
           </Link>
-          {target.suspended && <span className="text-danger"> · suspended</span>}
+          {target.suspended && (
+            <span className="text-danger">
+              {" "}
+              · <ToneIcon tone="danger" />
+              suspended
+            </span>
+          )}
         </h2>
         <p className="text-mute wrap-anywhere">
           {REPORT_REASONS[reason]}, reported by @{reporter} on <DateText value={createdAt} />
         </p>
-        {details && <p className="whitespace-pre-line wrap-anywhere">“{details}”</p>}
+        {details && <p className="-indent-[0.42em] whitespace-pre-line wrap-anywhere">“{details}”</p>}
         <Reported report={report} />
         <ResolveForm reportId={id} options={actionsFor(report)} />
       </div>

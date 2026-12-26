@@ -9,10 +9,7 @@ export function StatusPicker({ value, onChange }: StatusPickerProps) {
       <legend className="sr-only">Status</legend>
       <div className={segmentGroupClass}>
         {LOG_STATUSES.map((status) => (
-          <label
-            key={status}
-            className={`${segmentClass} has-checked:bg-ink has-checked:font-semibold has-checked:text-deep has-focus-visible:outline-2 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent`}
-          >
+          <label key={status} className={segmentClass}>
             <input
               type="radio"
               name="status"

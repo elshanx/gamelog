@@ -21,7 +21,7 @@ export function SiteHeader() {
           <NavLink href="/activity" label="Activity" />
         </nav>
         <SiteSearch className="min-w-0 grow max-md:order-1 max-md:basis-[calc(100%-9rem)] md:ml-auto md:max-w-75" />
-        <div className="flex max-md:ml-auto">
+        <div className="flex max-md:-mr-2.25 max-md:ml-auto">
           <Suspense fallback={<span className="inline-block min-h-11 w-11 pointer-fine:min-h-9" />}>
             <AccountNav />
           </Suspense>

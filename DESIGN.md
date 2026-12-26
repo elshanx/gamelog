@@ -17,12 +17,22 @@ Dark only, one palette. No page or game changes it.
 | `soft` | `#c5c8ce` | Review text |
 | `mute` | `#9aa0aa` | Secondary text |
 | `accent` | `#ff6b5e` | Primary button, hearts, focus ring, current tab |
+| `danger` | `#ff9b92` | Errors, destructive actions |
+| `success` | `#86d6ae` | Saved, sent, changed |
+| `warning` | `#f2c46d` | Unsaved draft, hidden review, unset owner value |
+| `shade` | `#06080c` | Shadows and backdrops |
 
-Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 contrast.
+- Greys, borders and shadows share the blue-grey hue of `deep`. No neutral grey and no pure black.
+- Never use default green or red.
+- A state never relies on colour alone: `ToneIcon` and words go with `danger`, `success` and `warning`. A given GG shows a tick.
+- Text keeps at least 4.5:1 contrast, the focus ring at least 3:1.
 
 ## Type
 
 - The system UI font for everything. Body 14px.
+- Nothing lighter than regular weight. Below 12px only bold avatar initials.
+- Usernames, codes and the 404 mark use slashed zeros.
+- A quote mark at the start of a line hangs outside the text edge.
 - Section titles 15px bold. No display type and no huge headings.
 
 ## Shape and layout
@@ -30,12 +40,18 @@ Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 
 - Flat 3:4 covers with 6px radius. No shadows, no 3D, no tilt. A game is always shown as its flat cover: no cases, boxes, shelves or piles.
 - Buttons and inputs 6px radius. Menus 8px.
 - Page width 75rem. Sections have a compact heading over a thin divider.
+- Activity, reports, privacy and terms keep a narrow column that starts on the header edge. Login stays centred.
+- Full-height screens use `svh`, never `vh` or `dvh`.
+- No sideways page scroll. Long words and links wrap.
 - Cover rows: eight across on desktop, six on tablets, sideways scroll on phones. Browse grids start at three across.
 
 ## Controls
 
 - Controls are 44px high. With a mouse they may shrink to 36px or less.
 - Fields use 16px text on touch screens, so phones do not zoom.
+- Button labels stay on one line.
+- Every control shows the accent `:focus-visible` ring. Inside a scroller or a filled segment the ring is inset, and on a filled segment it is `deep`. A cover row scrolls a focused cover fully into view.
+- A hover or focus highlight extends past the text, so the text stays on the shared left edge.
 - The header holds the only search field. "Log a game" opens `/games` and focuses it.
 
 ## Signature elements
@@ -43,6 +59,11 @@ Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 
 - **Hearts:** ratings are five small hearts with halves, stored as 1 to 10. Never stars.
 - **GG:** the word for a like. Never a heart.
 - **Quick log:** the "+" on a cover opens status and whole hearts. It is anchored to the cover on wide screens and a bottom sheet on phones. It never changes the review.
+
+## Motion
+
+- Only `transform` and `opacity` move. Dialogs rise in 220ms. Reduced motion turns it off.
+- A fade uses the multi-stop `fade-down` mask, never a two-stop gradient.
 
 ## Patterns
 

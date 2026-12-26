@@ -7,6 +7,7 @@ import { FormError } from "@/components/form-error";
 import { ProfileIdentity } from "@/components/profile-identity";
 import { Section } from "@/components/section";
 import { SubmitButton } from "@/components/submit-button";
+import { ToneIcon } from "@/components/tone-icon";
 import type { User } from "@/lib/api";
 import { namedFields } from "@/lib/field-errors";
 import type { FormAction } from "@/lib/form-state";
@@ -52,9 +53,10 @@ export function SettingsForm({ action, user, favourites, aside, photo, account }
             <div className="grid sm:justify-start">
               <SubmitButton pendingLabel="Saving">Save profile</SubmitButton>
             </div>
-            <p role="status" className="text-soft empty:absolute">
+            <p role="status" className="text-success empty:absolute">
               {saved && (
                 <>
+                  <ToneIcon tone="success" />
                   Saved.{" "}
                   <Link href={profilePath(user.username)} className="link inline-flex min-h-11 items-center">
                     See your profile

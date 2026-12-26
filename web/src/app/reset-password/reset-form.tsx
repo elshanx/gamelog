@@ -4,6 +4,7 @@ import { AuthForm } from "@/components/auth-form";
 import { AuthHeader } from "@/components/auth-header";
 import { AuthSkeleton } from "@/components/auth-skeleton";
 import { TextLink } from "@/components/text-link";
+import { ToneIcon } from "@/components/tone-icon";
 import { resetPasswordAction } from "./actions";
 import { useResetToken } from "./use-reset-token";
 
@@ -34,7 +35,8 @@ export function ResetForm() {
       pendingLabel="Saving"
       header={<AuthHeader title="New password" intro="This signs you out everywhere." />}
       done={
-        <p className="text-soft">
+        <p className="text-success">
+          <ToneIcon tone="success" />
           Password changed. <TextLink href="/login">Log in</TextLink>
         </p>
       }

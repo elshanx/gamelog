@@ -6,6 +6,8 @@
 @theme {
   --color-*: initial;
   --color-danger: #ff9b92;
+  --color-success: #86d6ae;
+  --color-warning: #f2c46d;
   --radius-field: 6px;
   --radius-cover: 6px;
   --radius-panel: 8px;
@@ -44,6 +46,18 @@
   @media (width >= 40rem) {
     padding-inline: 1.5rem;
   }
+}
+
+@utility fade-down {
+  mask-image: linear-gradient(
+    #000 45%,
+    rgb(0 0 0 / 0.92) 55%,
+    rgb(0 0 0 / 0.75) 65%,
+    rgb(0 0 0 / 0.52) 74%,
+    rgb(0 0 0 / 0.3) 83%,
+    rgb(0 0 0 / 0.12) 91%,
+    transparent
+  );
 }
 
 @utility link {

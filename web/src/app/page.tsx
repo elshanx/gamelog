@@ -17,7 +17,7 @@ async function GuestLine() {
   return (
     <p className="pt-4 text-soft">
       Log the games you play, rate them and see what friends play.{" "}
-      <Link href="/signup" className="link inline-flex min-h-11 items-center font-semibold pointer-fine:min-h-0">
+      <Link href="/signup" className="link py-3 font-semibold">
         Sign up
       </Link>
     </p>

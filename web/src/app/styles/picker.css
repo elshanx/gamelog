@@ -1,13 +1,13 @@
 @layer components {
   .picker {
     width: min(36rem, calc(100vw - 1rem));
-    max-height: min(52rem, calc(100dvh - 1rem));
+    max-height: min(52rem, calc(100svh - 1rem));
     margin: auto;
     padding: 1.25rem;
     border: 0;
     border-radius: var(--radius-panel);
     background: var(--panel);
-    box-shadow: 0 40px 80px -30px #000, inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
+    box-shadow: 0 40px 80px -30px var(--shade), inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent);
     color: var(--ink);
   }
 
@@ -40,7 +40,8 @@
     min-height: 10rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 3px;
+    margin-inline: -4px;
+    padding: 4px;
   }
 
   .picker-game {

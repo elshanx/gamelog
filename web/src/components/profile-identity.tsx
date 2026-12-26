@@ -17,7 +17,7 @@ export function ProfileIdentity({ user: { displayName, username, avatarUrl, bio 
         <Name className="overflow-clip text-xl font-bold wrap-anywhere">
           <bdi>{displayName}</bdi>
         </Name>
-        <p className="wrap-anywhere text-mute">@{username}</p>
+        <p className="wrap-anywhere text-mute slashed-zero">@{username}</p>
         {bio && (
           <div className="mt-1 max-w-[60ch] text-soft">
             <ClampedText key={bio} text={bio} clamp="line-clamp-6" />

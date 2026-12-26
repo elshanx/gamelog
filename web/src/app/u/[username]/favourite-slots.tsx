@@ -15,7 +15,7 @@ export function FavouriteSlots({ picks, onMove, onRemove }: SlotsProps) {
   return (
     <ol className="grid grid-cols-1 gap-1.5" aria-label="Chosen favourites, in order">
       {picks.map((game, index) => (
-        <li key={game.slug} className="flex items-center gap-2 rounded-field bg-tint py-1 pr-1 pl-2.5 sm:gap-3">
+        <li key={game.slug} className="flex items-center gap-2 rounded-field bg-tint py-1 pr-1 pl-2 sm:gap-3">
           <GameCover name={game.name} coverUrl={game.coverUrl} sizes="2rem" className="w-8 rounded-sm!" />
           <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold wrap-anywhere sm:text-base">{game.name}</span>
           <span className="flex">

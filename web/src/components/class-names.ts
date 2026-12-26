@@ -23,6 +23,7 @@ export const quickButtonClass =
 export const reportClass =
   "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-field px-2 text-xs text-mute hover:text-ink pointer-fine:min-h-7";
 
-export const segmentGroupClass = "grid grid-cols-3 overflow-hidden rounded-field ring-1 ring-rule";
+export const segmentGroupClass = "grid grid-cols-3 rounded-field ring-1 ring-rule *:first:rounded-l-field *:last:rounded-r-field";
 
-export const segmentClass = "flex min-h-11 cursor-pointer items-center justify-center hover:bg-tint pointer-fine:min-h-9";
+export const segmentClass =
+  "flex min-h-11 cursor-pointer items-center justify-center hover:bg-tint pointer-fine:min-h-9 focus-visible:-outline-offset-4 has-focus-visible:outline-2 has-focus-visible:-outline-offset-4 has-focus-visible:outline-accent aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-deep aria-pressed:focus-visible:outline-deep has-checked:bg-ink has-checked:font-semibold has-checked:text-deep has-checked:has-focus-visible:outline-deep";

@@ -52,7 +52,11 @@ export function AvatarForm({ user }: { user: Pick<User, "displayName" | "avatarU
               Upload photo
             </SubmitButton>
           </form>
-          {user.avatarUrl && <RemovePhoto />}
+          {user.avatarUrl && (
+            <div className="-ml-3">
+              <RemovePhoto />
+            </div>
+          )}
         </div>
       </div>
     </Section>

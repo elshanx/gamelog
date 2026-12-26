@@ -6,6 +6,7 @@ import { TextAreaField } from "@/components/field";
 import { FormError } from "@/components/form-error";
 import { CloseButton } from "@/components/modal";
 import { SubmitButton } from "@/components/submit-button";
+import { ToneIcon } from "@/components/tone-icon";
 import type { ReportTarget } from "@/lib/moderation";
 import { useFormAction } from "@/lib/use-form-action";
 import { MAX_REPORT_DETAILS_LENGTH, REPORT_REASONS } from "@/lib/validation";
@@ -16,7 +17,8 @@ export function ReportForm({ target }: { target: ReportTarget }) {
   if (state.saved) {
     return (
       <>
-        <p role="status" className="text-soft">
+        <p role="status" className="text-success">
+          <ToneIcon tone="success" />
           Report sent. A moderator will look at it.
         </p>
         <div className="flex justify-end">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
 import { AuthHeader } from "@/components/auth-header";
 import { TextLink } from "@/components/text-link";
+import { ToneIcon } from "@/components/tone-icon";
 import { forgotPasswordAction } from "./actions";
 
 export const metadata: Metadata = {
@@ -21,7 +22,8 @@ export default function ForgotPasswordPage() {
         pendingLabel="Sending"
         header={<AuthHeader title="Forgot password" intro="We email you a link to set a new one." />}
         done={
-          <p className="text-soft">
+          <p className="text-success">
+            <ToneIcon tone="success" />
             If an account uses that email, we sent a link to it. It works for one hour. We send at most one link every 5
             minutes.
           </p>

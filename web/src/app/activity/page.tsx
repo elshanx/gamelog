@@ -20,11 +20,13 @@ async function Activity({ searchParams }: { searchParams: SearchParams }) {
 
 export default function ActivityPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="page-width max-w-3xl! pb-10">
-      <h1 className="border-b border-rule pt-5 pb-2 text-[0.9375rem] font-bold">Friends activity</h1>
-      <Suspense fallback={<RowSkeleton />}>
-        <Activity searchParams={searchParams} />
-      </Suspense>
+    <div className="page-width pb-10">
+      <div className="max-w-[45rem]">
+        <h1 className="border-b border-rule pt-5 pb-2 text-[0.9375rem] font-bold">Friends activity</h1>
+        <Suspense fallback={<RowSkeleton />}>
+          <Activity searchParams={searchParams} />
+        </Suspense>
+      </div>
     </div>
   );
 }

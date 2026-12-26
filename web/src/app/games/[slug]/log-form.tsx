@@ -3,6 +3,7 @@
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FormError } from "@/components/form-error";
 import { RemoveLog } from "@/components/remove-log";
+import { ToneIcon } from "@/components/tone-icon";
 import { formatDate } from "@/lib/format";
 import type { SavedLog } from "./draft";
 import { HeartInput } from "./heart-input";
@@ -17,8 +18,13 @@ const PICK_STATUS = "Choose Played, Playing or Backlog first.";
 
 const neverChanges = () => () => undefined;
 
-function stateLine(log: NonNullable<SavedLog>, dirty: boolean): string {
-  return dirty ? "Unsaved changes" : `In your diary since ${formatDate(log.createdAt)}`;
+function StateLine({ log, dirty }: { log: NonNullable<SavedLog>; dirty: boolean }) {
+  return (
+    <p className={`mt-2 text-center text-xs ${dirty ? "text-warning" : "text-mute"}`}>
+      {dirty && <ToneIcon tone="warning" />}
+      {dirty ? "Unsaved changes" : `In your diary since ${formatDate(log.createdAt)}`}
+    </p>
+  );
 }
 
 export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
@@ -49,8 +55,13 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
           Your log
         </h2>
         {stale && (
-          <div role="status" className="rounded-field bg-panel px-3 pt-2 ring-1 ring-accent">
-            <p>Your saved log changed somewhere else. This is your unsaved draft.</p>
+          <div role="status" className="rounded-field bg-panel px-3 pt-2 ring-1 ring-warning">
+            <p>
+              <span className="text-warning">
+                <ToneIcon tone="warning" />
+              </span>
+              Your saved log changed somewhere else. This is your unsaved draft.
+            </p>
             <button type="button" className="link min-h-11 cursor-pointer font-semibold" onClick={discard}>
               Use the saved one
             </button>
@@ -71,7 +82,8 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
         <ReviewField id={`${id}-review`} value={values.review} onChange={(review) => edit({ review })} />
         <FormError message={unpicked && !values.status ? PICK_STATUS : error} />
         <SaveButton pending={pending} saved={saved} existing={log !== null} ready={hydrated} />
-        <p role="status" className="text-center text-xs text-mute empty:-mt-2">
+        <p role="status" className="text-center text-xs text-success empty:-mt-2">
+          {(saved || removed) && <ToneIcon tone="success" />}
           {saved && `${name} is in your diary.`}
           {removed && `${name} is out of your diary.`}
         </p>
@@ -83,7 +95,7 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
             pending={pending}
             onRemove={() => run({ type: "remove" })}
           />
-          <p className="mt-2 text-center text-xs text-mute">{stateLine(log, dirty)}</p>
+          <StateLine log={log} dirty={dirty} />
         </>
       )}
     </>

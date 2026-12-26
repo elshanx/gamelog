@@ -7,6 +7,7 @@
     --soft: #c5c8ce;
     --ink: #e8e9ec;
     --mute: #9aa0aa;
+    --shade: #06080c;
     color-scheme: dark;
     accent-color: var(--accent);
     caret-color: var(--accent);

@@ -2,6 +2,7 @@
 
 import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
 import { fieldClass } from "@/components/class-names";
+import { ToneIcon } from "@/components/tone-icon";
 
 type FieldProps = {
   name: string;
@@ -32,8 +33,9 @@ function FieldShell({ id, label, hint, error, trailing, children }: FieldProps &
         {trailing}
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm font-semibold text-danger first-letter:uppercase">
-          {error}
+        <p id={`${id}-error`} role="alert" className="flex items-baseline text-sm font-semibold text-danger">
+          <ToneIcon tone="danger" />
+          <span className="min-w-0 first-letter:uppercase">{error}</span>
         </p>
       )}
       {hint && (

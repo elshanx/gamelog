@@ -47,7 +47,7 @@ export async function Announced({ user }: { user: User | null }) {
     <Section title="Announced" href="/games?list=announced">
       {games === null && <LoadError what="announced games" />}
       {games?.length === 0 && <p className="py-4 text-mute">No games to show yet.</p>}
-      <ul className={user ? "" : "grid gap-x-8 md:grid-cols-2"}>
+      <ul className={user ? "" : "grid grid-cols-1 gap-x-8 md:grid-cols-2"}>
         {shown.map((game) => (
           <AnnouncedRow key={game.slug} game={game}>
             {statuses ? (

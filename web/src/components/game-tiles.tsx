@@ -3,6 +3,7 @@ import { quickButtonClass } from "@/components/class-names";
 import { GameCover } from "@/components/game-cover";
 import { Hearts } from "@/components/hearts";
 import { QuickLog } from "@/components/quick-log";
+import { ScrollRow } from "@/components/scroll-row";
 import { formatRelease } from "@/lib/format";
 import type { GameListItem, GameSummary } from "@/lib/games";
 import { gameHref } from "@/lib/params";
@@ -13,7 +14,7 @@ export type TileViewer = { signedIn: boolean; returnTo: string; own?: boolean };
 type TileGame = (GameSummary | GameListItem) & { rating?: number | null };
 
 const LAYOUTS = {
-  row: "-m-1 flex gap-3 overflow-x-auto p-1 *:w-27 *:shrink-0 md:grid md:grid-cols-6 md:*:w-auto md:max-lg:*:nth-[n+7]:hidden lg:grid-cols-8",
+  row: "-m-1 flex gap-3 overflow-x-auto p-1 [&_a]:scroll-mx-1 [&_button]:scroll-mx-1 *:w-27 *:shrink-0 md:grid md:grid-cols-6 md:*:w-auto md:max-lg:*:nth-[n+7]:hidden lg:grid-cols-8",
   grid: "grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8",
 };
 
@@ -54,11 +55,12 @@ function GameTile({ game, date, viewer, eager }: { game: TileGame; date: string;
 type GameTilesProps = { games: TileGame[]; layout: keyof typeof LAYOUTS; viewer: TileViewer; showDate?: boolean };
 
 export function GameTiles({ games, layout, viewer, showDate }: GameTilesProps) {
+  const List = layout === "row" ? ScrollRow : "ul";
   return (
-    <ul className={LAYOUTS[layout]}>
+    <List className={LAYOUTS[layout]}>
       {games.map((game, index) => (
         <GameTile key={game.slug} game={game} date={showDate ? releaseLabel(game) : ""} viewer={viewer} eager={index < 8} />
       ))}
-    </ul>
+    </List>
   );
 }

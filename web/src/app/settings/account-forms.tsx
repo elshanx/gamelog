@@ -1,5 +1,6 @@
 import { FieldsForm } from "@/components/fields-form";
 import { Section } from "@/components/section";
+import { ToneIcon } from "@/components/tone-icon";
 import { changePasswordAction, deleteAccountAction } from "./account-actions";
 
 const passwordFields = [
@@ -20,7 +21,12 @@ export function AccountForms() {
           pendingLabel="Saving"
           variant="secondary"
           inSettings
-          done={<p className="text-soft">Password changed. Other devices are signed out.</p>}
+          done={
+            <p className="text-success">
+              <ToneIcon tone="success" />
+              Password changed. Other devices are signed out.
+            </p>
+          }
         />
       </Section>
       <Section title="Delete account">

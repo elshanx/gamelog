@@ -8,7 +8,7 @@ export function LostScreen({ mark, title, message, children }: LostScreenProps) 
       <div className="flex items-baseline justify-between gap-3 border-b border-rule pb-2">
         <h1 className="text-xl font-bold">{title}</h1>
         {mark && (
-          <p aria-hidden="true" className="text-mute tabular-nums">
+          <p aria-hidden="true" className="text-mute tabular-nums slashed-zero">
             {mark}
           </p>
         )}
