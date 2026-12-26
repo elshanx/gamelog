@@ -1,0 +1,33 @@
+import type { ReviewSet } from "../types.mts";
+
+export const hollowKnight: ReviewSet = {
+  slug: "hollow-knight",
+  reviews: [
+    [10, "en", "City of Tears. The rain, the music, the statue. I sat there for ten minutes and didn't touch the controller."],
+    [9, "en", "Tiny bug, enormous sadness. The map system annoyed me until I realised buying the map from a humming man is the point."],
+    [10, "en", "The best fifteen dollars I have ever spent."],
+    [8, "en", "Fantastic until the Path of Pain, which I have decided does not exist."],
+    [5, "en", "I spent two hours walking back to the same boss and eventually the charm wore off. The art is lovely."],
+    [10, "az", "Hər dəfə Hornet ilə qarşılaşanda ürəyim döyünür. Musiqisi ayrıca bir aləmdir."],
+    [8, "az", "Əvvəlcə xəritəsiz azıb qalırsan, sonra o azmaqdan ləzzət alırsan."],
+    [9, "tr", "Grimm kumpanyası dövüşü hayatımda gördüğüm en güzel danslardan biri."],
+    [7, "tr", "Harika ama geri dönüş yolları beni çok yordu."],
+    [10, "ru", "Радианс стоила мне геймпада. Оно того стоило."],
+    [9, "ja", "雨の街の音楽だけで元が取れます。"],
+    [10, "zh", "地图很大，故事很碎，可是走到哪里都舍不得离开。"],
+    [6, "zh", "手残党表示白色宫殿真的过不去。"],
+    [9, "es", "Los bichos más tristes del mundo. Lloré con Myla y no estaba preparada."],
+    [8, "ko", "패턴을 외우면 외울수록 재미있어집니다."],
+    [10, "en", "Deepnest is the most uncomfortable I have been in a game without it being labelled horror. I turned the sound off, then turned it back on because the silence was worse."],
+    [7, "en", "Very good. The first three hours undersell it badly."],
+    [9, "fr", "Difficile, beau, et d'une mélancolie tenace. La Reine Blanche, pourquoi."],
+    [4, "en", "Corpse runs are not my idea of a good evening."],
+    [10, "en", "112%. My thumbs will recover eventually."],
+    [8, "de", "Wunderschön handgezeichnet. Die Traumnagel-Dialoge sind das Beste daran."],
+    [9, "en", "I drew the Knight on every sticky note at work for a month."],
+    [10, "pt", "Comprei em promoção achando que era um joguinho. Oitenta horas depois, não era um joguinho."],
+    [6, "en", "Respect it more than I enjoy it."],
+    [9, "ar", "تحفة فنية. الموسيقى وحدها تستحق الشراء."],
+    [10, "en", "Ordinary platformer for an hour, then the floor drops out and you understand how much world is down there. Quietly one of the most confident games I know: it explains almost nothing and assumes you will care anyway."],
+  ],
+};
