@@ -104,7 +104,7 @@ func TestSweepSessionsDeletesOnlyExpiredAndStops(t *testing.T) {
 	stopped := make(chan struct{})
 	go func() {
 		defer close(stopped)
-		srv.SweepSessions(ctx)
+		srv.SweepExpired(ctx)
 	}()
 	for deadline := time.Now().Add(5 * time.Second); count() != 1 && time.Now().Before(deadline); {
 		time.Sleep(10 * time.Millisecond)

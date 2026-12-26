@@ -21,7 +21,10 @@ const (
 	tokenBytes = 32
 )
 
-var ErrNoSession = errors.New("no valid session")
+var (
+	ErrNoSession        = errors.New("no valid session")
+	ErrStaleCredentials = errors.New("password changed during sign-in")
+)
 
 type contextKey struct{}
 
@@ -34,35 +37,51 @@ func NewSessions(queries *db.Queries, cookieSecure bool) *Sessions {
 	return &Sessions{queries: queries, cookieSecure: cookieSecure}
 }
 
-func (s *Sessions) Start(ctx context.Context, queries *db.Queries, w http.ResponseWriter, userID int64) error {
+func NewToken() (string, []byte, error) {
 	raw := make([]byte, tokenBytes)
 	if _, err := rand.Read(raw); err != nil {
-		return fmt.Errorf("generate session token: %w", err)
+		return "", nil, fmt.Errorf("generate token: %w", err)
 	}
 	token := base64.RawURLEncoding.EncodeToString(raw)
+	return token, HashToken(token), nil
+}
+
+func (s *Sessions) Start(ctx context.Context, queries *db.Queries, w http.ResponseWriter, user db.User) error {
+	token, tokenHash, err := NewToken()
+	if err != nil {
+		return err
+	}
 	expiresAt := time.Now().Add(SessionTTL)
 
-	err := queries.CreateSession(ctx, db.CreateSessionParams{
-		TokenHash: hashToken(token),
-		UserID:    userID,
-		ExpiresAt: expiresAt,
+	created, err := queries.CreateSession(ctx, db.CreateSessionParams{
+		TokenHash:    tokenHash,
+		UserID:       user.ID,
+		PasswordHash: user.PasswordHash,
+		ExpiresAt:    expiresAt,
 	})
 	if err != nil {
 		return fmt.Errorf("create session: %w", err)
+	}
+	if created == 0 {
+		return ErrStaleCredentials
 	}
 
 	s.setCookie(w, token, expiresAt, int(SessionTTL.Seconds()))
 	return nil
 }
 
-func (s *Sessions) End(ctx context.Context, w http.ResponseWriter, r *http.Request) error {
+func (s *Sessions) Clear(w http.ResponseWriter) {
 	s.setCookie(w, "", time.Unix(0, 0), -1)
+}
+
+func (s *Sessions) End(ctx context.Context, w http.ResponseWriter, r *http.Request) error {
+	s.Clear(w)
 
 	cookie, err := r.Cookie(CookieName)
 	if err != nil {
 		return nil
 	}
-	if err := s.queries.DeleteSession(ctx, hashToken(cookie.Value)); err != nil {
+	if err := s.queries.DeleteSession(ctx, HashToken(cookie.Value)); err != nil {
 		return fmt.Errorf("delete session: %w", err)
 	}
 	return nil
@@ -73,7 +92,7 @@ func (s *Sessions) Resolve(r *http.Request) (db.User, error) {
 	if err != nil {
 		return db.User{}, ErrNoSession
 	}
-	user, err := s.queries.GetUserBySessionTokenHash(r.Context(), hashToken(cookie.Value))
+	user, err := s.queries.GetUserBySessionTokenHash(r.Context(), HashToken(cookie.Value))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return db.User{}, ErrNoSession
 	}
@@ -105,7 +124,7 @@ func (s *Sessions) setCookie(w http.ResponseWriter, value string, expires time.T
 	})
 }
 
-func hashToken(token string) []byte {
+func HashToken(token string) []byte {
 	sum := sha256.Sum256([]byte(token))
 	return sum[:]
 }

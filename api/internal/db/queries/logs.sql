@@ -85,12 +85,17 @@ on conflict do nothing;
 -- name: DeleteLogLike :exec
 delete from log_likes where user_id = $1 and log_id = $2;
 
--- name: GetLibraryStats :one
-select
-    count(*) filter (where status = 'played') as played_count,
-    count(*) filter (where status = 'playing') as playing_count,
-    count(*) filter (where status = 'backlog') as backlog_count,
-    count(rating) as rating_count,
-    coalesce(sum(rating), 0)::bigint as rating_sum
-from logs
-where user_id = $1;
+-- name: ListLoggedGames :many
+select sqlc.embed(g), count(*) over () as total
+from logs l
+join games g on g.id = l.game_id
+where l.user_id = @user_id
+  and (@query::text = '' or strpos(lower(g.name), @query::text) > 0 or strpos(g.slug, nullif(@slug_query::text, '')) > 0)
+order by lower(g.name), g.id
+limit @page_size offset @page_offset;
+
+-- name: ListLogStatuses :many
+select g.slug, l.status
+from logs l
+join games g on g.id = l.game_id
+where l.user_id = @user_id and g.slug = any(@slugs::text[]);

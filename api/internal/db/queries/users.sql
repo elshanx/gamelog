@@ -7,6 +7,9 @@ returning *;
 select * from users
 where username = @login::citext or email = @login::citext;
 
+-- name: GetUserByEmail :one
+select * from users where email = @email::citext;
+
 -- name: UpdateUserProfile :one
 update users set
     display_name = coalesce(sqlc.narg('display_name'), display_name),

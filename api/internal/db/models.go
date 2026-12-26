@@ -61,6 +61,13 @@ type LogLike struct {
 	CreatedAt time.Time
 }
 
+type PasswordReset struct {
+	UserID    int64
+	TokenHash []byte
+	ExpiresAt time.Time
+	CreatedAt time.Time
+}
+
 type Session struct {
 	TokenHash []byte
 	UserID    int64
@@ -77,4 +84,10 @@ type User struct {
 	Bio          string
 	AvatarUrl    string
 	CreatedAt    time.Time
+}
+
+type UserAvatar struct {
+	UserID int64
+	Key    string
+	Image  []byte
 }

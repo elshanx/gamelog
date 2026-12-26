@@ -3,9 +3,7 @@ package server
 import (
 	"context"
 	"net/http"
-	"net/http/httptest"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
@@ -32,27 +30,6 @@ func expectSeededSummary(t *testing.T, got apitypes.GameSummary, want testGame) 
 	}
 }
 
-func getLibrary(t *testing.T, ts *httptest.Server, client *http.Client, username string) apitypes.Library {
-	t.Helper()
-	resp := send(t, client, http.MethodGet, ts.URL+"/v1/users/"+username+"/library", nil)
-	expectStatus(t, resp, http.StatusOK)
-	return decode[apitypes.Library](t, resp)
-}
-
-func TestLibraryEmpty(t *testing.T) {
-	ts, pool, _ := newGameTestApp(t)
-	user := signUp(t, ts, pool)
-
-	resp := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/users/"+user.self.Username+"/library", nil)
-	expectStatus(t, resp, http.StatusOK)
-
-	want := `{"averageRating":null,"backlog":{"items":[],"total":0},"played":{"items":[],"total":0},"playing":{"items":[],"total":0}}`
-	if got := strings.TrimSpace(readBody(t, resp)); got != want {
-		t.Errorf("library = %s, want %s", got, want)
-	}
-	expectStatus(t, send(t, newClient(t), http.MethodGet, ts.URL+"/v1/users/it_nobody/library", nil), http.StatusNotFound)
-}
-
 func TestLibraryShelves(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 5)
@@ -70,34 +47,37 @@ func TestLibraryShelves(t *testing.T) {
 	putLog(t, ts, owner, games[0].slug, map[string]any{"status": "played", "rating": 9, "review": "edited last"})
 	expectStatus(t, send(t, fan.client, http.MethodPut, ts.URL+"/v1/logs/"+itoa(older.ID)+"/like", nil), http.StatusNoContent)
 
-	library := getLibrary(t, ts, fan.client, owner.self.Username)
+	shelf := func(client *http.Client, status string) apitypes.LibraryShelf {
+		t.Helper()
+		resp := send(t, client, http.MethodGet, ts.URL+"/v1/users/"+owner.self.Username+"/library/"+status, nil)
+		expectStatus(t, resp, http.StatusOK)
+		return decode[apitypes.LibraryShelf](t, resp)
+	}
+	played, playingShelf, backlog := shelf(fan.client, "played"), shelf(fan.client, "playing"), shelf(fan.client, "backlog")
 
-	for name, shelf := range map[string]struct {
+	for name, got := range map[string]struct {
 		got  apitypes.LibraryShelf
 		want []int64
 	}{
-		"played":  {library.Played, []int64{newer.ID, older.ID}},
-		"playing": {library.Playing, []int64{playing.ID}},
-		"backlog": {library.Backlog, []int64{lastBacklog.ID, firstBacklog.ID}},
+		"played":  {played, []int64{newer.ID, older.ID}},
+		"playing": {playingShelf, []int64{playing.ID}},
+		"backlog": {backlog, []int64{lastBacklog.ID, firstBacklog.ID}},
 	} {
-		if got := logIDs(shelf.got.Items); !slices.Equal(got, shelf.want) || shelf.got.Total != int64(len(shelf.want)) {
-			t.Errorf("%s = %v (total %d), want %v", name, got, shelf.got.Total, shelf.want)
+		if ids := logIDs(got.got.Items); !slices.Equal(ids, got.want) || got.got.Total != int64(len(got.want)) {
+			t.Errorf("%s = %v (total %d), want %v", name, ids, got.got.Total, got.want)
 		}
 	}
-	if library.AverageRating == nil || *library.AverageRating != 8.3 {
-		t.Errorf("averageRating = %v, want 8.3", library.AverageRating)
-	}
 
-	liked := library.Played.Items[1]
+	liked := played.Items[1]
 	if liked.LikeCount != 1 || !liked.LikedByViewer || liked.User.ID != owner.self.ID || liked.Review != "edited last" || liked.PlayedAt == nil {
 		t.Errorf("liked log = %+v", liked)
 	}
 	expectSeededSummary(t, liked.Game, games[0])
-	if library.Playing.Items[0].PlayedAt != nil || library.Backlog.Items[0].PlayedAt != nil {
+	if playingShelf.Items[0].PlayedAt != nil || backlog.Items[0].PlayedAt != nil {
 		t.Error("playedAt set outside played")
 	}
 
-	anonymous := getLibrary(t, ts, newClient(t), owner.self.Username).Played.Items[1]
+	anonymous := shelf(newClient(t), "played").Items[1]
 	if anonymous.LikeCount != 1 || anonymous.LikedByViewer {
 		t.Errorf("anonymous view = %+v", anonymous)
 	}
@@ -111,24 +91,6 @@ func TestLibraryShelves(t *testing.T) {
 		t.Fatalf("feed = %+v", feed)
 	}
 	expectSeededSummary(t, feed[0].Game, games[0])
-}
-
-func TestLibraryCapsShelvesButCountsEverything(t *testing.T) {
-	ts, pool, _ := newGameTestApp(t)
-	games := seedGames(t, pool, libraryShelfCap+1)
-	owner := signUp(t, ts, pool)
-	_, err := pool.Exec(context.Background(),
-		"insert into logs (user_id, game_id, status) select $1, id, 'backlog' from games where id > $2 and id <= $2 + $3",
-		owner.self.ID, games[0].id-1, len(games))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	backlog := getLibrary(t, ts, newClient(t), owner.self.Username).Backlog
-
-	if len(backlog.Items) != libraryShelfCap || backlog.Total != int64(libraryShelfCap+1) {
-		t.Errorf("items = %d, total = %d", len(backlog.Items), backlog.Total)
-	}
 }
 
 func TestPlayedAtFollowsStatus(t *testing.T) {

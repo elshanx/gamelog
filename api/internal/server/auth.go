@@ -77,7 +77,7 @@ func (s *Server) handleSignup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := s.sessions.Start(r.Context(), qtx, w, user.ID); err != nil {
+	if err := s.sessions.Start(r.Context(), qtx, w, user); err != nil {
 		s.writeInternalError(w, r, err)
 		return
 	}
@@ -126,7 +126,12 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	s.logins.Reset(req.Login)
 
-	if err := s.sessions.Start(r.Context(), s.queries, w, user.ID); err != nil {
+	err = s.sessions.Start(r.Context(), s.queries, w, user)
+	if errors.Is(err, auth.ErrStaleCredentials) {
+		s.writeError(w, http.StatusUnauthorized, "invalid_credentials", "invalid login or password")
+		return
+	}
+	if err != nil {
 		s.writeInternalError(w, r, err)
 		return
 	}

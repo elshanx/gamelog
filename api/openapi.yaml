@@ -79,6 +79,43 @@ paths:
             Set-Cookie: {$ref: "#/components/headers/SessionCookie"}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
+  /v1/auth/password-reset:
+    post:
+      operationId: requestPasswordReset
+      description: >-
+        Always answers 202 for a well formed address, whether or not an account uses it. A link is sent at most once
+        every 5 minutes per account and lasts one hour.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PasswordResetRequest"}
+      responses:
+        "202":
+          description: Accepted.
+        "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+        "503": {$ref: "#/components/responses/Error", description: reset_unavailable}
+
+  /v1/auth/password-reset/confirm:
+    post:
+      operationId: resetPassword
+      description: Sets a new password with a token from the reset email. The token works once. Ends every session.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PasswordResetInput"}
+      responses:
+        "204":
+          description: Password changed.
+        "400": {$ref: "#/components/responses/Error", description: validation_error, invalid_token or invalid_json}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
   /v1/me:
     get:
       operationId: getMe
@@ -108,6 +145,152 @@ paths:
         "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
         "401": {$ref: "#/components/responses/Error", description: unauthenticated}
         "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+    delete:
+      operationId: deleteAccount
+      description: Removes the account and everything the user created.
+      security: [{cookieAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DeleteAccountInput"}
+      responses:
+        "204":
+          description: Account removed.
+        "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "403": {$ref: "#/components/responses/Error", description: wrong_password}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/me/password:
+    put:
+      operationId: changePassword
+      description: Ends every other session and starts a new one for this request.
+      security: [{cookieAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PasswordChangeInput"}
+      responses:
+        "200":
+          description: Password changed.
+          headers:
+            Set-Cookie: {$ref: "#/components/headers/SessionCookie"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/User"}
+        "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "403": {$ref: "#/components/responses/Error", description: wrong_password}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/me/avatar:
+    put:
+      operationId: uploadAvatar
+      description: >-
+        JPEG, PNG or WebP up to 4 MiB and 25 megapixels. The server crops it to a square and stores a 256 pixel JPEG.
+      security: [{cookieAuth: []}]
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: {type: string, format: binary}
+          image/png:
+            schema: {type: string, format: binary}
+          image/webp:
+            schema: {type: string, format: binary}
+      responses:
+        "200":
+          description: The updated user.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/User"}
+        "400": {$ref: "#/components/responses/Error", description: invalid_image}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+    delete:
+      operationId: removeAvatar
+      security: [{cookieAuth: []}]
+      responses:
+        "200":
+          description: The updated user.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/User"}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/avatars/{key}:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema: {type: string}
+    get:
+      operationId: getAvatar
+      responses:
+        "200":
+          description: The avatar.
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/me/games:
+    get:
+      operationId: listMyGames
+      description: The signed-in user's logged games by name, 48 to a page.
+      security: [{cookieAuth: []}]
+      parameters:
+        - name: q
+          in: query
+          description: Part of the name. Accents can be left out.
+          schema: {type: string, maxLength: 100}
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10000}
+      responses:
+        "200":
+          description: One page of games.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/GamePage"}
+        "400": {$ref: "#/components/responses/Error", description: invalid_query or invalid_page}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/me/statuses:
+    get:
+      operationId: listMyStatuses
+      description: The log status of each listed game the signed-in user has logged.
+      security: [{cookieAuth: []}]
+      parameters:
+        - name: slug
+          in: query
+          required: true
+          schema:
+            type: array
+            maxItems: 48
+            items: {type: string}
+      responses:
+        "200":
+          description: Statuses by slug.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/LogStatuses"}
+        "400": {$ref: "#/components/responses/Error", description: invalid_query}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
   /v1/me/favourites:
@@ -292,22 +475,6 @@ paths:
       responses:
         "200": {$ref: "#/components/responses/LogPage"}
         "400": {$ref: "#/components/responses/Error", description: invalid_status or invalid_cursor}
-        "404": {$ref: "#/components/responses/Error", description: not_found}
-        "500": {$ref: "#/components/responses/Error", description: internal}
-
-  /v1/users/{username}/library:
-    parameters:
-      - $ref: "#/components/parameters/Username"
-    get:
-      operationId: getLibrary
-      description: Played logs are ordered by playedAt, the others by updatedAt, newest first.
-      security: [{}, {cookieAuth: []}]
-      responses:
-        "200":
-          description: The user's shelves.
-          content:
-            application/json:
-              schema: {$ref: "#/components/schemas/Library"}
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
@@ -653,26 +820,55 @@ components:
       properties:
         items:
           type: array
-          maxItems: 200
+          maxItems: 48
           items: {$ref: "#/components/schemas/Log"}
         total:
           type: integer
           format: int64
-          description: Count of all logs on the shelf, including any beyond the cap.
+          description: Count of all logs on the shelf, across all pages.
 
-    Library:
+    PasswordResetRequest:
       type: object
-      required: [played, playing, backlog, averageRating]
+      additionalProperties: false
+      required: [email]
       properties:
-        played: {$ref: "#/components/schemas/LibraryShelf"}
-        playing: {$ref: "#/components/schemas/LibraryShelf"}
-        backlog: {$ref: "#/components/schemas/LibraryShelf"}
-        averageRating:
-          type: [number, "null"]
-          format: double
-          description: Across all of the user's ratings, rounded to one decimal. Null without ratings.
-          minimum: 1
-          maximum: 10
+        email: {type: string, maxLength: 254}
+
+    PasswordResetInput:
+      type: object
+      additionalProperties: false
+      required: [token, password]
+      properties:
+        token: {type: string}
+        password: {type: string, minLength: 8, maxLength: 128}
+
+    PasswordChangeInput:
+      type: object
+      additionalProperties: false
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: {type: string, minLength: 1, maxLength: 128}
+        newPassword: {type: string, minLength: 8, maxLength: 128}
+
+    DeleteAccountInput:
+      type: object
+      additionalProperties: false
+      required: [password]
+      properties:
+        password: {type: string, minLength: 1, maxLength: 128}
+
+    GamePage:
+      type: object
+      required: [games, total]
+      properties:
+        games: {type: array, maxItems: 48, items: {$ref: "#/components/schemas/GameSummary"}}
+        total: {type: integer, format: int64}
+
+    LogStatuses:
+      type: object
+      required: [statuses]
+      properties:
+        statuses: {type: object, additionalProperties: {$ref: "#/components/schemas/LogStatus"}}
 
     FavouritesInput:
       type: object

@@ -3,8 +3,11 @@ package config
 import (
 	"errors"
 	"fmt"
+	"net/mail"
 	"os"
 	"strconv"
+
+	"github.com/elshanx/gamelog/api/internal/mailer"
 )
 
 type Config struct {
@@ -14,6 +17,8 @@ type Config struct {
 	AllowedOrigin      string
 	TwitchClientID     string
 	TwitchClientSecret string
+	Development        bool
+	SMTP               mailer.SMTP
 }
 
 func Load() (Config, error) {
@@ -39,8 +44,34 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("parse COOKIE_SECURE: %w", err)
 	}
 	cfg.CookieSecure = cookieSecure
+	cfg.Development = os.Getenv("APP_ENV") == "development"
+
+	cfg.SMTP, err = loadSMTP()
+	if err != nil {
+		return Config{}, err
+	}
 
 	return cfg, nil
+}
+
+func loadSMTP() (mailer.SMTP, error) {
+	smtp := mailer.SMTP{
+		Host:     os.Getenv("SMTP_HOST"),
+		Port:     getenv("SMTP_PORT", "587"),
+		Username: os.Getenv("SMTP_USERNAME"),
+		Password: os.Getenv("SMTP_PASSWORD"),
+		From:     os.Getenv("SMTP_FROM"),
+	}
+	if smtp.Host == "" {
+		return smtp, nil
+	}
+	if _, err := mail.ParseAddress(smtp.From); err != nil {
+		return smtp, errors.New("SMTP_FROM must be an email address when SMTP_HOST is set")
+	}
+	if os.Getenv("ALLOWED_ORIGIN") == "" {
+		return smtp, errors.New("ALLOWED_ORIGIN is required when SMTP_HOST is set, email links point to it")
+	}
+	return smtp, nil
 }
 
 func getenv(key, fallback string) string {

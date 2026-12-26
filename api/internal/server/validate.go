@@ -32,12 +32,18 @@ func validateSignup(r apitypes.SignupInput) error {
 		return errors.New("username must be 3-30 characters of lowercase letters, digits or underscores")
 	case !isEmail(r.Email):
 		return errors.New("email is invalid")
-	case len(r.Password) < minPasswordLen:
-		return errors.New("password must be at least 8 characters")
-	case len(r.Password) > maxPasswordLen:
-		return errors.New("password must be at most 128 characters")
-	case !isText(r.Password):
-		return errors.New("password contains characters that are not allowed")
+	}
+	return validatePassword("password", r.Password)
+}
+
+func validatePassword(label, password string) error {
+	switch {
+	case len(password) < minPasswordLen:
+		return fmt.Errorf("%s must be at least 8 characters", label)
+	case len(password) > maxPasswordLen:
+		return fmt.Errorf("%s must be at most 128 characters", label)
+	case !isText(password):
+		return fmt.Errorf("%s contains characters that are not allowed", label)
 	}
 	return nil
 }

@@ -97,6 +97,11 @@ func (e GetLibraryShelfParamsSort) Valid() bool {
 	}
 }
 
+// DeleteAccountInput defines model for DeleteAccountInput.
+type DeleteAccountInput struct {
+	Password string `json:"password"`
+}
+
 // ErrorBody defines model for ErrorBody.
 type ErrorBody struct {
 	Error ErrorDetail `json:"error"`
@@ -162,6 +167,12 @@ type GameListItem struct {
 	Slug             string            `json:"slug"`
 }
 
+// GamePage defines model for GamePage.
+type GamePage struct {
+	Games []GameSummary `json:"games"`
+	Total int64         `json:"total"`
+}
+
 // GameSearchResult defines model for GameSearchResult.
 type GameSearchResult struct {
 	Games []GameSummary `json:"games"`
@@ -194,20 +205,11 @@ type Health struct {
 	Status string `json:"status"`
 }
 
-// Library defines model for Library.
-type Library struct {
-	// AverageRating Across all of the user's ratings, rounded to one decimal. Null without ratings.
-	AverageRating *float64     `json:"averageRating"`
-	Backlog       LibraryShelf `json:"backlog"`
-	Played        LibraryShelf `json:"played"`
-	Playing       LibraryShelf `json:"playing"`
-}
-
 // LibraryShelf defines model for LibraryShelf.
 type LibraryShelf struct {
 	Items []Log `json:"items"`
 
-	// Total Count of all logs on the shelf, including any beyond the cap.
+	// Total Count of all logs on the shelf, across all pages.
 	Total int64 `json:"total"`
 }
 
@@ -251,6 +253,11 @@ type LogSpotlight struct {
 // LogStatus defines model for LogStatus.
 type LogStatus string
 
+// LogStatuses defines model for LogStatuses.
+type LogStatuses struct {
+	Statuses map[string]LogStatus `json:"statuses"`
+}
+
 // LoginInput defines model for LoginInput.
 type LoginInput struct {
 	// Login Username or email, trimmed.
@@ -258,6 +265,23 @@ type LoginInput struct {
 
 	// Password Length is counted in bytes.
 	Password string `json:"password"`
+}
+
+// PasswordChangeInput defines model for PasswordChangeInput.
+type PasswordChangeInput struct {
+	CurrentPassword string `json:"currentPassword"`
+	NewPassword     string `json:"newPassword"`
+}
+
+// PasswordResetInput defines model for PasswordResetInput.
+type PasswordResetInput struct {
+	Password string `json:"password"`
+	Token    string `json:"token"`
+}
+
+// PasswordResetRequest defines model for PasswordResetRequest.
+type PasswordResetRequest struct {
+	Email string `json:"email"`
 }
 
 // Profile defines model for Profile.
@@ -358,6 +382,18 @@ type ListGameLogsParams struct {
 	Following *bool `form:"following,omitempty" json:"following,omitempty"`
 }
 
+// ListMyGamesParams defines parameters for ListMyGames.
+type ListMyGamesParams struct {
+	// Q Part of the name. Accents can be left out.
+	Q    *string `form:"q,omitempty" json:"q,omitempty"`
+	Page *int    `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// ListMyStatusesParams defines parameters for ListMyStatuses.
+type ListMyStatusesParams struct {
+	Slug []string `form:"slug" json:"slug"`
+}
+
 // GetLibraryShelfParams defines parameters for GetLibraryShelf.
 type GetLibraryShelfParams struct {
 	// Sort recent is the default. It uses playedAt on the played shelf and updatedAt elsewhere.
@@ -381,14 +417,26 @@ type ListUserLogsParams struct {
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginInput
 
+// RequestPasswordResetJSONRequestBody defines body for RequestPasswordReset for application/json ContentType.
+type RequestPasswordResetJSONRequestBody = PasswordResetRequest
+
+// ResetPasswordJSONRequestBody defines body for ResetPassword for application/json ContentType.
+type ResetPasswordJSONRequestBody = PasswordResetInput
+
 // SignupJSONRequestBody defines body for Signup for application/json ContentType.
 type SignupJSONRequestBody = SignupInput
 
 // SaveLogJSONRequestBody defines body for SaveLog for application/json ContentType.
 type SaveLogJSONRequestBody = LogInput
 
+// DeleteAccountJSONRequestBody defines body for DeleteAccount for application/json ContentType.
+type DeleteAccountJSONRequestBody = DeleteAccountInput
+
 // UpdateProfileJSONRequestBody defines body for UpdateProfile for application/json ContentType.
 type UpdateProfileJSONRequestBody = ProfileInput
 
 // SaveFavouritesJSONRequestBody defines body for SaveFavourites for application/json ContentType.
 type SaveFavouritesJSONRequestBody = FavouritesInput
+
+// ChangePasswordJSONRequestBody defines body for ChangePassword for application/json ContentType.
+type ChangePasswordJSONRequestBody = PasswordChangeInput

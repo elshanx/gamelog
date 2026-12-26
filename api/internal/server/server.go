@@ -17,14 +17,22 @@ import (
 )
 
 type Server struct {
-	cfg       config.Config
-	pool      *pgxpool.Pool
-	queries   *db.Queries
-	sessions  *auth.Sessions
-	igdb      *igdb.Client
-	logger    *slog.Logger
-	logins    *auth.LoginThrottle
-	signups   *rate.Limiter
+	cfg      config.Config
+	pool     *pgxpool.Pool
+	queries  *db.Queries
+	sessions *auth.Sessions
+	igdb     *igdb.Client
+	logger   *slog.Logger
+	logins   *auth.LoginThrottle
+	signups  *rate.Limiter
+
+	confirms      *auth.LoginThrottle
+	uploads       *auth.LoginThrottle
+	decodes       chan struct{}
+	resetRequests *rate.Limiter
+	resetAttempts *rate.Limiter
+	sendReset     resetSender
+
 	dummyHash string
 	shared    *detached
 
@@ -42,16 +50,23 @@ func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, logger 
 
 	queries := db.New(pool)
 	return &Server{
-		cfg:       cfg,
-		pool:      pool,
-		queries:   queries,
-		sessions:  auth.NewSessions(queries, cfg.CookieSecure),
-		igdb:      igdbClient,
-		logger:    logger,
-		logins:    auth.NewLoginThrottle(),
-		signups:   rate.NewLimiter(signupsPerSecond, signupBurst),
-		dummyHash: dummyHash,
-		shared:    newDetached(),
+		cfg:      cfg,
+		pool:     pool,
+		queries:  queries,
+		sessions: auth.NewSessions(queries, cfg.CookieSecure),
+		igdb:     igdbClient,
+		logger:   logger,
+		logins:   auth.NewLoginThrottle(),
+		signups:  rate.NewLimiter(signupsPerSecond, signupBurst),
+		confirms: auth.NewLoginThrottle(),
+		uploads:  auth.NewLoginThrottle(),
+		decodes:  make(chan struct{}, concurrentDecodes),
+
+		resetRequests: rate.NewLimiter(resetsPerSecond, resetBurst),
+		resetAttempts: rate.NewLimiter(resetsPerSecond, resetBurst),
+		sendReset:     newResetSender(cfg, logger),
+		dummyHash:     dummyHash,
+		shared:        newDetached(),
 
 		refreshFailures:   failures{retryAt: map[string]time.Time{}},
 		searchBudget:      defaultSearchBudget,
@@ -66,6 +81,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/auth/login", s.handleLogin)
 	mux.HandleFunc("POST /v1/auth/logout", s.handleLogout)
 	mux.HandleFunc("GET /v1/me", s.handleMe)
+	mux.HandleFunc("DELETE /v1/me", s.handleDeleteAccount)
+	mux.HandleFunc("PUT /v1/me/password", s.handleChangePassword)
+	mux.HandleFunc("PUT /v1/me/avatar", s.handleUploadAvatar)
+	mux.HandleFunc("DELETE /v1/me/avatar", s.handleRemoveAvatar)
+	mux.HandleFunc("GET /v1/avatars/{key}", s.handleGetAvatar)
+	mux.HandleFunc("GET /v1/me/games", s.handleListMyGames)
+	mux.HandleFunc("GET /v1/me/statuses", s.handleListMyStatuses)
+	mux.HandleFunc("POST /v1/auth/password-reset", s.handleRequestPasswordReset)
+	mux.HandleFunc("POST /v1/auth/password-reset/confirm", s.handleResetPassword)
 	mux.HandleFunc("GET /v1/games/search", s.handleSearchGames)
 	mux.HandleFunc("GET /v1/game-lists/{list}", s.handleGameList)
 	mux.HandleFunc("GET /v1/games/{slug}", s.handleGetGame)
@@ -78,7 +102,6 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/users/{username}/logs", s.handleUserLogs)
 	mux.HandleFunc("PUT /v1/users/{username}/follow", s.handlePutFollow)
 	mux.HandleFunc("DELETE /v1/users/{username}/follow", s.handleDeleteFollow)
-	mux.HandleFunc("GET /v1/users/{username}/library", s.handleGetLibrary)
 	mux.HandleFunc("GET /v1/users/{username}/library/{status}", s.handleGetLibraryShelf)
 	mux.HandleFunc("PUT /v1/me/favourites", s.handlePutFavourites)
 	mux.HandleFunc("GET /v1/feed", s.handleFeed)

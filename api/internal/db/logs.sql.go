@@ -64,38 +64,6 @@ func (q *Queries) DeleteLogLike(ctx context.Context, arg DeleteLogLikeParams) er
 	return err
 }
 
-const getLibraryStats = `-- name: GetLibraryStats :one
-select
-    count(*) filter (where status = 'played') as played_count,
-    count(*) filter (where status = 'playing') as playing_count,
-    count(*) filter (where status = 'backlog') as backlog_count,
-    count(rating) as rating_count,
-    coalesce(sum(rating), 0)::bigint as rating_sum
-from logs
-where user_id = $1
-`
-
-type GetLibraryStatsRow struct {
-	PlayedCount  int64
-	PlayingCount int64
-	BacklogCount int64
-	RatingCount  int64
-	RatingSum    int64
-}
-
-func (q *Queries) GetLibraryStats(ctx context.Context, userID int64) (GetLibraryStatsRow, error) {
-	row := q.db.QueryRow(ctx, getLibraryStats, userID)
-	var i GetLibraryStatsRow
-	err := row.Scan(
-		&i.PlayedCount,
-		&i.PlayingCount,
-		&i.BacklogCount,
-		&i.RatingCount,
-		&i.RatingSum,
-	)
-	return i, err
-}
-
 const getLogOwner = `-- name: GetLogOwner :one
 select user_id from logs where id = $1
 `
@@ -105,6 +73,106 @@ func (q *Queries) GetLogOwner(ctx context.Context, id int64) (int64, error) {
 	var user_id int64
 	err := row.Scan(&user_id)
 	return user_id, err
+}
+
+const listLogStatuses = `-- name: ListLogStatuses :many
+select g.slug, l.status
+from logs l
+join games g on g.id = l.game_id
+where l.user_id = $1 and g.slug = any($2::text[])
+`
+
+type ListLogStatusesParams struct {
+	UserID int64
+	Slugs  []string
+}
+
+type ListLogStatusesRow struct {
+	Slug   string
+	Status string
+}
+
+func (q *Queries) ListLogStatuses(ctx context.Context, arg ListLogStatusesParams) ([]ListLogStatusesRow, error) {
+	rows, err := q.db.Query(ctx, listLogStatuses, arg.UserID, arg.Slugs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListLogStatusesRow
+	for rows.Next() {
+		var i ListLogStatusesRow
+		if err := rows.Scan(&i.Slug, &i.Status); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listLoggedGames = `-- name: ListLoggedGames :many
+select g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.release_precision, count(*) over () as total
+from logs l
+join games g on g.id = l.game_id
+where l.user_id = $1
+  and ($2::text = '' or strpos(lower(g.name), $2::text) > 0 or strpos(g.slug, nullif($3::text, '')) > 0)
+order by lower(g.name), g.id
+limit $5 offset $4
+`
+
+type ListLoggedGamesParams struct {
+	UserID     int64
+	Query      string
+	SlugQuery  string
+	PageOffset int32
+	PageSize   int32
+}
+
+type ListLoggedGamesRow struct {
+	Game  Game
+	Total int64
+}
+
+func (q *Queries) ListLoggedGames(ctx context.Context, arg ListLoggedGamesParams) ([]ListLoggedGamesRow, error) {
+	rows, err := q.db.Query(ctx, listLoggedGames,
+		arg.UserID,
+		arg.Query,
+		arg.SlugQuery,
+		arg.PageOffset,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListLoggedGamesRow
+	for rows.Next() {
+		var i ListLoggedGamesRow
+		if err := rows.Scan(
+			&i.Game.ID,
+			&i.Game.Slug,
+			&i.Game.Name,
+			&i.Game.Summary,
+			&i.Game.CoverUrl,
+			&i.Game.ReleaseDate,
+			&i.Game.Genres,
+			&i.Game.Platforms,
+			&i.Game.FetchedAt,
+			&i.Game.ArtworkUrl,
+			&i.Game.Developer,
+			&i.Game.ReleasePrecision,
+			&i.Total,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const listLogs = `-- name: ListLogs :many

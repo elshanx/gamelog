@@ -63,7 +63,7 @@ func run() error {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	go srv.SweepSessions(ctx)
+	go srv.SweepExpired(ctx)
 
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- httpServer.ListenAndServe() }()
