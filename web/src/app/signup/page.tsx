@@ -15,7 +15,7 @@ const fields = [
 export default function SignupPage({ searchParams }: { searchParams: AuthSearchParams }) {
   return (
     <div className="page-frame">
-      <Suspense fallback={<AuthSkeleton fields={["username", "email", "password"]} />}>
+      <Suspense fallback={<AuthSkeleton fields={fields} />}>
         <AuthScreen
           searchParams={searchParams}
           title="Sign up"

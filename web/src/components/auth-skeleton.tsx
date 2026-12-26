@@ -1,17 +1,25 @@
+import type { AuthField } from "@/components/auth-form";
 import { Bar, Loading } from "@/components/skeleton";
 
-export function AuthSkeleton({ fields }: { fields: string[] }) {
+export function AuthSkeleton({ fields }: { fields: AuthField[] }) {
   return (
     <Loading>
-      <div className="mx-auto max-w-96 space-y-4">
-        <Bar className="h-7 w-32" />
-        {fields.map((field) => (
-          <div key={field} className="space-y-1.5">
-            <Bar className="h-5 w-28" />
-            <Bar className="h-12" />
-          </div>
-        ))}
-        <Bar className="h-11" />
+      <div className="mx-auto grid max-w-96 gap-5">
+        <div className="space-y-1 border-b border-rule pb-3">
+          <Bar className="h-7 w-24" />
+          <Bar className="h-5 w-56" />
+        </div>
+        <div className="grid gap-4">
+          {fields.map(({ name, hint }) => (
+            <div key={name} className="space-y-1.5">
+              <Bar className="h-5 w-28" />
+              <Bar className="h-11 pointer-fine:h-9" />
+              {hint && <p className="rounded-field bg-tint text-sm text-transparent">{hint}</p>}
+            </div>
+          ))}
+          <Bar className="h-11 pointer-fine:h-9" />
+        </div>
+        <Bar className="h-11 w-40" />
       </div>
     </Loading>
   );

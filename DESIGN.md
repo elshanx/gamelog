@@ -57,7 +57,6 @@ Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 
 - **Game:** a faded artwork banner, the cover with the log panel under it, then the facts, summary, ratings, friends and reviews. Phones put a small cover beside the title, then the log panel.
 - **Profile:** avatar, name, bio, counts and four favourite covers, then Played, Playing, Backlog and Diary tabs. Sort, rating filter and page live in the URL.
 - **Removing a log:** "Remove log" sits in the quick log menu and the game page panel. A log with a review asks first, inline.
-
-## Not yet designed
-
-Login, sign-up, settings, 404 and error pages are flat and plain. They have had no design pass of their own.
+- **Login and sign-up:** one narrow column with a heading over a divider. A visit from a game page shows its cover and name.
+- **Settings:** Profile, Preview and Favourites sections. The preview sits beside the form on wide screens and under it on phones.
+- **404 and errors:** left-aligned heading over a divider, one line of advice, then the actions. The global error screen keeps the wordmark.

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { AccountNav } from "@/components/account-nav";
 import { LogGameLink } from "@/components/log-game-link";
 import { NavLink } from "@/components/nav-link";
 import { SiteSearch } from "@/components/site-search";
+import { Wordmark } from "@/components/wordmark";
 
 export function SiteHeader() {
   return (
@@ -15,9 +15,7 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="page-width flex flex-wrap items-center gap-x-1 gap-y-2 py-2 md:flex-nowrap md:gap-x-4">
-        <Link href="/" className="mr-1 inline-flex min-h-11 items-center text-[1.0625rem] font-extrabold pointer-fine:min-h-9">
-          gamelog
-        </Link>
+        <Wordmark />
         <nav aria-label="Main" className="flex">
           <NavLink href="/games" label="Games" />
           <NavLink href="/activity" label="Activity" />

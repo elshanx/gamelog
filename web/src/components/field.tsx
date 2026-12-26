@@ -49,7 +49,7 @@ export function Field({ label, hint, error, invalid, describedBy, trailing, name
   const control = useControl({ name, label, hint, error, invalid, describedBy });
   return (
     <FieldShell id={control.id} name={name} label={label} hint={hint} error={error} trailing={trailing}>
-      <input {...input} {...control} className={`${fieldClass} min-h-12 ${INVALID} ${className}`} />
+      <input {...input} {...control} className={`${fieldClass} ${INVALID} ${className}`} />
     </FieldShell>
   );
 }

@@ -14,7 +14,7 @@ const fields = [
 export default function LoginPage({ searchParams }: { searchParams: AuthSearchParams }) {
   return (
     <div className="page-frame">
-      <Suspense fallback={<AuthSkeleton fields={["login", "password"]} />}>
+      <Suspense fallback={<AuthSkeleton fields={fields} />}>
         <AuthScreen
           searchParams={searchParams}
           title="Log in"

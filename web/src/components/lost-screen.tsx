@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
 
-type LostScreenProps = { mark: string; title: string; message: string; children: ReactNode };
+type LostScreenProps = { mark?: string; title: string; message: string; children: ReactNode };
 
 export function LostScreen({ mark, title, message, children }: LostScreenProps) {
   return (
-    <div className="page-frame grid justify-items-center gap-2 pt-20! text-center">
-      <p aria-hidden="true" className="text-mute tabular-nums">
-        {mark}
-      </p>
-      <h1 className="text-xl font-bold">{title}</h1>
-      <p className="max-w-[32rem] text-mute">{message}</p>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">{children}</div>
+    <div className="page-frame">
+      <div className="flex items-baseline justify-between gap-3 border-b border-rule pb-2">
+        <h1 className="text-xl font-bold">{title}</h1>
+        {mark && (
+          <p aria-hidden="true" className="text-mute tabular-nums">
+            {mark}
+          </p>
+        )}
+      </div>
+      <p className="mt-3 max-w-[60ch] text-mute">{message}</p>
+      <div className="mt-4 flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
