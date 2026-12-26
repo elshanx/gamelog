@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { FavouriteCovers } from "@/components/favourite-covers";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/lib/social";
+import { AccountForms } from "./account-forms";
 import { updateProfileAction } from "./actions";
+import { AvatarForm } from "./avatar-form";
 import { FavouritesLink } from "./favourites-link";
 import { SettingsForm } from "./settings-form";
 import { SettingsSkeleton } from "./settings-skeleton";
@@ -28,6 +30,8 @@ async function Settings() {
         )
       }
       aside={<FavouritesLink username={user.username} hasGames={hasGames} />}
+      photo={<AvatarForm user={user} />}
+      account={<AccountForms />}
     />
   );
 }

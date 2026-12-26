@@ -7,6 +7,16 @@ export function SettingsSkeleton() {
     <Loading>
       <SettingsGrid
         profile={
+          <>
+          <Section title="Photo">
+            <div className="flex gap-4">
+              <Bar className="size-18 rounded-full!" />
+              <div className="grow space-y-2">
+                <Bar className="h-11 pointer-fine:h-9" />
+                <Bar className="h-11 w-32 pointer-fine:h-9" />
+              </div>
+            </div>
+          </Section>
           <Section title="Profile">
             <div className="space-y-4">
               {["h-11 pointer-fine:h-9", "h-25.5"].map((height) => (
@@ -19,6 +29,7 @@ export function SettingsSkeleton() {
               <Bar className="h-11 sm:w-28 pointer-fine:h-9" />
             </div>
           </Section>
+          </>
         }
         preview={
           <Section title="Preview">

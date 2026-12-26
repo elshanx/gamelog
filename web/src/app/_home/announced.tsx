@@ -8,20 +8,18 @@ import { Section } from "@/components/section";
 import type { User } from "@/lib/api";
 import { formatRelease } from "@/lib/format";
 import { loadGameList, type GameListItem } from "@/lib/games";
-import { LOG_STATUSES, type LogStatus } from "@/lib/log";
+import type { LogStatus } from "@/lib/log";
 import { gameHref } from "@/lib/params";
 import { authHref } from "@/lib/return-path";
-import { getLibrary } from "@/lib/social";
+import { getStatuses } from "@/lib/social";
 import { WantButton } from "./want-button";
 
-async function loadStatuses(username: string): Promise<Map<string, LogStatus>> {
+async function loadStatuses(slugs: string[]): Promise<Partial<Record<string, LogStatus>>> {
   try {
-    const library = await getLibrary(username);
-    if (!library) return new Map();
-    return new Map(LOG_STATUSES.flatMap((status) => library[status].items.map((log) => [log.game.slug, status] as const)));
+    return await getStatuses(slugs);
   } catch (error) {
     unstable_rethrow(error);
-    return new Map();
+    return {};
   }
 }
 
@@ -42,16 +40,18 @@ function AnnouncedRow({ game, children }: { game: GameListItem; children: ReactN
 }
 
 export async function Announced({ user }: { user: User | null }) {
-  const [games, statuses] = await Promise.all([loadGameList("upcoming"), user ? loadStatuses(user.username) : null]);
+  const games = await loadGameList("upcoming");
+  const shown = games?.slice(0, user ? 6 : 10) ?? [];
+  const statuses = user ? await loadStatuses(shown.map((game) => game.slug)) : null;
   return (
     <Section title="Announced" href="/games?list=announced">
       {games === null && <LoadError what="announced games" />}
       {games?.length === 0 && <p className="py-4 text-mute">No games to show yet.</p>}
       <ul className={user ? "" : "grid gap-x-8 md:grid-cols-2"}>
-        {games?.slice(0, user ? 6 : 10).map((game) => (
+        {shown.map((game) => (
           <AnnouncedRow key={game.slug} game={game}>
             {statuses ? (
-              <WantButton slug={game.slug} name={game.name} status={statuses.get(game.slug)} />
+              <WantButton slug={game.slug} name={game.name} status={statuses[game.slug]} />
             ) : (
               <Link href={authHref("/login", "/")} aria-label={`Log in to want ${game.name}`} className={buttonClass("secondary")}>
                 Want

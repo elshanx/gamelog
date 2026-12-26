@@ -1,3 +1,4 @@
+import type { PasswordChangeInput, PasswordResetInput } from "@/lib/account";
 import type { LoginInput, SignupInput } from "@/lib/auth";
 import { isLogStatus, MAX_RATING } from "@/lib/log";
 import type { LogInput, ProfileInput } from "@/lib/social";
@@ -55,6 +56,32 @@ export function parseSignup(formData: FormData): Parsed<SignupInput> {
     lengthError("Email", email, MAX_EMAIL_LENGTH),
     lengthError("Password", password, MAX_PASSWORD_LENGTH),
   );
+}
+
+export function parseResetRequest(formData: FormData): Parsed<{ email: string }> {
+  const email = field(formData, "email").trim();
+  return parsed({ email }, lengthError("Email", email, MAX_EMAIL_LENGTH));
+}
+
+export function parsePasswordReset(formData: FormData): Parsed<PasswordResetInput> {
+  const token = field(formData, "token");
+  const password = field(formData, "password");
+  return parsed({ token, password }, lengthError("Password", password, MAX_PASSWORD_LENGTH));
+}
+
+export function parsePasswordChange(formData: FormData): Parsed<PasswordChangeInput> {
+  const currentPassword = field(formData, "currentPassword");
+  const newPassword = field(formData, "newPassword");
+  return parsed(
+    { currentPassword, newPassword },
+    lengthError("Current password", currentPassword, MAX_PASSWORD_LENGTH),
+    lengthError("New password", newPassword, MAX_PASSWORD_LENGTH),
+  );
+}
+
+export function parseDeleteAccount(formData: FormData): Parsed<string> {
+  const password = field(formData, "password");
+  return parsed(password, lengthError("Password", password, MAX_PASSWORD_LENGTH));
 }
 
 export function parseLogInput(formData: FormData): Parsed<LogInput> {

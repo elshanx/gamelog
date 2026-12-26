@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthScreen, type AuthSearchParams } from "@/components/auth-screen";
 import { AuthSkeleton } from "@/components/auth-skeleton";
+import { TextLink } from "@/components/text-link";
 import { loginAction } from "./actions";
 
 export const metadata: Metadata = { title: "Log in" };
@@ -24,6 +25,11 @@ export default function LoginPage({ searchParams }: { searchParams: AuthSearchPa
           fields={fields}
           submitLabel="Log in"
           pendingLabel="Logging in"
+          help={
+            <p>
+              Forgot your password? <TextLink href="/forgot-password">Reset it</TextLink>
+            </p>
+          }
         />
       </Suspense>
     </div>

@@ -70,6 +70,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/password-reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Always answers 202 for a well formed address, whether or not an account uses it. A link is sent at most once every 5 minutes per account and lasts one hour. */
+        post: operations["requestPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/password-reset/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sets a new password with a token from the reset email. The token works once. Ends every session. */
+        post: operations["resetPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -80,10 +114,97 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** @description Removes the account and everything the user created. */
+        delete: operations["deleteAccount"];
         options?: never;
         head?: never;
         patch: operations["updateProfile"];
+        trace?: never;
+    };
+    "/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Ends every other session and starts a new one for this request. */
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description JPEG, PNG or WebP up to 4 MiB and 25 megapixels. The server crops it to a square and stores a 256 pixel JPEG. */
+        put: operations["uploadAvatar"];
+        post?: never;
+        delete: operations["removeAvatar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/avatars/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getAvatar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The signed-in user's logged games by name, 48 to a page. */
+        get: operations["listMyGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/statuses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The log status of each listed game the signed-in user has logged. */
+        get: operations["listMyStatuses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/me/favourites": {
@@ -238,25 +359,6 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listUserLogs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/users/{username}/library": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                username: components["parameters"]["Username"];
-            };
-            cookie?: never;
-        };
-        /** @description Played logs are ordered by playedAt, the others by updatedAt, newest first. */
-        get: operations["getLibrary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -477,19 +579,33 @@ export interface components {
             items: components["schemas"]["Log"][];
             /**
              * Format: int64
-             * @description Count of all logs on the shelf, including any beyond the cap.
+             * @description Count of all logs on the shelf, across all pages.
              */
             total: number;
         };
-        Library: {
-            played: components["schemas"]["LibraryShelf"];
-            playing: components["schemas"]["LibraryShelf"];
-            backlog: components["schemas"]["LibraryShelf"];
-            /**
-             * Format: double
-             * @description Across all of the user's ratings, rounded to one decimal. Null without ratings.
-             */
-            averageRating: number | null;
+        PasswordResetRequest: {
+            email: string;
+        };
+        PasswordResetInput: {
+            token: string;
+            password: string;
+        };
+        PasswordChangeInput: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        DeleteAccountInput: {
+            password: string;
+        };
+        GamePage: {
+            games: components["schemas"]["GameSummary"][];
+            /** Format: int64 */
+            total: number;
+        };
+        LogStatuses: {
+            statuses: {
+                [key: string]: components["schemas"]["LogStatus"];
+            };
         };
         FavouritesInput: {
             /** @description Game slugs in display order. Replaces the whole list. */
@@ -680,6 +796,66 @@ export interface operations {
             500: components["responses"]["Error"];
         };
     };
+    requestPasswordReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_error or invalid_json */
+            400: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+            /** @description reset_unavailable */
+            503: components["responses"]["Error"];
+        };
+    };
+    resetPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordResetInput"];
+            };
+        };
+        responses: {
+            /** @description Password changed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_error */
+            400: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -700,6 +876,39 @@ export interface operations {
             };
             /** @description unauthenticated */
             401: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountInput"];
+            };
+        };
+        responses: {
+            /** @description Account removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_error or invalid_json */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description wrong_password */
+            403: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
             /** @description internal */
             500: components["responses"]["Error"];
         };
@@ -732,6 +941,185 @@ export interface operations {
             401: components["responses"]["Error"];
             /** @description body_too_large */
             413: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChangeInput"];
+            };
+        };
+        responses: {
+            /** @description Password changed. */
+            200: {
+                headers: {
+                    "Set-Cookie": components["headers"]["SessionCookie"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description validation_error or invalid_json */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description wrong_password */
+            403: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    uploadAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "image/jpeg": string;
+                "image/png": string;
+                "image/webp": string;
+            };
+        };
+        responses: {
+            /** @description The updated user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description invalid_image */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    removeAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The updated user. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    getAvatar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The avatar. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    listMyGames: {
+        parameters: {
+            query?: {
+                /** @description Part of the name. Accents can be left out. */
+                q?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of games. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GamePage"];
+                };
+            };
+            /** @description invalid_query or invalid_page */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    listMyStatuses: {
+        parameters: {
+            query: {
+                slug: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Statuses by slug. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogStatuses"];
+                };
+            };
+            /** @description invalid_query */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
             /** @description internal */
             500: components["responses"]["Error"];
         };
@@ -1045,32 +1433,6 @@ export interface operations {
             200: components["responses"]["LogPage"];
             /** @description invalid_status or invalid_cursor */
             400: components["responses"]["Error"];
-            /** @description not_found */
-            404: components["responses"]["Error"];
-            /** @description internal */
-            500: components["responses"]["Error"];
-        };
-    };
-    getLibrary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                username: components["parameters"]["Username"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The user's shelves. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Library"];
-                };
-            };
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */

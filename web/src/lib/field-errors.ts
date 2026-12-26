@@ -1,4 +1,4 @@
-const ALIASES: Record<string, string> = { displayName: "display ?name" };
+const ALIASES: Record<string, string> = { displayName: "display ?name", currentPassword: "current password", newPassword: "new password" };
 
 export function namedFields(message: string | null, names: string[]): string[] {
   if (!message) return [];

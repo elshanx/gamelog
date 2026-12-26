@@ -16,7 +16,9 @@ export type Profile = components["schemas"]["Profile"];
 
 export type GameStats = components["schemas"]["GameStats"];
 
-export type Library = components["schemas"]["Library"];
+export type GamePage = components["schemas"]["GamePage"];
+
+type LogStatuses = components["schemas"]["LogStatuses"]["statuses"];
 
 export type LibraryPage = components["schemas"]["LibraryShelf"];
 
@@ -84,8 +86,14 @@ export function getUserLogs(
 
 export const getProfile = cache((username: string): Promise<Profile | null> => orNull(api<Profile>(userPath(username))));
 
-export function getLibrary(username: string): Promise<Library | null> {
-  return orNull(api<Library>(`${userPath(username)}/library`));
+export function getMyGames(query = "", page = 1): Promise<GamePage> {
+  return api(withQuery("/v1/me/games", { q: query, page: page > 1 ? String(page) : undefined }));
+}
+
+export async function getStatuses(slugs: string[]): Promise<LogStatuses> {
+  if (slugs.length === 0) return {};
+  const query = new URLSearchParams(slugs.map((slug) => ["slug", slug]));
+  return (await api<components["schemas"]["LogStatuses"]>(`/v1/me/statuses?${query}`)).statuses;
 }
 
 export function saveLog(slug: string, input: LogInput): Promise<Log> {

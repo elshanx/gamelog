@@ -1,53 +1,42 @@
-import { useState } from "react";
-import { fieldClass } from "@/components/class-names";
-import { GameCover } from "@/components/game-cover";
-import { filterGames, MAX_FAVOURITES, type FavouriteGame } from "@/lib/favourites";
+import { buttonClass, fieldClass } from "@/components/class-names";
+import { MAX_FAVOURITES, type FavouriteGame } from "@/lib/favourites";
+import type { GamePage } from "@/lib/social";
+import { PickerList } from "./picker-list";
+import { useGameSearch } from "./use-game-search";
 
-type PickerProps = { games: FavouriteGame[]; picks: FavouriteGame[]; onToggle: (game: FavouriteGame) => void };
+type PickerProps = { games: GamePage; picks: FavouriteGame[]; onToggle: (game: FavouriteGame) => void };
 
-export function GamePicker({ games, picks, onToggle }: PickerProps) {
-  const [query, setQuery] = useState("");
-  if (games.length === 0) return <p className="py-3 text-mute">Log a game first, then pick it here.</p>;
-  const shown = filterGames(games, query);
+export function GamePicker({ games: firstPage, picks, onToggle }: PickerProps) {
+  const { games, total, query, pending, failed, search, more } = useGameSearch(firstPage);
+  if (firstPage.total === 0) return <p className="py-3 text-mute">Log a game first, then pick it here.</p>;
   const full = picks.length >= MAX_FAVOURITES;
   return (
     <>
       <label className="block">
-        <span className="sr-only">Filter your games</span>
+        <span className="sr-only">Search your games</span>
         <input
           type="search"
           className={fieldClass}
-          placeholder="Filter your games"
+          placeholder="Search your games"
+          maxLength={100}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => search(event.target.value)}
         />
       </label>
       <p role="status" className="text-sm text-mute">
         {full ? "Four chosen. Remove one to add another." : `${picks.length} of ${MAX_FAVOURITES} chosen.`}
+        {failed && " Search failed. Type again to retry."}
       </p>
-      <ul className="picker-list">
-        {shown.map((game) => {
-          const chosen = picks.some(({ slug }) => slug === game.slug);
-          return (
-            <li key={game.slug}>
-              <button
-                type="button"
-                className="picker-game"
-                aria-pressed={chosen}
-                aria-disabled={full && !chosen}
-                onClick={() => onToggle(game)}
-              >
-                <GameCover name={game.name} coverUrl={game.coverUrl} sizes="2rem" className="w-8 rounded-sm!" />
-                <span className="min-w-0 flex-1 truncate">{game.name}</span>
-                <span aria-hidden="true" className="text-sm font-bold">
-                  {chosen ? "Chosen" : "Add"}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-        {shown.length === 0 && <li className="py-3 text-mute">No game of yours matches that.</li>}
-      </ul>
+      <PickerList games={games} picks={picks} onToggle={onToggle}>
+        {games.length === 0 && !pending && <li className="py-3 text-mute">No game of yours matches that.</li>}
+        {games.length < total && (
+          <li className="py-2 text-center">
+            <button type="button" className={buttonClass("secondary")} aria-disabled={pending} onClick={() => !pending && more()}>
+              {pending ? "Loading" : "Show more"}
+            </button>
+          </li>
+        )}
+      </PickerList>
     </>
   );
 }

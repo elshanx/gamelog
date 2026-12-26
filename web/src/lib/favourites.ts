@@ -16,15 +16,3 @@ export function moveFavourite(picks: FavouriteGame[], index: number, delta: numb
   [next[index], next[target]] = [next[target], next[index]];
   return next;
 }
-
-const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
-
-export function filterGames(games: FavouriteGame[], query: string): FavouriteGame[] {
-  const needle = plain(query);
-  return needle ? games.filter(({ name }) => plain(name).includes(needle)) : games;
-}
-
-export function pickableGames(logs: { game: FavouriteGame }[]): FavouriteGame[] {
-  const bySlug = new Map(logs.map(({ game: { slug, name, coverUrl } }) => [slug, { slug, name, coverUrl }]));
-  return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-}

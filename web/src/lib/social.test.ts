@@ -2,7 +2,8 @@ import { ApiError } from "@/lib/api";
 import {
   getFeed,
   getGameLogs,
-  getLibrary,
+  getMyGames,
+  getStatuses,
   getProfile,
   getLibraryPage,
   getUserLogs,
@@ -141,12 +142,22 @@ describe("stale pages", () => {
 });
 
 describe("library", () => {
-  it("returns null for a missing user and throws other errors", async () => {
-    mockApi.mockRejectedValueOnce(new ApiError(404, "not_found", "missing"));
-    await expect(getLibrary("ghost")).resolves.toBeNull();
+  it("searches my games by name and page", async () => {
+    await getMyGames("zelda & link", 2);
 
-    mockApi.mockRejectedValueOnce(new ApiError(500, "internal", "boom"));
-    await expect(getLibrary("bob")).rejects.toThrow("boom");
+    expect(mockApi).toHaveBeenCalledWith("/v1/me/games?q=zelda+%26+link&page=2");
+  });
+
+  it("looks up the status of each listed game", async () => {
+    mockApi.mockResolvedValueOnce({ statuses: { "a&b": "played" } });
+
+    await expect(getStatuses(["a&b", "c"])).resolves.toEqual({ "a&b": "played" });
+    expect(mockApi).toHaveBeenCalledWith("/v1/me/statuses?slug=a%26b&slug=c");
+  });
+
+  it("asks for no statuses without games", async () => {
+    await expect(getStatuses([])).resolves.toEqual({});
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it("replaces the favourites in order", async () => {

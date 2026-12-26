@@ -16,9 +16,16 @@ import { charCount, MAX_BIO_LENGTH, MAX_DISPLAY_NAME_LENGTH } from "@/lib/valida
 import { CharCount } from "./char-count";
 import { SettingsGrid } from "./settings-grid";
 
-type SettingsFormProps = { action: FormAction; user: User; favourites: ReactNode; aside: ReactNode };
+type SettingsFormProps = {
+  action: FormAction;
+  user: User;
+  favourites: ReactNode;
+  aside: ReactNode;
+  photo: ReactNode;
+  account: ReactNode;
+};
 
-export function SettingsForm({ action, user, favourites, aside }: SettingsFormProps) {
+export function SettingsForm({ action, user, favourites, aside, photo, account }: SettingsFormProps) {
   const { form, state, error, formAction, keptValue } = useFormAction(action);
   const [name, setName] = useState(() => keptValue("displayName", user.displayName));
   const [bio, setBio] = useState(() => keptValue("bio", user.bio));
@@ -35,7 +42,9 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
   return (
     <SettingsGrid
       profile={
-        <Section title="Profile">
+        <>
+          {photo}
+          <Section title="Profile">
           <form ref={form} action={formAction} className="grid grid-cols-1 gap-4">
             <Field label="Display name" name="displayName" dir="auto" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="nickname" {...fieldState("displayName", name, MAX_DISPLAY_NAME_LENGTH)} />
             <TextAreaField label="Bio" name="bio" dir="auto" value={bio} onChange={(event) => setBio(event.target.value)} rows={4} {...fieldState("bio", bio, MAX_BIO_LENGTH)} />
@@ -54,7 +63,8 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
               )}
             </p>
           </form>
-        </Section>
+          </Section>
+        </>
       }
       preview={
         <Section title="Preview">
@@ -65,6 +75,7 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
         </Section>
       }
       favourites={aside}
+      account={account}
     />
   );
 }

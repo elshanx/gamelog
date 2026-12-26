@@ -1,12 +1,11 @@
 import { FavouriteCovers } from "@/components/favourite-covers";
-import type { FavouriteGame } from "@/lib/favourites";
-import type { Profile } from "@/lib/social";
+import type { GamePage, Profile } from "@/lib/social";
 import { FavouritesEditor } from "./favourites-editor";
 
-type FavouritesProps = { games: Profile["favourites"]; own: boolean; pickable: FavouriteGame[] };
+type FavouritesProps = { games: Profile["favourites"]; own: boolean; pickable: GamePage };
 
 export function Favourites({ games, own, pickable }: FavouritesProps) {
-  const editable = own && (pickable.length > 0 || games.length > 0);
+  const editable = own && (pickable.total > 0 || games.length > 0);
   if (games.length === 0 && !editable) return null;
   const saved = games.map(({ slug, name, coverUrl }) => ({ slug, name, coverUrl }));
   return (

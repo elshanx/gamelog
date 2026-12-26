@@ -1,7 +1,7 @@
-import type { AuthField } from "@/components/auth-form";
+import type { FormFieldSpec } from "@/components/fields-form";
 import { Bar, Loading } from "@/components/skeleton";
 
-export function AuthSkeleton({ fields }: { fields: AuthField[] }) {
+export function AuthSkeleton({ fields }: { fields: FormFieldSpec[] }) {
   return (
     <Loading>
       <div className="mx-auto grid max-w-96 gap-5">

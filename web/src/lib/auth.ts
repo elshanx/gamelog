@@ -5,7 +5,7 @@ import { api, apiWithHeaders, getCurrentUser, type User } from "@/lib/api";
 import type { components } from "@/lib/api-types.gen";
 import { returnPath } from "@/lib/return-path";
 
-const SESSION_COOKIE = "session";
+export const SESSION_COOKIE = "session";
 
 export type SignupInput = components["schemas"]["SignupInput"];
 
@@ -26,7 +26,7 @@ export function parseSessionCookie(setCookies: string[]): SessionCookie | null {
   return { value, maxAge: Number.isFinite(maxAge) ? maxAge : undefined };
 }
 
-async function startSession(headers: Headers): Promise<void> {
+export async function startSession(headers: Headers): Promise<void> {
   const session = parseSessionCookie(headers.getSetCookie());
   if (!session) throw new Error("API response is missing the session cookie");
 

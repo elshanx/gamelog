@@ -1,11 +1,11 @@
 import { buttonClass } from "@/components/class-names";
 import { FormError } from "@/components/form-error";
-import type { FavouriteGame } from "@/lib/favourites";
+import type { GamePage } from "@/lib/social";
 import { FavouriteSlots } from "./favourite-slots";
 import { GamePicker } from "./game-picker";
 import type { FavouritesDraft } from "./use-favourites-draft";
 
-type FavouritesDialogProps = { games: FavouriteGame[]; draft: FavouritesDraft; onClose: () => void };
+type FavouritesDialogProps = { games: GamePage; draft: FavouritesDraft; onClose: () => void };
 
 const showAsModal = (dialog: HTMLDialogElement | null) => {
   if (!dialog || dialog.open) return;

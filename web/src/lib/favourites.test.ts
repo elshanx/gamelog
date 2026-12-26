@@ -1,4 +1,4 @@
-import { filterGames, moveFavourite, pickableGames, toggleFavourite, type FavouriteGame } from "@/lib/favourites";
+import { moveFavourite, toggleFavourite, type FavouriteGame } from "@/lib/favourites";
 
 const game = (slug: string, name = slug): FavouriteGame => ({ slug, name, coverUrl: "" });
 
@@ -31,25 +31,5 @@ describe("moveFavourite", () => {
     [3, 1],
   ])("stays put past the end (%i, %i)", (index, delta) => {
     expect(moveFavourite(four, index, delta)).toBe(four);
-  });
-});
-
-describe("filterGames", () => {
-  const games = [game("pokemon", "Pokémon Red"), game("hades", "Hades")];
-
-  it("ignores case and accents", () => {
-    expect(slugs(filterGames(games, " POKEMON "))).toEqual(["pokemon"]);
-  });
-
-  it("returns everything for an empty filter", () => {
-    expect(filterGames(games, "  ")).toBe(games);
-  });
-});
-
-describe("pickableGames", () => {
-  it("lists each logged game once, by name", () => {
-    const logs = [{ game: game("b", "Braid") }, { game: game("a", "Abzu") }, { game: game("b", "Braid") }];
-
-    expect(slugs(pickableGames(logs))).toEqual(["a", "b"]);
   });
 });

@@ -3,9 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TabBar } from "@/components/tab-bar";
 import { getCurrentUser } from "@/lib/api";
-import { pickableGames } from "@/lib/favourites";
 import { LOG_STATUSES, STATUS_LABEL } from "@/lib/log";
-import { getLibrary, getProfile, type Profile } from "@/lib/social";
+import { getMyGames, getProfile, type Profile } from "@/lib/social";
 import { DiaryView } from "./diary-view";
 import { Favourites } from "./favourites";
 import { LibraryView } from "./library-view";
@@ -18,11 +17,6 @@ type Props = { params: Promise<{ username: string }>; searchParams: Promise<Prof
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const profile = await getProfile((await params).username);
   return profile ? profileMetadata(profile) : { title: "Page not found" };
-}
-
-async function loadPickable(username: string) {
-  const library = await getLibrary(username);
-  return library ? pickableGames(LOG_STATUSES.flatMap((status) => library[status].items)) : [];
 }
 
 function profileTabs({ user, playedCount, playingCount, backlogCount }: Profile, current: ProfileView["tab"]) {
@@ -45,7 +39,7 @@ async function ProfileScreen({ params, searchParams }: Props) {
   const { user, favourites } = profile;
   const own = viewer?.id === user.id;
   const view = parseView(query);
-  const pickable = own ? await loadPickable(user.username) : [];
+  const pickable = own ? await getMyGames() : { games: [], total: 0 };
   return (
     <div className="page-width pb-12">
       <ProfileHeader profile={profile} viewerId={viewer?.id}>

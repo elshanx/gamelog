@@ -5,6 +5,7 @@ const BUTTON_VARIANTS = {
   primary: "bg-accent px-4 text-deep hover:brightness-110",
   secondary: "bg-panel px-4 text-ink ring-1 ring-rule ring-inset hover:bg-tint",
   quiet: "px-3 text-ink hover:bg-tint",
+  danger: "bg-panel px-4 text-danger ring-1 ring-danger/50 ring-inset hover:bg-danger/12",
   nav: "px-2 text-mute hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink",
 };
 

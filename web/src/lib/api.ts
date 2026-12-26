@@ -30,7 +30,7 @@ export async function apiWithHeaders<T>(
   const session = (await cookies()).get("session");
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
-  if (init.body !== undefined) headers.set("Content-Type", "application/json");
+  if (init.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (session) headers.set("Cookie", `session=${session.value}`);
 
   const response = await fetch(`${baseUrl}${path}`, {
@@ -48,7 +48,7 @@ export async function apiWithHeaders<T>(
     );
   }
 
-  const data = response.status === 204 ? (undefined as T) : ((await response.json()) as T);
+  const data = response.status === 202 || response.status === 204 ? (undefined as T) : ((await response.json()) as T);
   return { data, headers: response.headers };
 }
 
