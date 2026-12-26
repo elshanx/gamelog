@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/class-names";
 import { LogRows } from "@/components/log-list";
 import type { LogStatus } from "@/lib/log";
 import { getUserLogs } from "@/lib/social";
-import { groupByDay } from "@/lib/stage";
+import { groupByDay } from "@/lib/feed";
 import { diaryHref } from "./profile-info";
 import { StatusTabs } from "./status-tabs";
 
@@ -27,7 +27,7 @@ export async function DiaryView({ username, status, cursor, canLike }: DiaryView
       {days.map(({ day, logs }, index) => (
         <div key={logs[0].id} className="mt-9">
           <h2 className="font-bold text-soft">{day}</h2>
-          <LogRows logs={logs} showUser={false} showGame canLike={canLike} eagerFirst={index === 0} compact />
+          <LogRows logs={logs} showUser={false} canLike={canLike} eagerFirst={index === 0} />
         </div>
       ))}
       {items.length === 0 && <p className="mt-9 text-mute">{cursor ? "No older logs." : EMPTY[status ?? "all"]}</p>}

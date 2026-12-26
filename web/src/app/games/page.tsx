@@ -1,41 +1,59 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SearchForm } from "@/components/search-form";
+import { TileSkeleton } from "@/components/row-skeletons";
+import { getCurrentUser } from "@/lib/api";
 import { truncate } from "@/lib/format";
-import { firstParam } from "@/lib/params";
+import { firstParam, withQuery } from "@/lib/params";
+import { BROWSE, parseBrowse } from "./browse";
+import { Listing } from "./listing";
 import { parseQuery } from "./query";
 import { Results } from "./results";
-import { SearchSkeleton } from "./search-skeleton";
+import { Tabs } from "./tabs";
 
-type SearchParams = Promise<{ q?: string | string[] }>;
+type SearchParams = Promise<{ q?: string | string[]; list?: string | string[] }>;
 
 type Props = { searchParams: SearchParams };
 
-const rawQuery = async (searchParams: SearchParams) => firstParam((await searchParams).q);
-
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const query = parseQuery(await rawQuery(searchParams));
-  return { title: query.kind === "ok" ? `Search: ${truncate(query.text, 40)}` : "Search games" };
+async function readParams(searchParams: SearchParams) {
+  const { q, list } = await searchParams;
+  return { query: parseQuery(firstParam(q)), tab: parseBrowse(firstParam(list)) };
 }
 
-async function Search({ searchParams }: Props) {
-  const raw = await rawQuery(searchParams);
-  return <SearchForm key={raw} id="games-q" tone="page" defaultValue={raw} autoFocus={parseQuery(raw).kind === "blank"} />;
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { query, tab } = await readParams(searchParams);
+  return { title: query.kind === "ok" ? `Search: ${truncate(query.text, 40)}` : BROWSE[tab].title };
+}
+
+async function Games({ searchParams }: Props) {
+  const [{ query, tab }, user] = await Promise.all([readParams(searchParams), getCurrentUser()]);
+  const signedIn = user !== null;
+  if (query.kind === "blank") {
+    return (
+      <>
+        <Tabs current={tab} />
+        <Suspense key={tab} fallback={<TileSkeleton />}>
+          <Listing tab={tab} viewer={{ signedIn, returnTo: BROWSE[tab].href }} />
+        </Suspense>
+      </>
+    );
+  }
+  const returnTo = query.kind === "ok" ? withQuery("/games", { q: query.text }) : "/games";
+  return (
+    <>
+      <Tabs current={null} />
+      <Suspense key={returnTo} fallback={<TileSkeleton />}>
+        <Results query={query} viewer={{ signedIn, returnTo }} />
+      </Suspense>
+    </>
+  );
 }
 
 export default function GamesPage({ searchParams }: Props) {
   return (
-    <div className="find">
-      <div className="page-width">
-        <div className="relative z-10 w-full max-w-2xl space-y-4">
-          <h1 className="display text-3xl sm:text-4xl">Search games</h1>
-          <Suspense fallback={<SearchForm id="games-q" tone="page" />}>
-            <Search searchParams={searchParams} />
-          </Suspense>
-        </div>
-      </div>
-      <Suspense fallback={<SearchSkeleton />}>
-        <Results searchParams={searchParams} />
+    <div className="page-width pb-10">
+      <h1 className="sr-only">Games</h1>
+      <Suspense fallback={<TileSkeleton />}>
+        <Games searchParams={searchParams} />
       </Suspense>
     </div>
   );

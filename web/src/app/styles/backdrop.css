@@ -116,12 +116,6 @@
     .backdrop {
       position: absolute;
     }
-
-    .hero-body:has([aria-expanded="true"]) {
-      padding: 1rem;
-      border-radius: var(--radius-panel);
-      background: color-mix(in oklab, var(--deep) 88%, transparent);
-    }
   }
 
   @media (width <= 760px) {

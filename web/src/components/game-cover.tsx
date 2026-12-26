@@ -10,10 +10,10 @@ type GameCoverProps = {
 };
 
 export function GameCover({ name, coverUrl, sizes, className, alt = "", eager }: GameCoverProps) {
-  const frame = `aspect-[264/374] rounded-cover shadow-[0_14px_26px_-14px_#000] ${className}`;
+  const frame = `aspect-[3/4] rounded-cover bg-panel ${className}`;
   if (!coverUrl) {
     return (
-      <span aria-hidden="true" className={`display flex items-center justify-center bg-panel text-3xl text-mute ${frame}`}>
+      <span aria-hidden="true" className={`flex items-center justify-center text-2xl font-bold text-mute ${frame}`}>
         {name.charAt(0)}
       </span>
     );

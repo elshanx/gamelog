@@ -1,53 +1,57 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
+import Link from "next/link";
 import { Suspense } from "react";
-import { getCurrentUser, type User } from "@/lib/api";
-import { firstParam } from "@/lib/params";
-import { getFeed, getSpotlight, getUserLogs } from "@/lib/social";
-import { seeAllLinks, stageEntries } from "@/lib/stage";
-import { Feed } from "./_home/feed";
-import { Stage } from "./_home/stage";
-import { StageSkeleton } from "./_home/stage-skeleton";
-import { Welcome } from "./_home/welcome";
+import { RowSkeleton, TileSkeleton } from "@/components/row-skeletons";
+import { getCurrentUser } from "@/lib/api";
+import { Announced } from "./_home/announced";
+import { Friends } from "./_home/friends";
+import { GameRow } from "./_home/game-row";
 
-type SearchParams = Promise<{ cursor?: string | string[] }>;
+export const metadata: Metadata = { title: { absolute: "gamelog · track the games you play" } };
 
-export const metadata: Metadata = { title: "gamelog · your friends’ game diary" };
-
-async function Diary({ user, cursor }: { user: User; cursor: string | undefined }) {
-  await connection();
-  const [spotlight, feed, playing, backlog, olderPage] = await Promise.all([
-    getSpotlight(),
-    getFeed(),
-    getUserLogs(user.username, { status: "playing" }),
-    getUserLogs(user.username, { status: "backlog" }),
-    cursor ? getFeed(cursor) : null,
-  ]);
-  const now = new Date();
-  const lanes = {
-    friends: stageEntries(spotlight.items, { now, own: false }),
-    playing: stageEntries(playing.items, { now, own: true, friendLogs: feed.items }),
-    backlog: stageEntries(backlog.items, { now, own: true, friendLogs: feed.items }),
-  };
-  const hasLatest = feed.items.length > 0;
-  const seeAll = seeAllLinks(user.username, { playing: playing.nextCursor, backlog: backlog.nextCursor });
+async function GuestLine() {
+  if (await getCurrentUser()) return null;
   return (
-    <>
-      <Stage lanes={lanes} hasLatest={hasLatest} seeAll={seeAll} />
-      {hasLatest && <Feed page={olderPage ?? feed} now={now} older={cursor !== undefined} />}
-    </>
+    <p className="pt-4 text-soft">
+      Log the games you play, rate them and see what friends play.{" "}
+      <Link href="/signup" className="link inline-flex min-h-11 items-center font-semibold pointer-fine:min-h-0">
+        Sign up
+      </Link>
+    </p>
   );
 }
 
-async function Content({ searchParams }: { searchParams: SearchParams }) {
-  const [user, { cursor }] = await Promise.all([getCurrentUser(), searchParams]);
-  return user ? <Diary user={user} cursor={firstParam(cursor) || undefined} /> : <Welcome />;
+async function Lower() {
+  const user = await getCurrentUser();
+  if (!user) return <Announced user={null} />;
+  return (
+    <div className="grid gap-x-8 lg:grid-cols-[3fr_2fr]">
+      <Suspense fallback={<RowSkeleton />}>
+        <Friends />
+      </Suspense>
+      <Suspense fallback={<RowSkeleton />}>
+        <Announced user={user} />
+      </Suspense>
+    </div>
+  );
 }
 
-export default function Home({ searchParams }: { searchParams: SearchParams }) {
+export default function Home() {
   return (
-    <Suspense fallback={<StageSkeleton />}>
-      <Content searchParams={searchParams} />
-    </Suspense>
+    <div className="page-width pb-10">
+      <h1 className="sr-only">Games and friends activity</h1>
+      <Suspense fallback={null}>
+        <GuestLine />
+      </Suspense>
+      <Suspense fallback={<TileSkeleton />}>
+        <GameRow list="popular" title="Popular now" href="/games" />
+      </Suspense>
+      <Suspense fallback={<TileSkeleton />}>
+        <GameRow list="new" title="New releases" href="/games?list=new" showDate />
+      </Suspense>
+      <Suspense fallback={<RowSkeleton />}>
+        <Lower />
+      </Suspense>
+    </div>
   );
 }

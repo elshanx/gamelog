@@ -22,7 +22,7 @@ export function ClampedText({ text, clamp, openClass = "", moreLabel = "Read all
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="link inline-flex min-h-11 cursor-pointer items-center text-base font-semibold"
+          className="link inline-flex min-h-11 cursor-pointer items-center font-semibold pointer-fine:min-h-7"
         >
           {open ? "Show less" : moreLabel}
         </button>

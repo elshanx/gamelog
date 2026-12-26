@@ -12,18 +12,14 @@ type GgButtonProps = {
   returnTo?: string;
 };
 
-const PILL = "inline-flex min-h-11 items-center gap-2 rounded-full px-5 tabular-nums";
+const PILL = "inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-field px-2 text-xs tabular-nums pointer-fine:min-h-7";
 
 function GgMark({ count }: { count: number }) {
   return (
-    <>
-      <span aria-hidden="true" className="display text-[1.0625rem] italic">
-        GG
-      </span>
-      <span aria-hidden="true" className="min-w-[2ch] text-left font-semibold">
-        {count}
-      </span>
-    </>
+    <span aria-hidden="true">
+      <span className="font-bold">GG</span>
+      {count > 0 && ` ${count}`}
+    </span>
   );
 }
 
@@ -38,7 +34,7 @@ function GgToggle({ count, liked, name }: Pick<GgButtonProps, "count" | "liked" 
       aria-disabled={pending}
       aria-label={`GG ${name}’s log, ${shown} so far`}
       onClick={(event) => pending && event.preventDefault()}
-      className={`${PILL} cursor-pointer bg-panel/92 text-ink ring-1 ring-rule transition-transform duration-150 ease-snap ring-inset active:scale-97 aria-pressed:bg-accent aria-pressed:text-deep`}
+      className={`${PILL} cursor-pointer text-ink ring-1 ring-rule ring-inset aria-pressed:text-accent aria-pressed:ring-accent`}
     >
       <GgMark count={shown} />
     </button>
@@ -47,8 +43,9 @@ function GgToggle({ count, liked, name }: Pick<GgButtonProps, "count" | "liked" 
 
 export function GgButton({ logId, count, liked, canGive, name, returnTo }: GgButtonProps) {
   if (!canGive) {
+    if (count === 0) return null;
     return (
-      <p className={`${PILL} px-0 text-mute`}>
+      <p className={`${PILL} justify-start px-0 text-mute`}>
         <GgMark count={count} />
         <span className="sr-only">{count} GG</span>
       </p>

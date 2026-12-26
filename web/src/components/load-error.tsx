@@ -3,22 +3,23 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { buttonClass } from "@/components/class-names";
-import { SearchNotice } from "./search-notice";
 
-export function SearchUnavailable() {
+export function LoadError({ what }: { what: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
-    <SearchNotice title="Search is unavailable">
-      <p role="alert">The game database did not answer. Your search is still in the box.</p>
+    <div className="flex flex-wrap items-center gap-3 py-4">
+      <p role="alert" className="text-mute">
+        Could not load {what}.
+      </p>
       <button
         type="button"
-        className={buttonClass("primary")}
         aria-disabled={pending}
         onClick={() => !pending && startTransition(() => router.refresh())}
+        className={buttonClass("secondary")}
       >
         {pending ? "Trying again" : "Try again"}
       </button>
-    </SearchNotice>
+    </div>
   );
 }

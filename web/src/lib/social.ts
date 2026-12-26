@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { api, ApiError, orNull, type User } from "@/lib/api";
 import type { components } from "@/lib/api-types.gen";
@@ -50,8 +51,13 @@ export function getFeed(cursor?: string): Promise<LogPage> {
   return getLogPage("/v1/feed", { cursor });
 }
 
-export function getSpotlight(): Promise<components["schemas"]["LogSpotlight"]> {
-  return api("/v1/feed/spotlight");
+export async function loadFeed(cursor?: string): Promise<LogPage | null> {
+  try {
+    return await getFeed(cursor);
+  } catch (error) {
+    unstable_rethrow(error);
+    return null;
+  }
 }
 
 export function getGameLogs(slug: string, cursor?: string): Promise<LogPage> {

@@ -5,7 +5,7 @@ import { DateText } from "@/components/date-text";
 import { GgButton } from "@/components/gg-button";
 import { Hearts } from "@/components/hearts";
 import type { Log } from "@/lib/social";
-import { STATUS_VERB } from "@/lib/stage";
+import { STATUS_VERB } from "@/lib/feed";
 
 export function Review({ log, viewerId }: { log: Log; viewerId: number | undefined }) {
   const { id, status, rating, review, createdAt, likeCount, likedByViewer, user, game } = log;
