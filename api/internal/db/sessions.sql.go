@@ -13,7 +13,7 @@ import (
 const createSession = `-- name: CreateSession :execrows
 insert into sessions (token_hash, user_id, expires_at)
 select $1, id, $2 from users
-where id = $3 and password_hash = $4
+where id = $3 and password_hash = $4 and suspended_at is null
 for share
 `
 
@@ -65,9 +65,9 @@ func (q *Queries) DeleteUserSessions(ctx context.Context, userID int64) error {
 }
 
 const getUserBySessionTokenHash = `-- name: GetUserBySessionTokenHash :one
-select u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at from sessions s
+select u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at, u.is_admin, u.suspended_at from sessions s
 join users u on u.id = s.user_id
-where s.token_hash = $1 and s.expires_at > now()
+where s.token_hash = $1 and s.expires_at > now() and u.suspended_at is null
 `
 
 func (q *Queries) GetUserBySessionTokenHash(ctx context.Context, tokenHash []byte) (User, error) {
@@ -82,6 +82,8 @@ func (q *Queries) GetUserBySessionTokenHash(ctx context.Context, tokenHash []byt
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
+		&i.IsAdmin,
+		&i.SuspendedAt,
 	)
 	return i, err
 }

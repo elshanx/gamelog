@@ -19,7 +19,9 @@ func (q *Queries) DeleteAvatar(ctx context.Context, userID int64) error {
 }
 
 const getAvatar = `-- name: GetAvatar :one
-select image from user_avatars where key = $1
+select a.image from user_avatars a
+join users u on u.id = a.user_id
+where a.key = $1 and u.suspended_at is null
 `
 
 func (q *Queries) GetAvatar(ctx context.Context, key string) ([]byte, error) {
@@ -48,7 +50,7 @@ func (q *Queries) SaveAvatar(ctx context.Context, arg SaveAvatarParams) error {
 
 const setAvatarURL = `-- name: SetAvatarURL :one
 update users set avatar_url = $2 where id = $1
-returning id, username, email, password_hash, display_name, bio, avatar_url, created_at
+returning id, username, email, password_hash, display_name, bio, avatar_url, created_at, is_admin, suspended_at
 `
 
 type SetAvatarURLParams struct {
@@ -68,6 +70,8 @@ func (q *Queries) SetAvatarURL(ctx context.Context, arg SetAvatarURLParams) (Use
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
+		&i.IsAdmin,
+		&i.SuspendedAt,
 	)
 	return i, err
 }

@@ -64,15 +64,30 @@ func (q *Queries) DeleteLogLike(ctx context.Context, arg DeleteLogLikeParams) er
 	return err
 }
 
-const getLogOwner = `-- name: GetLogOwner :one
-select user_id from logs where id = $1
+const getLogTarget = `-- name: GetLogTarget :one
+select l.user_id, l.review, l.review_hidden_at, u.suspended_at
+from logs l
+join users u on u.id = l.user_id
+where l.id = $1
 `
 
-func (q *Queries) GetLogOwner(ctx context.Context, id int64) (int64, error) {
-	row := q.db.QueryRow(ctx, getLogOwner, id)
-	var user_id int64
-	err := row.Scan(&user_id)
-	return user_id, err
+type GetLogTargetRow struct {
+	UserID         int64
+	Review         string
+	ReviewHiddenAt pgtype.Timestamptz
+	SuspendedAt    pgtype.Timestamptz
+}
+
+func (q *Queries) GetLogTarget(ctx context.Context, id int64) (GetLogTargetRow, error) {
+	row := q.db.QueryRow(ctx, getLogTarget, id)
+	var i GetLogTargetRow
+	err := row.Scan(
+		&i.UserID,
+		&i.Review,
+		&i.ReviewHiddenAt,
+		&i.SuspendedAt,
+	)
+	return i, err
 }
 
 const listLogStatuses = `-- name: ListLogStatuses :many
@@ -177,14 +192,19 @@ func (q *Queries) ListLoggedGames(ctx context.Context, arg ListLoggedGamesParams
 
 const listLogs = `-- name: ListLogs :many
 select
-    l.id, l.user_id, l.game_id, l.status, l.rating, l.review, l.created_at, l.updated_at, l.played_at,
-    u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at,
+    l.id, l.user_id, l.game_id, l.status, l.rating, l.review, l.created_at, l.updated_at, l.played_at, l.review_hidden_at,
+    u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at, u.is_admin, u.suspended_at,
     g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.release_precision,
-    (select count(*) from log_likes ll where ll.log_id = l.id) as like_count,
+    (
+        select count(*) from log_likes ll
+        join users liker on liker.id = ll.user_id
+        where ll.log_id = l.id and liker.suspended_at is null
+    ) as like_count,
     exists (
         select 1 from log_likes ll
         where ll.log_id = l.id and ll.user_id = $1
-    ) as liked_by_viewer
+    ) as liked_by_viewer,
+    coalesce(l.user_id = $1, false)::boolean as own
 from logs l
 join users u on u.id = l.user_id
 join games g on g.id = l.game_id
@@ -196,7 +216,11 @@ where ($3::bigint is null or l.user_id = $3)
   and ($6::text is null or l.status = $6)
   and ($2::bigint is null or f.follower_id is not null)
   and ($7::smallint is null or l.rating = $7)
-  and (not $8::boolean or l.rating is not null or l.review <> '')
+  and (not $8::boolean or l.rating is not null
+      or (l.review <> '' and (l.review_hidden_at is null or l.user_id = $1)))
+  and u.suspended_at is null
+  and not exists (select 1 from blocks b where b.blocker_id = $1 and b.blocked_id = l.user_id)
+  and not exists (select 1 from blocks b where b.blocker_id = l.user_id and b.blocked_id = $1)
   and (
       $9::timestamptz is null
       or (l.updated_at, l.id) < ($9::timestamptz, $10::bigint)
@@ -234,6 +258,7 @@ type ListLogsRow struct {
 	Game          Game
 	LikeCount     int64
 	LikedByViewer bool
+	Own           bool
 }
 
 func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsRow, error) {
@@ -270,6 +295,7 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 			&i.Log.CreatedAt,
 			&i.Log.UpdatedAt,
 			&i.Log.PlayedAt,
+			&i.Log.ReviewHiddenAt,
 			&i.User.ID,
 			&i.User.Username,
 			&i.User.Email,
@@ -278,6 +304,8 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 			&i.User.Bio,
 			&i.User.AvatarUrl,
 			&i.User.CreatedAt,
+			&i.User.IsAdmin,
+			&i.User.SuspendedAt,
 			&i.Game.ID,
 			&i.Game.Slug,
 			&i.Game.Name,
@@ -292,6 +320,7 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 			&i.Game.ReleasePrecision,
 			&i.LikeCount,
 			&i.LikedByViewer,
+			&i.Own,
 		); err != nil {
 			return nil, err
 		}
@@ -304,10 +333,11 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 }
 
 const listRatingCounts = `-- name: ListRatingCounts :many
-select rating, count(*) as log_count
-from logs
-where game_id = $1
-group by rating
+select l.rating, count(*) as log_count
+from logs l
+join users u on u.id = l.user_id and u.suspended_at is null
+where l.game_id = $1
+group by l.rating
 `
 
 type ListRatingCountsRow struct {
@@ -338,6 +368,7 @@ func (q *Queries) ListRatingCounts(ctx context.Context, gameID int64) ([]ListRat
 const listSpotlightLogIDs = `-- name: ListSpotlightLogIDs :many
 select recent.id
 from follows f
+join users u on u.id = f.followee_id and u.suspended_at is null
 cross join lateral (
     select l.id, l.updated_at from logs l
     where l.user_id = f.followee_id

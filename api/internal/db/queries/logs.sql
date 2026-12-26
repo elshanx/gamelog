@@ -14,12 +14,16 @@ delete from logs l
 using games g
 where g.id = l.game_id and g.slug = $1 and l.user_id = $2;
 
--- name: GetLogOwner :one
-select user_id from logs where id = $1;
+-- name: GetLogTarget :one
+select l.user_id, l.review, l.review_hidden_at, u.suspended_at
+from logs l
+join users u on u.id = l.user_id
+where l.id = $1;
 
 -- name: ListSpotlightLogIDs :many
 select recent.id
 from follows f
+join users u on u.id = f.followee_id and u.suspended_at is null
 cross join lateral (
     select l.id, l.updated_at from logs l
     where l.user_id = f.followee_id
@@ -35,11 +39,16 @@ select
     sqlc.embed(l),
     sqlc.embed(u),
     sqlc.embed(g),
-    (select count(*) from log_likes ll where ll.log_id = l.id) as like_count,
+    (
+        select count(*) from log_likes ll
+        join users liker on liker.id = ll.user_id
+        where ll.log_id = l.id and liker.suspended_at is null
+    ) as like_count,
     exists (
         select 1 from log_likes ll
         where ll.log_id = l.id and ll.user_id = sqlc.narg('viewer_id')
-    ) as liked_by_viewer
+    ) as liked_by_viewer,
+    coalesce(l.user_id = sqlc.narg('viewer_id'), false)::boolean as own
 from logs l
 join users u on u.id = l.user_id
 join games g on g.id = l.game_id
@@ -51,7 +60,11 @@ where (sqlc.narg('user_id')::bigint is null or l.user_id = sqlc.narg('user_id'))
   and (sqlc.narg('status')::text is null or l.status = sqlc.narg('status'))
   and (sqlc.narg('followed_by')::bigint is null or f.follower_id is not null)
   and (sqlc.narg('rating')::smallint is null or l.rating = sqlc.narg('rating'))
-  and (not @reviewed_only::boolean or l.rating is not null or l.review <> '')
+  and (not @reviewed_only::boolean or l.rating is not null
+      or (l.review <> '' and (l.review_hidden_at is null or l.user_id = sqlc.narg('viewer_id'))))
+  and u.suspended_at is null
+  and not exists (select 1 from blocks b where b.blocker_id = sqlc.narg('viewer_id') and b.blocked_id = l.user_id)
+  and not exists (select 1 from blocks b where b.blocker_id = l.user_id and b.blocked_id = sqlc.narg('viewer_id'))
   and (
       sqlc.narg('cursor_updated_at')::timestamptz is null
       or (l.updated_at, l.id) < (sqlc.narg('cursor_updated_at')::timestamptz, sqlc.narg('cursor_id')::bigint)
@@ -66,10 +79,11 @@ order by
 limit @page_size offset @page_offset;
 
 -- name: ListRatingCounts :many
-select rating, count(*) as log_count
-from logs
-where game_id = $1
-group by rating;
+select l.rating, count(*) as log_count
+from logs l
+join users u on u.id = l.user_id and u.suspended_at is null
+where l.game_id = $1
+group by l.rating;
 
 -- name: CountShelf :one
 select count(*) from logs

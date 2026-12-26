@@ -66,7 +66,7 @@ func (s *Server) handleGameLogs(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleUserLogs(w http.ResponseWriter, r *http.Request) {
-	user, ok := s.findUser(w, r)
+	user, ok := s.findVisibleUser(w, r)
 	if !ok {
 		return
 	}

@@ -405,6 +405,115 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/{username}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Hides the two players' logs and profiles from each other while either is signed in, removes follows both ways and stops new follows and GGs. Public pages stay visible to signed-out visitors. */
+        put: operations["blockUser"];
+        post?: never;
+        delete: operations["unblockUser"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBlockedUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{username}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One open report per reporter and profile. Attempts are throttled per reporter. */
+        post: operations["reportUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/logs/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description One open report per reporter and review. Attempts are throttled per reporter. */
+        post: operations["reportReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Admins only. Everyone else gets not_found. */
+        get: operations["listReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Admins only. Applies the actions, then closes every open report on the same review or profile. An empty list dismisses the report. */
+        post: operations["resolveReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/feed": {
         parameters: {
             query?: never;
@@ -535,6 +644,8 @@ export interface components {
             /** Format: int16 */
             rating: number | null;
             review: string;
+            /** @description A moderator hid the review. review is then empty for everyone but its author. */
+            reviewHidden: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -573,6 +684,8 @@ export interface components {
             /** Format: int64 */
             backlogCount: number;
             viewerFollows: boolean;
+            /** @description The viewer blocked this player. Counts are then 0 and favourites empty. */
+            viewerBlocks: boolean;
             favourites: components["schemas"]["GameSummary"][];
         };
         LibraryShelf: {
@@ -582,6 +695,47 @@ export interface components {
              * @description Count of all logs on the shelf, across all pages.
              */
             total: number;
+        };
+        BlockedUsers: {
+            items: components["schemas"]["PublicUser"][];
+        };
+        /** @enum {string} */
+        ReportReason: "spam" | "harassment" | "hate" | "sexual" | "other";
+        ReportInput: {
+            reason: components["schemas"]["ReportReason"];
+            details?: string;
+        };
+        Report: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            kind: "review" | "profile";
+            reason: components["schemas"]["ReportReason"];
+            details: string;
+            /** Format: date-time */
+            createdAt: string;
+            reporter: string;
+            target: components["schemas"]["ReportTarget"];
+            /** @description Empty for profile reports. */
+            review: string;
+            reviewHidden: boolean;
+            gameName: string;
+            gameSlug: string;
+        };
+        ReportTarget: {
+            username: string;
+            displayName: string;
+            bio: string;
+            avatarUrl: string;
+            suspended: boolean;
+        };
+        ReportList: {
+            items: components["schemas"]["Report"][];
+        };
+        /** @enum {string} */
+        ModerationAction: "hide_review" | "remove_photo" | "remove_bio" | "suspend";
+        ReportResolution: {
+            actions: components["schemas"]["ModerationAction"][];
         };
         PasswordResetRequest: {
             email: string;
@@ -768,6 +922,8 @@ export interface operations {
             400: components["responses"]["Error"];
             /** @description invalid_credentials */
             401: components["responses"]["Error"];
+            /** @description account_suspended, only after the password matched */
+            403: components["responses"]["Error"];
             /** @description body_too_large */
             413: components["responses"]["Error"];
             429: components["responses"]["RateLimited"];
@@ -1495,6 +1651,8 @@ export interface operations {
             400: components["responses"]["Error"];
             /** @description unauthenticated */
             401: components["responses"]["Error"];
+            /** @description blocked */
+            403: components["responses"]["Error"];
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */
@@ -1521,6 +1679,218 @@ export interface operations {
             };
             /** @description unauthenticated */
             401: components["responses"]["Error"];
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    blockUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description User blocked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description invalid_block */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    unblockUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description User unblocked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    listBlockedUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The players the signed-in user blocked, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedUsers"];
+                };
+            };
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    reportUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportInput"];
+            };
+        };
+        responses: {
+            /** @description Report received. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_error or invalid_json */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description already_reported */
+            409: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    reportReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportInput"];
+            };
+        };
+        responses: {
+            /** @description Report received. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_error or invalid_json */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description already_reported */
+            409: components["responses"]["Error"];
+            /** @description body_too_large */
+            413: components["responses"]["Error"];
+            429: components["responses"]["RateLimited"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    listReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The 50 oldest open reports. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportList"];
+                };
+            };
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    resolveReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportResolution"];
+            };
+        };
+        responses: {
+            /** @description Resolved. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_error or invalid_json */
+            400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description cannot_suspend */
+            403: components["responses"]["Error"];
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */

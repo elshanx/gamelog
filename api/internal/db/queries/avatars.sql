@@ -11,4 +11,6 @@ update users set avatar_url = $2 where id = $1
 returning *;
 
 -- name: GetAvatar :one
-select image from user_avatars where key = $1;
+select a.image from user_avatars a
+join users u on u.id = a.user_id
+where a.key = $1 and u.suspended_at is null;

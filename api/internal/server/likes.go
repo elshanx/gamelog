@@ -11,15 +11,24 @@ import (
 )
 
 func (s *Server) handlePutLike(w http.ResponseWriter, r *http.Request) {
-	viewer, logID, ownerID, ok := s.likeTarget(w, r)
+	viewer, logID, target, ok := s.likeTarget(w, r)
 	if !ok {
 		return
 	}
-	if ownerID == viewer.ID {
+	if target.UserID == viewer.ID {
 		s.writeError(w, http.StatusForbidden, "own_log", "you cannot GG your own log")
 		return
 	}
-	err := s.queries.PutLogLike(r.Context(), db.PutLogLikeParams{UserID: viewer.ID, LogID: logID})
+	state, err := s.blockState(r.Context(), viewer.ID, target.UserID)
+	if err != nil {
+		s.writeInternalError(w, r, err)
+		return
+	}
+	if target.SuspendedAt.Valid || state.ViewerBlocks || state.BlocksViewer {
+		s.writeError(w, http.StatusNotFound, "not_found", "log not found")
+		return
+	}
+	err = s.queries.PutLogLike(r.Context(), db.PutLogLikeParams{UserID: viewer.ID, LogID: logID})
 	if hasPgCode(err, foreignKeyViolation) {
 		s.writeError(w, http.StatusNotFound, "not_found", "log not found")
 		return
@@ -43,24 +52,24 @@ func (s *Server) handleDeleteLike(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (s *Server) likeTarget(w http.ResponseWriter, r *http.Request) (viewer db.User, logID, ownerID int64, ok bool) {
+func (s *Server) likeTarget(w http.ResponseWriter, r *http.Request) (viewer db.User, logID int64, target db.GetLogTargetRow, ok bool) {
 	viewer, ok = s.requireUser(w, r)
 	if !ok {
-		return viewer, 0, 0, false
+		return viewer, 0, target, false
 	}
 	logID, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		s.writeError(w, http.StatusNotFound, "not_found", "log not found")
-		return viewer, 0, 0, false
+		return viewer, 0, target, false
 	}
-	ownerID, err = s.queries.GetLogOwner(r.Context(), logID)
+	target, err = s.queries.GetLogTarget(r.Context(), logID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		s.writeError(w, http.StatusNotFound, "not_found", "log not found")
-		return viewer, 0, 0, false
+		return viewer, 0, target, false
 	}
 	if err != nil {
-		s.writeInternalError(w, r, fmt.Errorf("get log owner: %w", err))
-		return viewer, 0, 0, false
+		s.writeInternalError(w, r, fmt.Errorf("get log: %w", err))
+		return viewer, 0, target, false
 	}
-	return viewer, logID, ownerID, true
+	return viewer, logID, target, true
 }

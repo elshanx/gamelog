@@ -24,6 +24,12 @@ func newLogResponse(row db.ListLogsRow) apitypes.Log {
 	if row.Log.Rating.Valid {
 		response.Rating = &row.Log.Rating.Int16
 	}
+	if row.Log.ReviewHiddenAt.Valid {
+		response.ReviewHidden = true
+		if !row.Own {
+			response.Review = ""
+		}
+	}
 	if row.Log.PlayedAt.Valid {
 		response.PlayedAt = &row.Log.PlayedAt.Time
 	}

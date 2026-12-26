@@ -28,6 +28,7 @@ type Server struct {
 
 	confirms      *auth.LoginThrottle
 	uploads       *auth.LoginThrottle
+	reports       *auth.LoginThrottle
 	decodes       chan struct{}
 	resetRequests *rate.Limiter
 	resetAttempts *rate.Limiter
@@ -60,6 +61,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, logger 
 		signups:  rate.NewLimiter(signupsPerSecond, signupBurst),
 		confirms: auth.NewLoginThrottle(),
 		uploads:  auth.NewLoginThrottle(),
+		reports:  auth.NewLoginThrottle(),
 		decodes:  make(chan struct{}, concurrentDecodes),
 
 		resetRequests: rate.NewLimiter(resetsPerSecond, resetBurst),
@@ -107,6 +109,13 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /v1/feed", s.handleFeed)
 	mux.HandleFunc("GET /v1/feed/spotlight", s.handleFeedSpotlight)
 	mux.HandleFunc("PATCH /v1/me", s.handlePatchMe)
+	mux.HandleFunc("GET /v1/me/blocks", s.handleListBlocks)
+	mux.HandleFunc("PUT /v1/users/{username}/block", s.handlePutBlock)
+	mux.HandleFunc("DELETE /v1/users/{username}/block", s.handleDeleteBlock)
+	mux.HandleFunc("POST /v1/users/{username}/report", s.handleReportUser)
+	mux.HandleFunc("POST /v1/logs/{id}/report", s.handleReportReview)
+	mux.HandleFunc("GET /v1/admin/reports", s.handleListReports)
+	mux.HandleFunc("POST /v1/admin/reports/{id}/resolve", s.handleResolveReport)
 
-	return s.recoverPanics(s.logRequests(s.cors(s.rejectBadURL(s.authenticate(s.routeErrorsAsJSON(mux))))))
+	return s.recoverPanics(s.logRequests(s.securityHeaders(s.cors(s.rejectBadURL(s.authenticate(s.routeErrorsAsJSON(mux)))))))
 }

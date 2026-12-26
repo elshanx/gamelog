@@ -28,6 +28,30 @@ func (e LogStatus) Valid() bool {
 	}
 }
 
+// Defines values for ModerationAction.
+const (
+	HideReview  ModerationAction = "hide_review"
+	RemoveBio   ModerationAction = "remove_bio"
+	RemovePhoto ModerationAction = "remove_photo"
+	Suspend     ModerationAction = "suspend"
+)
+
+// Valid indicates whether the value is a known member of the ModerationAction enum.
+func (e ModerationAction) Valid() bool {
+	switch e {
+	case HideReview:
+		return true
+	case RemoveBio:
+		return true
+	case RemovePhoto:
+		return true
+	case Suspend:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ReleasePrecision.
 const (
 	Day     ReleasePrecision = "day"
@@ -46,6 +70,51 @@ func (e ReleasePrecision) Valid() bool {
 	case Quarter:
 		return true
 	case Year:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportKind.
+const (
+	ReportKindProfile ReportKind = "profile"
+	ReportKindReview  ReportKind = "review"
+)
+
+// Valid indicates whether the value is a known member of the ReportKind enum.
+func (e ReportKind) Valid() bool {
+	switch e {
+	case ReportKindProfile:
+		return true
+	case ReportKindReview:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ReportReason.
+const (
+	Harassment ReportReason = "harassment"
+	Hate       ReportReason = "hate"
+	Other      ReportReason = "other"
+	Sexual     ReportReason = "sexual"
+	Spam       ReportReason = "spam"
+)
+
+// Valid indicates whether the value is a known member of the ReportReason enum.
+func (e ReportReason) Valid() bool {
+	switch e {
+	case Harassment:
+		return true
+	case Hate:
+		return true
+	case Other:
+		return true
+	case Sexual:
+		return true
+	case Spam:
 		return true
 	default:
 		return false
@@ -95,6 +164,11 @@ func (e GetLibraryShelfParamsSort) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// BlockedUsers defines model for BlockedUsers.
+type BlockedUsers struct {
+	Items []PublicUser `json:"items"`
 }
 
 // DeleteAccountInput defines model for DeleteAccountInput.
@@ -222,12 +296,15 @@ type Log struct {
 	LikedByViewer bool        `json:"likedByViewer"`
 
 	// PlayedAt When the status first became played. Null for other statuses.
-	PlayedAt  *time.Time `json:"playedAt"`
-	Rating    *int16     `json:"rating"`
-	Review    string     `json:"review"`
-	Status    LogStatus  `json:"status"`
-	UpdatedAt time.Time  `json:"updatedAt"`
-	User      PublicUser `json:"user"`
+	PlayedAt *time.Time `json:"playedAt"`
+	Rating   *int16     `json:"rating"`
+	Review   string     `json:"review"`
+
+	// ReviewHidden A moderator hid the review. review is then empty for everyone but its author.
+	ReviewHidden bool       `json:"reviewHidden"`
+	Status       LogStatus  `json:"status"`
+	UpdatedAt    time.Time  `json:"updatedAt"`
+	User         PublicUser `json:"user"`
 }
 
 // LogInput defines model for LogInput.
@@ -267,6 +344,9 @@ type LoginInput struct {
 	Password string `json:"password"`
 }
 
+// ModerationAction defines model for ModerationAction.
+type ModerationAction string
+
 // PasswordChangeInput defines model for PasswordChangeInput.
 type PasswordChangeInput struct {
 	CurrentPassword string `json:"currentPassword"`
@@ -294,7 +374,10 @@ type Profile struct {
 	PlayedCount    int64         `json:"playedCount"`
 	PlayingCount   int64         `json:"playingCount"`
 	User           PublicUser    `json:"user"`
-	ViewerFollows  bool          `json:"viewerFollows"`
+
+	// ViewerBlocks The viewer blocked this player. Counts are then 0 and favourites empty.
+	ViewerBlocks  bool `json:"viewerBlocks"`
+	ViewerFollows bool `json:"viewerFollows"`
 }
 
 // ProfileInput An absent field keeps its current value.
@@ -317,6 +400,54 @@ type PublicUser struct {
 
 // ReleasePrecision defines model for ReleasePrecision.
 type ReleasePrecision string
+
+// Report defines model for Report.
+type Report struct {
+	CreatedAt time.Time    `json:"createdAt"`
+	Details   string       `json:"details"`
+	GameName  string       `json:"gameName"`
+	GameSlug  string       `json:"gameSlug"`
+	ID        int64        `json:"id"`
+	Kind      ReportKind   `json:"kind"`
+	Reason    ReportReason `json:"reason"`
+	Reporter  string       `json:"reporter"`
+
+	// Review Empty for profile reports.
+	Review       string       `json:"review"`
+	ReviewHidden bool         `json:"reviewHidden"`
+	Target       ReportTarget `json:"target"`
+}
+
+// ReportKind defines model for Report.Kind.
+type ReportKind string
+
+// ReportInput defines model for ReportInput.
+type ReportInput struct {
+	Details *string      `json:"details,omitempty"`
+	Reason  ReportReason `json:"reason"`
+}
+
+// ReportList defines model for ReportList.
+type ReportList struct {
+	Items []Report `json:"items"`
+}
+
+// ReportReason defines model for ReportReason.
+type ReportReason string
+
+// ReportResolution defines model for ReportResolution.
+type ReportResolution struct {
+	Actions []ModerationAction `json:"actions"`
+}
+
+// ReportTarget defines model for ReportTarget.
+type ReportTarget struct {
+	AvatarURL   string `json:"avatarUrl"`
+	Bio         string `json:"bio"`
+	DisplayName string `json:"displayName"`
+	Suspended   bool   `json:"suspended"`
+	Username    string `json:"username"`
+}
 
 // SignupInput defines model for SignupInput.
 type SignupInput struct {
@@ -414,6 +545,9 @@ type ListUserLogsParams struct {
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// ResolveReportJSONRequestBody defines body for ResolveReport for application/json ContentType.
+type ResolveReportJSONRequestBody = ReportResolution
+
 // LoginJSONRequestBody defines body for Login for application/json ContentType.
 type LoginJSONRequestBody = LoginInput
 
@@ -429,6 +563,9 @@ type SignupJSONRequestBody = SignupInput
 // SaveLogJSONRequestBody defines body for SaveLog for application/json ContentType.
 type SaveLogJSONRequestBody = LogInput
 
+// ReportReviewJSONRequestBody defines body for ReportReview for application/json ContentType.
+type ReportReviewJSONRequestBody = ReportInput
+
 // DeleteAccountJSONRequestBody defines body for DeleteAccount for application/json ContentType.
 type DeleteAccountJSONRequestBody = DeleteAccountInput
 
@@ -440,3 +577,6 @@ type SaveFavouritesJSONRequestBody = FavouritesInput
 
 // ChangePasswordJSONRequestBody defines body for ChangePassword for application/json ContentType.
 type ChangePasswordJSONRequestBody = PasswordChangeInput
+
+// ReportUserJSONRequestBody defines body for ReportUser for application/json ContentType.
+type ReportUserJSONRequestBody = ReportInput

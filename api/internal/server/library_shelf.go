@@ -18,7 +18,7 @@ const (
 )
 
 func (s *Server) handleGetLibraryShelf(w http.ResponseWriter, r *http.Request) {
-	user, ok := s.findUser(w, r)
+	user, ok := s.findVisibleUser(w, r)
 	if !ok {
 		return
 	}

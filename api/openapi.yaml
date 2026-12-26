@@ -64,6 +64,7 @@ paths:
               schema: {$ref: "#/components/schemas/User"}
         "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
         "401": {$ref: "#/components/responses/Error", description: invalid_credentials}
+        "403": {$ref: "#/components/responses/Error", description: "account_suspended, only after the password matched"}
         "413": {$ref: "#/components/responses/Error", description: body_too_large}
         "429": {$ref: "#/components/responses/RateLimited"}
         "500": {$ref: "#/components/responses/Error", description: internal}
@@ -521,6 +522,7 @@ paths:
         "204": {description: User followed.}
         "400": {$ref: "#/components/responses/Error", description: invalid_follow}
         "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "403": {$ref: "#/components/responses/Error", description: blocked}
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
     delete:
@@ -529,6 +531,130 @@ paths:
       responses:
         "204": {description: User unfollowed.}
         "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/users/{username}/block:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    put:
+      operationId: blockUser
+      description: >-
+        Hides the two players' logs and profiles from each other while either is signed in, removes follows both
+        ways and stops new follows and GGs. Public pages stay visible to signed-out visitors.
+      security: [{cookieAuth: []}]
+      responses:
+        "204": {description: User blocked.}
+        "400": {$ref: "#/components/responses/Error", description: invalid_block}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+    delete:
+      operationId: unblockUser
+      security: [{cookieAuth: []}]
+      responses:
+        "204": {description: User unblocked.}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/me/blocks:
+    get:
+      operationId: listBlockedUsers
+      security: [{cookieAuth: []}]
+      responses:
+        "200":
+          description: The players the signed-in user blocked, newest first.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BlockedUsers"}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/users/{username}/report:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+    post:
+      operationId: reportUser
+      description: One open report per reporter and profile. Attempts are throttled per reporter.
+      security: [{cookieAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReportInput"}
+      responses:
+        "204": {description: Report received.}
+        "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "409": {$ref: "#/components/responses/Error", description: already_reported}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/logs/{id}/report:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    post:
+      operationId: reportReview
+      description: One open report per reporter and review. Attempts are throttled per reporter.
+      security: [{cookieAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReportInput"}
+      responses:
+        "204": {description: Report received.}
+        "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "409": {$ref: "#/components/responses/Error", description: already_reported}
+        "413": {$ref: "#/components/responses/Error", description: body_too_large}
+        "429": {$ref: "#/components/responses/RateLimited"}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/admin/reports:
+    get:
+      operationId: listReports
+      description: Admins only. Everyone else gets not_found.
+      security: [{cookieAuth: []}]
+      responses:
+        "200":
+          description: The 50 oldest open reports.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ReportList"}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/admin/reports/{id}/resolve:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    post:
+      operationId: resolveReport
+      description: >-
+        Admins only. Applies the actions, then closes every open report on the same review or profile.
+        An empty list dismisses the report.
+      security: [{cookieAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReportResolution"}
+      responses:
+        "204": {description: Resolved.}
+        "400": {$ref: "#/components/responses/Error", description: validation_error or invalid_json}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "403": {$ref: "#/components/responses/Error", description: cannot_suspend}
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
@@ -759,12 +885,15 @@ components:
 
     Log:
       type: object
-      required: [id, status, rating, review, createdAt, updatedAt, playedAt, likeCount, likedByViewer, user, game]
+      required: [id, status, rating, review, reviewHidden, createdAt, updatedAt, playedAt, likeCount, likedByViewer, user, game]
       properties:
         id: {type: integer, format: int64}
         status: {$ref: "#/components/schemas/LogStatus"}
         rating: {type: [integer, "null"], format: int16, minimum: 1, maximum: 10}
         review: {type: string, maxLength: 10000}
+        reviewHidden:
+          type: boolean
+          description: A moderator hid the review. review is then empty for everyone but its author.
         createdAt: {type: string, format: date-time}
         updatedAt: {type: string, format: date-time}
         playedAt:
@@ -799,7 +928,7 @@ components:
 
     Profile:
       type: object
-      required: [user, followerCount, followingCount, logCount, playedCount, playingCount, backlogCount, viewerFollows, favourites]
+      required: [user, followerCount, followingCount, logCount, playedCount, playingCount, backlogCount, viewerFollows, viewerBlocks, favourites]
       properties:
         user: {$ref: "#/components/schemas/PublicUser"}
         followerCount: {type: integer, format: int64}
@@ -809,6 +938,9 @@ components:
         playingCount: {type: integer, format: int64}
         backlogCount: {type: integer, format: int64}
         viewerFollows: {type: boolean}
+        viewerBlocks:
+          type: boolean
+          description: The viewer blocked this player. Counts are then 0 and favourites empty.
         favourites:
           type: array
           maxItems: 4
@@ -826,6 +958,75 @@ components:
           type: integer
           format: int64
           description: Count of all logs on the shelf, across all pages.
+
+    BlockedUsers:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/PublicUser"}
+
+    ReportReason:
+      type: string
+      enum: [spam, harassment, hate, sexual, other]
+
+    ReportInput:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason: {$ref: "#/components/schemas/ReportReason"}
+        details: {type: string, maxLength: 500}
+
+    Report:
+      type: object
+      required: [id, kind, reason, details, createdAt, reporter, target, review, reviewHidden, gameName, gameSlug]
+      properties:
+        id: {type: integer, format: int64}
+        kind: {type: string, enum: [review, profile]}
+        reason: {$ref: "#/components/schemas/ReportReason"}
+        details: {type: string}
+        createdAt: {type: string, format: date-time}
+        reporter: {type: string}
+        target: {$ref: "#/components/schemas/ReportTarget"}
+        review: {type: string, description: Empty for profile reports.}
+        reviewHidden: {type: boolean}
+        gameName: {type: string}
+        gameSlug: {type: string}
+
+    ReportTarget:
+      type: object
+      required: [username, displayName, bio, avatarUrl, suspended]
+      properties:
+        username: {type: string}
+        displayName: {type: string}
+        bio: {type: string}
+        avatarUrl: {type: string}
+        suspended: {type: boolean}
+
+    ReportList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: {$ref: "#/components/schemas/Report"}
+
+    ModerationAction:
+      type: string
+      enum: [hide_review, remove_photo, remove_bio, suspend]
+
+    ReportResolution:
+      type: object
+      additionalProperties: false
+      required: [actions]
+      properties:
+        actions:
+          type: array
+          maxItems: 4
+          items: {$ref: "#/components/schemas/ModerationAction"}
 
     PasswordResetRequest:
       type: object

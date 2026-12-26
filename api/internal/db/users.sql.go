@@ -14,7 +14,7 @@ import (
 const createUser = `-- name: CreateUser :one
 insert into users (username, email, password_hash, display_name)
 values ($1, $2, $3, $4)
-returning id, username, email, password_hash, display_name, bio, avatar_url, created_at
+returning id, username, email, password_hash, display_name, bio, avatar_url, created_at, is_admin, suspended_at
 `
 
 type CreateUserParams struct {
@@ -41,12 +41,14 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
+		&i.IsAdmin,
+		&i.SuspendedAt,
 	)
 	return i, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-select id, username, email, password_hash, display_name, bio, avatar_url, created_at from users where email = $1::citext
+select id, username, email, password_hash, display_name, bio, avatar_url, created_at, is_admin, suspended_at from users where email = $1::citext
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -61,12 +63,14 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
+		&i.IsAdmin,
+		&i.SuspendedAt,
 	)
 	return i, err
 }
 
 const getUserByLogin = `-- name: GetUserByLogin :one
-select id, username, email, password_hash, display_name, bio, avatar_url, created_at from users
+select id, username, email, password_hash, display_name, bio, avatar_url, created_at, is_admin, suspended_at from users
 where username = $1::citext or email = $1::citext
 `
 
@@ -82,6 +86,8 @@ func (q *Queries) GetUserByLogin(ctx context.Context, login string) (User, error
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
+		&i.IsAdmin,
+		&i.SuspendedAt,
 	)
 	return i, err
 }
@@ -91,7 +97,7 @@ update users set
     display_name = coalesce($1, display_name),
     bio = coalesce($2, bio)
 where id = $3
-returning id, username, email, password_hash, display_name, bio, avatar_url, created_at
+returning id, username, email, password_hash, display_name, bio, avatar_url, created_at, is_admin, suspended_at
 `
 
 type UpdateUserProfileParams struct {
@@ -112,6 +118,8 @@ func (q *Queries) UpdateUserProfile(ctx context.Context, arg UpdateUserProfilePa
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
+		&i.IsAdmin,
+		&i.SuspendedAt,
 	)
 	return i, err
 }

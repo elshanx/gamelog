@@ -125,6 +125,10 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.logins.Reset(req.Login)
+	if user.SuspendedAt.Valid {
+		s.writeError(w, http.StatusForbidden, "account_suspended", "this account is suspended")
+		return
+	}
 
 	err = s.sessions.Start(r.Context(), s.queries, w, user)
 	if errors.Is(err, auth.ErrStaleCredentials) {

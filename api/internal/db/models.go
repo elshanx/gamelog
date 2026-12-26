@@ -10,6 +10,12 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Block struct {
+	BlockerID int64
+	BlockedID int64
+	CreatedAt time.Time
+}
+
 type Favourite struct {
 	UserID   int64
 	Position int16
@@ -44,15 +50,16 @@ type GameList struct {
 }
 
 type Log struct {
-	ID        int64
-	UserID    int64
-	GameID    int64
-	Status    string
-	Rating    pgtype.Int2
-	Review    string
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	PlayedAt  pgtype.Timestamptz
+	ID             int64
+	UserID         int64
+	GameID         int64
+	Status         string
+	Rating         pgtype.Int2
+	Review         string
+	CreatedAt      time.Time
+	UpdatedAt      time.Time
+	PlayedAt       pgtype.Timestamptz
+	ReviewHiddenAt pgtype.Timestamptz
 }
 
 type LogLike struct {
@@ -66,6 +73,19 @@ type PasswordReset struct {
 	TokenHash []byte
 	ExpiresAt time.Time
 	CreatedAt time.Time
+}
+
+type Report struct {
+	ID           int64
+	Kind         string
+	ReporterID   int64
+	TargetUserID int64
+	LogID        pgtype.Int8
+	Reason       string
+	Details      string
+	CreatedAt    time.Time
+	ResolvedAt   pgtype.Timestamptz
+	ResolvedBy   pgtype.Int8
 }
 
 type Session struct {
@@ -84,6 +104,8 @@ type User struct {
 	Bio          string
 	AvatarUrl    string
 	CreatedAt    time.Time
+	IsAdmin      bool
+	SuspendedAt  pgtype.Timestamptz
 }
 
 type UserAvatar struct {

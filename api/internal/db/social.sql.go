@@ -27,9 +27,17 @@ func (q *Queries) DeleteFollow(ctx context.Context, arg DeleteFollowParams) erro
 
 const getProfile = `-- name: GetProfile :one
 select
-    u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at,
-    (select count(*) from follows f where f.followee_id = u.id) as follower_count,
-    (select count(*) from follows f where f.follower_id = u.id) as following_count,
+    u.id, u.username, u.email, u.password_hash, u.display_name, u.bio, u.avatar_url, u.created_at, u.is_admin, u.suspended_at,
+    (
+        select count(*) from follows f
+        join users other on other.id = f.follower_id
+        where f.followee_id = u.id and other.suspended_at is null
+    ) as follower_count,
+    (
+        select count(*) from follows f
+        join users other on other.id = f.followee_id
+        where f.follower_id = u.id and other.suspended_at is null
+    ) as following_count,
     (select count(*) from logs l where l.user_id = u.id) as log_count,
     (select count(*) from logs l where l.user_id = u.id and l.status = 'played') as played_count,
     (select count(*) from logs l where l.user_id = u.id and l.status = 'playing') as playing_count,
@@ -37,9 +45,17 @@ select
     exists (
         select 1 from follows f
         where f.follower_id = $1 and f.followee_id = u.id
-    ) as viewer_follows
+    ) as viewer_follows,
+    exists (
+        select 1 from blocks b
+        where b.blocker_id = $1 and b.blocked_id = u.id
+    ) as viewer_blocks,
+    exists (
+        select 1 from blocks b
+        where b.blocker_id = u.id and b.blocked_id = $1
+    ) as blocks_viewer
 from users u
-where u.username = $2::citext
+where u.username = $2::citext and u.suspended_at is null
 `
 
 type GetProfileParams struct {
@@ -56,6 +72,8 @@ type GetProfileRow struct {
 	PlayingCount   int64
 	BacklogCount   int64
 	ViewerFollows  bool
+	ViewerBlocks   bool
+	BlocksViewer   bool
 }
 
 func (q *Queries) GetProfile(ctx context.Context, arg GetProfileParams) (GetProfileRow, error) {
@@ -70,6 +88,8 @@ func (q *Queries) GetProfile(ctx context.Context, arg GetProfileParams) (GetProf
 		&i.User.Bio,
 		&i.User.AvatarUrl,
 		&i.User.CreatedAt,
+		&i.User.IsAdmin,
+		&i.User.SuspendedAt,
 		&i.FollowerCount,
 		&i.FollowingCount,
 		&i.LogCount,
@@ -77,12 +97,14 @@ func (q *Queries) GetProfile(ctx context.Context, arg GetProfileParams) (GetProf
 		&i.PlayingCount,
 		&i.BacklogCount,
 		&i.ViewerFollows,
+		&i.ViewerBlocks,
+		&i.BlocksViewer,
 	)
 	return i, err
 }
 
 const getUserByUsername = `-- name: GetUserByUsername :one
-select id, username, email, password_hash, display_name, bio, avatar_url, created_at from users where username = $1::citext
+select id, username, email, password_hash, display_name, bio, avatar_url, created_at, is_admin, suspended_at from users where username = $1::citext and suspended_at is null
 `
 
 func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User, error) {
@@ -97,6 +119,8 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 		&i.Bio,
 		&i.AvatarUrl,
 		&i.CreatedAt,
+		&i.IsAdmin,
+		&i.SuspendedAt,
 	)
 	return i, err
 }
