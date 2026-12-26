@@ -7,10 +7,10 @@ export function ErrorScreen({ retry }: { retry: () => void }) {
     <>
       <title>Something went wrong · gamelog</title>
       <LostScreen mark="!" title="Something went wrong" message="This screen could not load. Try again in a moment.">
-        <button type="button" onClick={retry} className={`${buttonClass("primary")} min-h-13`}>
+        <button type="button" onClick={retry} className={buttonClass("primary")}>
           Try again
         </button>
-        <Link href="/" onClick={retry} className={`${buttonClass("secondary")} min-h-13`}>
+        <Link href="/" onClick={retry} className={buttonClass("secondary")}>
           Go home
         </Link>
       </LostScreen>

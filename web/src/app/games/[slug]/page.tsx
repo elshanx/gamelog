@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { ClampedText } from "@/components/clamped-text";
-import { GameRoom } from "@/components/game-room";
+import { GameCover } from "@/components/game-cover";
 import { getCurrentUser } from "@/lib/api";
 import { getGame } from "@/lib/games";
 import { firstParam } from "@/lib/params";
 import { getGameLogs, type LogPage } from "@/lib/social";
-import { BoxBack } from "./box-back";
-import { CaseStage } from "./case-stage";
-import { Community } from "./community";
+import { Banner } from "./banner";
+import { FriendRatings } from "./friend-ratings";
 import { GameHead } from "./game-head";
-import { boxQuotes, gameMetadata } from "./game-info";
+import { gameMetadata } from "./game-info";
 import { GameSkeleton } from "./game-skeleton";
 import { LogPanel } from "./log-panel";
+import { Ratings } from "./ratings";
 import { Reviews } from "./reviews";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ cursor?: string | string[] }> };
@@ -23,9 +23,9 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   return game ? gameMetadata(game) : { title: "Page not found" };
 }
 
-async function loadReviews(slug: string, cursor?: string): Promise<LogPage | null> {
+async function loadLogs(slug: string, options: { cursor?: string; following?: boolean }): Promise<LogPage | null> {
   try {
-    return await getGameLogs(slug, cursor);
+    return await getGameLogs(slug, options);
   } catch (error) {
     unstable_rethrow(error);
     return null;
@@ -38,37 +38,40 @@ async function GameScreen({ params, searchParams }: Props) {
   if (!game) notFound();
 
   const cursor = firstParam(query.cursor);
-  const [page, latest] = await Promise.all([loadReviews(slug, cursor), cursor ? loadReviews(slug) : null]);
-  const recent = (cursor ? latest : page)?.items ?? [];
-  const { name, coverUrl, theme, summary, stats } = game;
+  const [page, friends] = await Promise.all([
+    loadLogs(slug, { cursor }),
+    viewer ? loadLogs(slug, { following: true }) : null,
+  ]);
+  const { name, coverUrl, artworkUrl, summary, stats } = game;
   return (
-    <>
-      <GameRoom game={game} />
-      <div className="game-top gutter">
-        <GameHead game={game} />
-        <div className="game-stage">
-          <LogPanel game={game} viewer={viewer} />
-          <CaseStage
-            game={{ name, coverUrl, theme }}
-            back={<BoxBack game={game} quotes={boxQuotes(recent, viewer?.id)} />}
-          />
+    <div className="page-width pb-12">
+      {artworkUrl && <Banner src={artworkUrl} />}
+      <div
+        className={`relative grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-4 gap-y-4 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-8 ${artworkUrl ? "mt-3 md:-mt-22" : "mt-6"}`}
+      >
+        <div className="contents md:block">
+          <GameCover name={name} coverUrl={coverUrl} sizes="15rem" className="col-start-1 row-start-1 block w-full" eager />
+          <div className="col-span-2 row-start-2 md:mt-3">
+            <LogPanel game={game} viewer={viewer} />
+          </div>
         </div>
-        <Community stats={stats} logs={recent} />
-      </div>
-      <div className="feed [content-visibility:visible]">
-        <div className="gutter max-w-[60rem] space-y-12">
-          {summary && (
-            <section aria-labelledby="about-title" className="max-w-[65ch]">
-              <h2 id="about-title" className="display mb-3 text-2xl">
-                About
-              </h2>
-              <ClampedText text={summary} clamp="line-clamp-4" />
-            </section>
-          )}
-          <Reviews slug={slug} page={page} older={cursor !== undefined} viewerId={viewer?.id} />
+        <div className="contents md:block">
+          <div className="col-start-2 row-start-1 self-end">
+            <GameHead game={game} />
+          </div>
+          <div className="col-span-2 row-start-3 min-w-0">
+            {summary && (
+              <section aria-label="About" className="mt-2 max-w-[70ch] text-soft md:mt-4">
+                <ClampedText text={summary} clamp="line-clamp-4" />
+              </section>
+            )}
+            <Ratings stats={stats} />
+            <FriendRatings logs={friends?.items ?? []} />
+            <Reviews slug={slug} page={page} older={cursor !== undefined} viewerId={viewer?.id} />
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

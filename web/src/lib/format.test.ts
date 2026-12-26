@@ -1,4 +1,4 @@
-import { dayHeading, formatDate, formatRelease, initials, longestWordLength, plural, relativeDay } from "@/lib/format";
+import { dayHeading, formatDate, formatRelease, initials, plural, relativeDay } from "@/lib/format";
 
 describe("formatDate", () => {
   it.each([
@@ -57,13 +57,6 @@ describe("initials", () => {
   });
 });
 
-describe("longestWordLength", () => {
-  it("measures the longest run between spaces and hyphens", () => {
-    expect(longestWordLength("Cyberpunk 2077")).toBe(9);
-    expect(longestWordLength("Spider-Man")).toBe(6);
-  });
-});
-
 describe("formatRelease", () => {
   it.each([
     ["2027-02-23", "day", "23 Feb 2027"],
@@ -72,6 +65,7 @@ describe("formatRelease", () => {
     ["2027-12-31", "quarter", "Q4 2027"],
     ["2027-12-31", "year", "2027"],
     [null, null, "TBA"],
+    ["2015-05-19", null, "2015"],
   ] as const)("shows %s with precision %s as %s", (date, precision, label) => {
     expect(formatRelease(date, precision)).toBe(label);
   });

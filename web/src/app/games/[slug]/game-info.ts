@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { truncate } from "@/lib/format";
+import { formatRelease, truncate } from "@/lib/format";
 import type { Game } from "@/lib/games";
-import type { Log } from "@/lib/social";
 
 const PLATFORMS: [name: string, short: string][] = [
   ["PC (Microsoft Windows)", "PC"],
@@ -20,10 +19,6 @@ const PLATFORMS: [name: string, short: string][] = [
 
 const DESCRIPTION_LENGTH = 160;
 
-export function releaseYear(date: string | null): string {
-  return date?.slice(0, 4) ?? "";
-}
-
 export function platformList(platforms: string[]): string[] {
   const rank = (name: string) => {
     const position = PLATFORMS.findIndex(([full]) => full === name);
@@ -32,9 +27,10 @@ export function platformList(platforms: string[]): string[] {
   return [...platforms].sort((a, b) => rank(a) - rank(b)).map((name) => PLATFORMS[rank(name)]?.[1] ?? name);
 }
 
-export function gameFacts({ developer, releaseDate, genres, platforms }: Game): string[] {
+export function gameFacts({ developer, releaseDate, releasePrecision, genres, platforms }: Game): string[] {
   return [
-    [developer, releaseYear(releaseDate)].filter(Boolean).join(", "),
+    formatRelease(releaseDate, releasePrecision),
+    developer,
     genres.join(", "),
     platformList(platforms).join(", "),
   ].filter(Boolean);
@@ -42,19 +38,6 @@ export function gameFacts({ developer, releaseDate, genres, platforms }: Game): 
 
 export function averageHearts(averageRating: number): string {
   return (averageRating / 2).toFixed(1);
-}
-
-export function boxQuotes(logs: Log[], viewerId: number | undefined): Log[] {
-  return logs.filter(({ review, user }) => review && user.id !== viewerId).slice(0, 3);
-}
-
-export function barcodeBars(slug: string): { x: number; width: number }[] {
-  let x = 0;
-  return [...slug.padEnd(14, "gamelog").slice(0, 22)].map((char) => {
-    const bar = { x, width: 1 + (char.charCodeAt(0) % 3) };
-    x += bar.width + 2;
-    return bar;
-  });
 }
 
 export function description(summary: string): string {

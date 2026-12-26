@@ -15,8 +15,8 @@ export function HeartInput({ value, disabled, onChange }: HeartInputProps) {
   const shown = disabled ? 0 : (preview ?? value);
   return (
     <div>
-      <div className="rate" data-disabled={disabled || undefined}>
-        <label className="rate-hit">
+      <div className={disabled ? "pointer-events-none opacity-35" : undefined}>
+        <label className="mx-auto block w-fit rounded-field has-focus-visible:outline-2 has-focus-visible:outline-accent">
           <input
             ref={input}
             type="range"
@@ -30,23 +30,23 @@ export function HeartInput({ value, disabled, onChange }: HeartInputProps) {
             onChange={(event) => onChange(Number(event.target.value))}
             className="sr-only"
           />
-          <span aria-hidden="true" className="rate-track" {...handlers} onMouseDown={(event) => event.preventDefault()}>
+          <span
+            aria-hidden="true"
+            className="block cursor-pointer touch-pan-y touch-pinch-zoom py-1.5 select-none"
+            {...handlers}
+            onMouseDown={(event) => event.preventDefault()}
+          >
             <Hearts rating={shown} size="rate" />
           </span>
         </label>
-        <output aria-hidden="true" className="rate-readout">
-          <b className="display">{formatHearts(shown)}</b> of 5
-        </output>
       </div>
-      <div className="flex min-h-6 items-center justify-between gap-3">
-        <p className="log-hint">
-          {disabled ? "Hearts unlock once you have played it." : "Tap or drag the hearts"}
-          {!disabled && <span className="max-md:hidden">, or use the arrow keys</span>}
-          {!disabled && "."}
-        </p>
+      <div className="flex min-h-7 items-center justify-between gap-3 text-xs text-mute">
+        <output aria-hidden="true">
+          {disabled ? "Rating unlocks once you have played it." : shown ? `${formatHearts(shown)} of 5` : "No rating"}
+        </output>
         {value > 0 && !disabled && (
-          <button type="button" className="rate-clear" onClick={() => change(0)}>
-            Clear<span className="sr-only"> rating</span>
+          <button type="button" className="min-h-11 cursor-pointer px-2 font-semibold hover:text-ink pointer-fine:min-h-7" onClick={() => change(0)}>
+            Clear rating
           </button>
         )}
       </div>

@@ -12,7 +12,8 @@ export function formatDate(isoDate: string): string {
 const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export function formatRelease(date: string | null, precision: "day" | "month" | "quarter" | "year" | null): string {
-  if (!date || !precision) return "TBA";
+  if (!date) return "TBA";
+  if (!precision) return date.slice(0, 4);
   if (precision === "day") return formatDate(date);
   if (precision === "month") return monthFormat.format(new Date(date));
   const year = date.slice(0, 4);
@@ -60,8 +61,4 @@ export function truncate(text: string, max: number): string {
   if (chars.length <= max) return text;
   const cut = chars.slice(0, max).join("");
   return `${cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : cut.length)}…`;
-}
-
-export function longestWordLength(text: string): number {
-  return Math.max(...text.split(/[\s-]+/).map((word) => word.length));
 }

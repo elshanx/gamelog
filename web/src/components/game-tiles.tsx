@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { quickButtonClass } from "@/components/class-names";
 import { GameCover } from "@/components/game-cover";
+import { Hearts } from "@/components/hearts";
 import { QuickLog } from "@/components/quick-log";
 import { formatRelease } from "@/lib/format";
 import type { GameListItem, GameSummary } from "@/lib/games";
@@ -9,7 +10,7 @@ import { authHref } from "@/lib/return-path";
 
 export type TileViewer = { signedIn: boolean; returnTo: string };
 
-type TileGame = GameSummary | GameListItem;
+type TileGame = (GameSummary | GameListItem) & { rating?: number | null };
 
 const LAYOUTS = {
   row: "-m-1 flex gap-3 overflow-x-auto p-1 *:w-27 *:shrink-0 md:grid md:grid-cols-6 md:*:w-auto md:max-lg:*:nth-[n+7]:hidden lg:grid-cols-8",
@@ -24,13 +25,18 @@ function releaseLabel(game: TileGame): string {
 }
 
 function GameTile({ game, date, viewer, eager }: { game: TileGame; date: string; viewer: TileViewer; eager: boolean }) {
-  const { slug, name, coverUrl } = game;
+  const { slug, name, coverUrl, rating } = game;
   return (
     <li className="group relative min-w-0">
       <Link href={gameHref(slug)} title={name} className="block rounded-cover">
         <GameCover name={name} coverUrl={coverUrl} sizes={SIZES} className="block w-full" eager={eager} />
         <span className="mt-1.5 block truncate text-[0.8125rem] font-medium">{name}</span>
         {date && <span className="block text-xs text-mute">{date}</span>}
+        {rating && (
+          <span className="block">
+            <Hearts rating={rating} size="s" />
+          </span>
+        )}
       </Link>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[3/4] items-end justify-end pointer-fine:p-1.5">
         {viewer.signedIn ? (

@@ -18,10 +18,10 @@ const closeDialog = (from: HTMLElement) => from.closest("dialog")?.close();
 export function FavouritesDialog({ games, draft, onClose }: FavouritesDialogProps) {
   return (
     <dialog ref={showAsModal} tabIndex={-1} className="picker" aria-labelledby="picker-title" onClose={onClose}>
-      <h2 id="picker-title" className="display text-2xl">
+      <h2 id="picker-title" className="text-lg font-bold">
         Your four favourites
       </h2>
-      <p className="text-sm text-mute">The first one sets your page’s artwork.</p>
+      <p className="text-sm text-mute">They show at the top of your profile, in this order.</p>
       <FavouriteSlots picks={draft.picks} onMove={draft.move} onRemove={draft.toggle} />
       <FormError message={draft.error} />
       <div className="flex flex-wrap justify-end gap-2">

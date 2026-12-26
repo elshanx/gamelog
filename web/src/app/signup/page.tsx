@@ -19,7 +19,7 @@ export default function SignupPage({ searchParams }: { searchParams: AuthSearchP
         <AuthScreen
           searchParams={searchParams}
           title="Sign up"
-          intro="Put your name on the box and start your diary."
+          intro="Keep a diary of the games you play."
           other={{ page: "/login", question: "Have an account?", label: "Log in" }}
           action={signupAction}
           fields={fields}

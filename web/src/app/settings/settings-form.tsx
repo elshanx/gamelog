@@ -5,6 +5,7 @@ import { useId, useState, type ReactNode } from "react";
 import { Field, TextAreaField } from "@/components/field";
 import { FormError } from "@/components/form-error";
 import { ProfileIdentity } from "@/components/profile-identity";
+import { Section } from "@/components/section";
 import { SubmitButton } from "@/components/submit-button";
 import type { User } from "@/lib/api";
 import { namedFields } from "@/lib/field-errors";
@@ -31,20 +32,20 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
   });
 
   return (
-    <div className="settings">
-      <div className="settings-editor">
-        <h1 className="display pool text-4xl sm:text-5xl">Settings</h1>
-        <form ref={form} action={formAction} className="form-panel">
+    <div className="grid items-start gap-8 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4">
+        <h1 className="text-xl font-bold">Settings</h1>
+        <form ref={form} action={formAction} className="grid grid-cols-1 gap-4">
           <Field label="Display name" name="displayName" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="nickname" {...fieldState("displayName", name, MAX_DISPLAY_NAME_LENGTH)} />
           <TextAreaField label="Bio" name="bio" value={bio} onChange={(event) => setBio(event.target.value)} rows={4} {...fieldState("bio", bio, MAX_BIO_LENGTH)} />
           <FormError id={errorId} message={invalid.length === 1 ? null : error} />
           <SubmitButton pendingLabel="Saving">Save profile</SubmitButton>
-          <p role="status" className="settings-saved">
+          <p role="status" className="text-soft empty:-mt-4">
             {saved && (
               <>
                 Saved.{" "}
                 <Link href={profilePath(user.username)} className="link inline-flex min-h-11 items-center">
-                  See your shelf
+                  See your profile
                 </Link>
               </>
             )}
@@ -52,13 +53,12 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
         </form>
         {aside}
       </div>
-      <section aria-label="Preview of your page" className="settings-preview">
-        <p className="settings-tag">Preview</p>
-        <div className="who pool">
+      <Section title="Preview">
+        <div aria-label="Preview of your page" className="grid gap-4">
           <ProfileIdentity user={{ ...user, displayName: name.trim() || user.username, bio: bio.trim() }} heading="p" />
+          {favourites}
         </div>
-        {favourites}
-      </section>
+      </Section>
     </div>
   );
 }

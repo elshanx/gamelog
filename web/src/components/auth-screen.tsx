@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { AuthForm, type AuthFormSpec } from "@/components/auth-form";
-import { GameRoom } from "@/components/game-room";
+import { GameCover } from "@/components/game-cover";
 import { redirectIfSignedIn } from "@/lib/auth";
 import { getGame, type Game } from "@/lib/games";
 import { firstParam } from "@/lib/params";
@@ -32,27 +32,26 @@ export async function AuthScreen({ searchParams, title, intro, other, ...form }:
   await redirectIfSignedIn(next);
   const game = await returnGame(next);
   return (
-    <>
-      <GameRoom game={game ?? undefined} />
-      <AuthForm
-        {...form}
-        next={next}
-        game={game && { name: game.name, coverUrl: game.coverUrl, theme: game.theme }}
-        header={
-          <header className="pool">
-            <h1 className="display text-5xl sm:text-6xl">{title}</h1>
-            <p className="mt-3 text-lg wrap-anywhere text-mute">{game ? `Then straight back to ${game.name}.` : intro}</p>
-          </header>
-        }
-        footer={
-          <p className="auth-switch">
-            {other.question}{" "}
-            <Link href={authHref(other.page, next)} className="link inline-flex min-h-11 items-center font-semibold">
-              {other.label}
-            </Link>
-          </p>
-        }
-      />
-    </>
+    <AuthForm
+      {...form}
+      next={next}
+      header={
+        <header className="flex items-center gap-3">
+          {game && <GameCover name={game.name} coverUrl={game.coverUrl} sizes="4rem" className="w-16 shrink-0" eager />}
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold">{title}</h1>
+            <p className="wrap-anywhere text-mute">{game ? `Then straight back to ${game.name}.` : intro}</p>
+          </div>
+        </header>
+      }
+      footer={
+        <p className="text-mute">
+          {other.question}{" "}
+          <Link href={authHref(other.page, next)} className="link inline-flex min-h-11 items-center font-semibold">
+            {other.label}
+          </Link>
+        </p>
+      }
+    />
   );
 }

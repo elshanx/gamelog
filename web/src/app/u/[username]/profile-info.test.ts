@@ -1,29 +1,44 @@
 import type { Profile } from "@/lib/social";
-import { diaryHref, parseView, profileMetadata } from "./profile-info";
+import { parseView, profileHref, profileMetadata } from "./profile-info";
 
 jest.mock("server-only", () => ({}));
 
 describe("parseView", () => {
-  it("shows the shelf by default, with the sort from the URL", () => {
-    expect(parseView({})).toEqual({ view: "shelf", sort: "recent" });
-    expect(parseView({ sort: ["title", "rating"] })).toEqual({ view: "shelf", sort: "title" });
+  it("shows the newest played games by default", () => {
+    expect(parseView({})).toEqual({ tab: "played", sort: "recent", rating: null, page: 1 });
   });
 
-  it("shows the diary for the diary view and for old filter links", () => {
-    expect(parseView({ view: "diary" })).toEqual({ view: "diary", status: undefined, cursor: undefined });
-    expect(parseView({ status: "backlog" })).toMatchObject({ view: "diary", status: "backlog" });
-    expect(parseView({ cursor: "abc" })).toMatchObject({ view: "diary", cursor: "abc" });
+  it("reads the tab, sort, rating and page from the URL", () => {
+    const view = parseView({ tab: "playing", sort: ["title", "rating"], rating: "9", page: "3" });
+
+    expect(view).toEqual({ tab: "playing", sort: "title", rating: 9, page: 3 });
   });
 
-  it("drops an unknown status", () => {
-    expect(parseView({ view: "diary", status: "dropped" })).toMatchObject({ status: undefined });
+  it("drops unknown values", () => {
+    const view = parseView({ tab: "wishlist", sort: "price", rating: "11", page: "0" });
+
+    expect(view).toEqual({ tab: "played", sort: "recent", rating: null, page: 1 });
+  });
+
+  it("never filters or sorts the backlog by rating", () => {
+    expect(parseView({ tab: "backlog", sort: "rating", rating: "8" })).toMatchObject({ sort: "recent", rating: null });
+  });
+
+  it("keeps the diary cursor", () => {
+    expect(parseView({ tab: "diary", cursor: "abc" })).toEqual({ tab: "diary", cursor: "abc" });
   });
 });
 
-describe("diaryHref", () => {
-  it("keeps the filter and the cursor", () => {
-    expect(diaryHref("bob", "played", "c 1")).toBe("/u/bob?view=diary&status=played&cursor=c+1#diary");
-    expect(diaryHref("bob")).toBe("/u/bob?view=diary#diary");
+describe("profileHref", () => {
+  it("leaves the defaults out of the URL", () => {
+    expect(profileHref("bob", { tab: "played", sort: "recent", rating: null, page: 1 })).toBe("/u/bob");
+  });
+
+  it("keeps everything else", () => {
+    expect(profileHref("bob", { tab: "playing", sort: "title", rating: 9, page: 2 })).toBe(
+      "/u/bob?tab=playing&sort=title&rating=9&page=2",
+    );
+    expect(profileHref("bob", { tab: "diary", cursor: "c 1" })).toBe("/u/bob?tab=diary&cursor=c+1");
   });
 });
 

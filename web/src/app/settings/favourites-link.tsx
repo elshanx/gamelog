@@ -4,15 +4,15 @@ import { profilePath } from "@/lib/params";
 
 export function FavouritesLink({ username, hasGames }: { username: string; hasGames: boolean }) {
   return (
-    <section aria-label="Favourites" className="form-panel">
-      <h2 className="display text-xl">Favourites</h2>
+    <section aria-label="Favourites" className="grid justify-items-start gap-2 border-t border-rule pt-4">
+      <h2 className="text-[0.9375rem] font-bold">Favourites</h2>
       <p className="text-mute">
         {hasGames
-          ? "Your first favourite sets the artwork of your page."
-          : "Log a game first. Then you can pick four favourites, and the first one sets your page’s artwork."}
+          ? "Pick up to four. They show at the top of your profile."
+          : "Log a game first. Then you can pick four favourites for your profile."}
       </p>
       <Link href={hasGames ? `${profilePath(username)}#favourites` : "/games"} className={buttonClass("secondary")}>
-        {hasGames ? "Edit them on your shelf" : "Find a game"}
+        {hasGames ? "Edit them on your profile" : "Find a game"}
       </Link>
     </section>
   );

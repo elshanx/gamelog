@@ -90,3 +90,10 @@
     opacity: 0.35;
   }
 }
+
+@keyframes rise {
+  from {
+    opacity: 0.001;
+    transform: translateY(12px);
+  }
+}

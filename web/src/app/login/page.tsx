@@ -18,7 +18,7 @@ export default function LoginPage({ searchParams }: { searchParams: AuthSearchPa
         <AuthScreen
           searchParams={searchParams}
           title="Log in"
-          intro="Your diary is where you left it."
+          intro="Welcome back."
           other={{ page: "/signup", question: "No account?", label: "Sign up" }}
           action={loginAction}
           fields={fields}

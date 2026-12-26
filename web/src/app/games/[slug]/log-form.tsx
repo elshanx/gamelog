@@ -17,9 +17,8 @@ const PICK_STATUS = "Choose Played, Playing or Backlog first.";
 
 const neverChanges = () => () => undefined;
 
-function stateLine(log: SavedLog, dirty: boolean): string {
-  if (dirty) return log ? "Unsaved changes" : "Not saved yet";
-  return log ? `In your diary since ${formatDate(log.createdAt)}` : "";
+function stateLine(log: NonNullable<SavedLog>, dirty: boolean): string {
+  return dirty ? "Unsaved changes" : `In your diary since ${formatDate(log.createdAt)}`;
 }
 
 export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
@@ -45,15 +44,12 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
 
   return (
     <>
-      <form className="log-form" aria-labelledby={`${id}-title`} onSubmit={submit}>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id={`${id}-title`} className="display text-2xl">
-            Your log
-          </h2>
-          <p className="text-sm text-mute">{stateLine(log, dirty)}</p>
-        </div>
+      <form className="grid grid-cols-1 gap-2" aria-labelledby={`${id}-title`} onSubmit={submit}>
+        <h2 id={`${id}-title`} className="sr-only">
+          Your log
+        </h2>
         {stale && (
-          <div role="status" className="log-notice">
+          <div role="status" className="rounded-field bg-panel px-3 pt-2 ring-1 ring-accent">
             <p>Your saved log changed somewhere else. This is your unsaved draft.</p>
             <button type="button" className="link min-h-11 cursor-pointer font-semibold" onClick={discard}>
               Use the saved one
@@ -75,17 +71,20 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
         <ReviewField id={`${id}-review`} value={values.review} onChange={(review) => edit({ review })} />
         <FormError message={unpicked && !values.status ? PICK_STATUS : error} />
         <SaveButton pending={pending} saved={saved} existing={log !== null} ready={hydrated} />
-        <p role="status" className="log-note">
+        <p role="status" className="text-center text-xs text-mute empty:-mt-2">
           {saved && `${name} is in your diary.`}
           {removed && `${name} is out of your diary.`}
         </p>
       </form>
       {log && (
-        <RemoveLog
-          hasReview={Boolean(log.review || values.review)}
-          pending={pending}
-          onRemove={() => run({ type: "remove" })}
-        />
+        <>
+          <RemoveLog
+            hasReview={Boolean(log.review || values.review)}
+            pending={pending}
+            onRemove={() => run({ type: "remove" })}
+          />
+          <p className="mt-2 text-center text-xs text-mute">{stateLine(log, dirty)}</p>
+        </>
       )}
     </>
   );

@@ -18,6 +18,12 @@ export type GameStats = components["schemas"]["GameStats"];
 
 export type Library = components["schemas"]["Library"];
 
+export type LibraryPage = components["schemas"]["LibraryShelf"];
+
+export type LibrarySort = "recent" | "rating" | "released" | "title";
+
+export type LibraryQuery = { sort: LibrarySort; rating: number | null; page: number };
+
 export type LogInput = Required<components["schemas"]["LogInput"]>;
 
 export type ProfileInput = Required<components["schemas"]["ProfileInput"]>;
@@ -28,7 +34,7 @@ const userPath = (username: string) => `/v1/users/${encodeURIComponent(username)
 
 const toggleMethod = (on: boolean) => (on ? "PUT" : "DELETE");
 
-async function getLogPage(path: string, params: { status?: LogStatus; cursor?: string }): Promise<LogPage> {
+async function getLogPage(path: string, params: { status?: LogStatus; cursor?: string; following?: string }): Promise<LogPage> {
   try {
     return await api(withQuery(path, params));
   } catch (error) {
@@ -60,8 +66,13 @@ export async function loadFeed(cursor?: string): Promise<LogPage | null> {
   }
 }
 
-export function getGameLogs(slug: string, cursor?: string): Promise<LogPage> {
-  return getLogPage(`${gamePath(slug)}/logs`, { cursor });
+export function getGameLogs(slug: string, { cursor, following }: { cursor?: string; following?: boolean }): Promise<LogPage> {
+  return getLogPage(`${gamePath(slug)}/logs`, { cursor, following: following ? "true" : undefined });
+}
+
+export function getLibraryPage(username: string, status: LogStatus, { sort, rating, page }: LibraryQuery): Promise<LibraryPage | null> {
+  const params = { sort: sort === "recent" ? undefined : sort, rating: rating?.toString(), page: page > 1 ? String(page) : undefined };
+  return orNull(api<LibraryPage>(withQuery(`${userPath(username)}/library/${status}`, params)));
 }
 
 export function getUserLogs(

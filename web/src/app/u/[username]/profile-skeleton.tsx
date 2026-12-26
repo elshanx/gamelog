@@ -1,34 +1,20 @@
+import { TileSkeleton } from "@/components/row-skeletons";
 import { Bar, Loading } from "@/components/skeleton";
-import { EmptyLedge } from "@/components/empty-ledge";
-
-const CASES = ["a", "b", "c", "d"];
 
 export function ProfileSkeleton() {
   return (
-    <Loading>
-      <div className="profile">
-        <div className="profile-head gutter">
-          <div className="who">
-            <div className="flex items-center gap-4">
-              <Bar className="size-18 rounded-full! sm:size-23" />
-              <Bar className="h-12 w-48" />
-            </div>
-            <Bar className="h-14 w-full" />
-            <Bar className="h-12 w-3/4" />
-            <Bar className="h-11 w-36 rounded-full!" />
-          </div>
-          <div className="favourites">
-            <ul>
-              {CASES.map((item) => (
-                <li key={item} className="fav-slot" />
-              ))}
-            </ul>
+    <div className="page-width pb-12">
+      <Loading>
+        <div className="flex items-start gap-4 py-5">
+          <Bar className="size-18 rounded-full!" />
+          <div className="space-y-2">
+            <Bar className="h-6 w-40" />
+            <Bar className="h-4 w-64" />
+            <Bar className="h-9 w-24" />
           </div>
         </div>
-        <div className="profile-body gutter">
-          <EmptyLedge />
-        </div>
-      </div>
-    </Loading>
+      </Loading>
+      <TileSkeleton />
+    </div>
   );
 }

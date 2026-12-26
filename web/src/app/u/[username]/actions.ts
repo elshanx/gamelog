@@ -3,14 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/api";
 import { MAX_FAVOURITES } from "@/lib/favourites";
+import { profilePath } from "@/lib/params";
 import { redirectOnExpiredSession, SESSION_ENDED } from "@/lib/session";
 import { saveFavourites, setFollow } from "@/lib/social";
 import { assertSlugs, assertText, MAX_USERNAME_LENGTH } from "@/lib/validation";
 
 export async function followAction(username: string, following: boolean): Promise<void> {
-  await redirectOnExpiredSession(() =>
-    setFollow(assertText(username, "username", MAX_USERNAME_LENGTH), following === true),
-  );
+  const valid = assertText(username, "username", MAX_USERNAME_LENGTH);
+  await redirectOnExpiredSession(() => setFollow(valid, following === true), profilePath(valid));
   revalidatePath("/", "layout");
 }
 

@@ -1,12 +1,12 @@
 import type { Game } from "@/lib/games";
-import type { Log } from "@/lib/social";
-import { averageHearts, barcodeBars, boxQuotes, description, gameFacts, gameMetadata } from "./game-info";
+import { averageHearts, description, gameFacts, gameMetadata } from "./game-info";
 
 function game(changes: Partial<Game>): Game {
   return {
     name: "Hades",
     developer: "",
     releaseDate: null,
+    releasePrecision: null,
     genres: [],
     platforms: [],
     summary: "",
@@ -16,42 +16,27 @@ function game(changes: Partial<Game>): Game {
   } as Game;
 }
 
-function log(userId: number, review: string): Log {
-  return { review, user: { id: userId } } as Log;
-}
-
 describe("gameFacts", () => {
   it("omits missing facts", () => {
-    expect(gameFacts(game({ releaseDate: "2020-09-17" }))).toEqual(["2020"]);
+    expect(gameFacts(game({}))).toEqual(["TBA"]);
+  });
+
+  it("never shows a day the release precision does not cover", () => {
+    expect(gameFacts(game({ releaseDate: "2027-12-31", releasePrecision: "year" }))).toEqual(["2027"]);
+    expect(gameFacts(game({ releaseDate: "2020-09-17", releasePrecision: "day" }))).toEqual(["17 Sept 2020"]);
+    expect(gameFacts(game({ releaseDate: "2015-05-19", releasePrecision: null }))).toEqual(["2015"]);
   });
 
   it("puts the main platforms first under short names", () => {
     const platforms = ["Linux", "Nintendo Switch", "PC (Microsoft Windows)"];
 
-    expect(gameFacts(game({ platforms }))).toEqual(["PC, Switch, Linux"]);
+    expect(gameFacts(game({ platforms }))).toEqual(["TBA", "PC, Switch, Linux"]);
   });
 });
 
 describe("averageHearts", () => {
   it("turns a ten point average into hearts", () => {
     expect(averageHearts(7.2)).toBe("3.6");
-  });
-});
-
-describe("boxQuotes", () => {
-  it("quotes other players who wrote something", () => {
-    const logs = [log(1, "mine"), log(2, ""), log(3, "great")];
-
-    expect(boxQuotes(logs, 1)).toEqual([logs[2]]);
-  });
-});
-
-describe("barcodeBars", () => {
-  it("draws the same bars for the same game without overlap", () => {
-    const bars = barcodeBars("hades");
-
-    expect(barcodeBars("hades")).toEqual(bars);
-    expect(bars.every(({ x, width }, index) => !bars[index + 1] || x + width < bars[index + 1].x)).toBe(true);
   });
 });
 

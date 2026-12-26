@@ -1,21 +1,7 @@
 @import "tailwindcss";
 @import "./styles/base.css";
 @import "./styles/popover.css";
-@import "./styles/backdrop.css";
-@import "./styles/case.css";
-@import "./styles/case-shelf.css";
-@import "./styles/game.css";
-@import "./styles/game-case.css";
-@import "./styles/log.css";
-@import "./styles/rating.css";
-@import "./styles/profile.css";
-@import "./styles/ledge.css";
-@import "./styles/shelf-items.css";
-@import "./styles/pile.css";
 @import "./styles/picker.css";
-@import "./styles/auth.css";
-@import "./styles/settings.css";
-@import "./styles/lost.css";
 
 @theme {
   --color-*: initial;
@@ -36,14 +22,6 @@
   --color-rule: var(--line);
   --color-tint: color-mix(in oklab, var(--ink) 9%, transparent);
   --font-sans: system-ui, sans-serif;
-  --font-display: system-ui, sans-serif;
-}
-
-@utility display {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
 }
 
 @utility page-width {
@@ -66,10 +44,6 @@
   @media (width >= 40rem) {
     padding-inline: 1.5rem;
   }
-}
-
-@utility gutter {
-  padding-inline: clamp(1rem, 3.6vw, 3.5rem);
 }
 
 @utility link {

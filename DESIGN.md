@@ -27,7 +27,7 @@ Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 
 
 ## Shape and layout
 
-- Flat 3:4 covers with 6px radius. No shadows, no 3D, no tilt.
+- Flat 3:4 covers with 6px radius. No shadows, no 3D, no tilt. A game is always shown as its flat cover: no cases, boxes, shelves or piles.
 - Buttons and inputs 6px radius. Menus 8px.
 - Page width 75rem. Sections have a compact heading over a thin divider.
 - Cover rows: eight across on desktop, six on tablets, sideways scroll on phones. Browse grids start at three across.
@@ -52,6 +52,12 @@ Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 
 - Players without an avatar show initials.
 - Leave missing facts out. Never invent them.
 
-## Not yet redesigned
+## Pages
 
-The game page, profile, login, sign-up, settings and error pages still use the case, shelf and artwork backdrop. Remove those with their pages.
+- **Game:** a faded artwork banner, the cover with the log panel under it, then the facts, summary, ratings, friends and reviews. Phones put a small cover beside the title, then the log panel.
+- **Profile:** avatar, name, bio, counts and four favourite covers, then Played, Playing, Backlog and Diary tabs. Sort, rating filter and page live in the URL.
+- **Removing a log:** "Remove log" sits in the quick log menu and the game page panel. A log with a review asks first, inline.
+
+## Not yet designed
+
+Login, sign-up, settings, 404 and error pages are flat and plain. They have had no design pass of their own.

@@ -3,24 +3,17 @@ import { Bar, Loading } from "@/components/skeleton";
 export function GameSkeleton() {
   return (
     <Loading>
-      <div className="game-top gutter">
-        <Bar className="h-11 w-24 rounded-full" />
-        <Bar className="mt-4 h-14 w-4/5 max-w-2xl md:h-22 max-md:mt-24" />
-        <Bar className="mt-4 h-5 w-96 max-w-full" />
-        <div className="game-stage">
-          <div className="log-panel">
-            <Bar className="h-8 w-32" />
-            <div className="grid grid-cols-3 gap-2">
-              <Bar className="h-14" />
-              <Bar className="h-14" />
-              <Bar className="h-14" />
-            </div>
-            <Bar className="h-14 w-4/5" />
-            <Bar className="h-24" />
-            <Bar className="h-13 rounded-full" />
+      <div className="page-width pb-12">
+        <div className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-4 pt-6 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-8">
+          <Bar className="aspect-[3/4] w-full" />
+          <div className="space-y-3">
+            <Bar className="h-8 w-3/4" />
+            <Bar className="h-4 w-1/2" />
           </div>
-          <div className="case-slot">
-            <Bar className="case-ghost" />
+          <div className="col-span-2 space-y-2 md:col-span-1">
+            <Bar className="h-11 w-full" />
+            <Bar className="h-11 w-full" />
+            <Bar className="h-18 w-full" />
           </div>
         </div>
       </div>

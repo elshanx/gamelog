@@ -1,7 +1,7 @@
 import { HEART } from "@/components/heart-icon";
 import { formatHearts, heartFills } from "@/lib/log";
 
-const SIZES = { s: "text-sm", m: "text-lg", l: "text-[1.1875rem] sm:text-2xl", xl: "text-3xl", rate: "text-[clamp(2rem,9.5vw,3.5rem)]" };
+const SIZES = { s: "text-sm", m: "text-lg", l: "text-[1.1875rem] sm:text-2xl", xl: "text-3xl", rate: "text-[2rem]" };
 
 const HALF_HEART = "M12 21.4 2.7 12.1a6.3 6.3 0 0 1 8.9-8.9l.4.4z";
 

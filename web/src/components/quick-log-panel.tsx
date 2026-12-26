@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { segmentClass, segmentGroupClass } from "@/components/class-names";
 import { HeartIcon } from "@/components/heart-icon";
 import { RemoveLog } from "@/components/remove-log";
 import { heartFills, LOG_STATUSES, STATUS_LABEL } from "@/lib/log";
@@ -25,14 +26,14 @@ export function QuickLogPanel({ name, href, result, pending, onChange, onRemove 
   return (
     <>
       <p className="mb-2 truncate font-semibold">{name}</p>
-      <div role="group" aria-label="Status" className="grid grid-cols-3 overflow-hidden rounded-field ring-1 ring-rule">
+      <div role="group" aria-label="Status" className={segmentGroupClass}>
         {LOG_STATUSES.map((status) => (
           <button
             key={status}
             type="button"
             aria-pressed={log?.status === status}
             onClick={() => onChange({ status })}
-            className="min-h-11 cursor-pointer hover:bg-tint aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-deep pointer-fine:min-h-9"
+            className={`${segmentClass} aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-deep`}
           >
             {STATUS_LABEL[status]}
           </button>

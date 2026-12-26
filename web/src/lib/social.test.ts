@@ -4,6 +4,7 @@ import {
   getGameLogs,
   getLibrary,
   getProfile,
+  getLibraryPage,
   getUserLogs,
   removeLog,
   saveFavourites,
@@ -33,7 +34,7 @@ describe("page queries", () => {
   });
 
   it("encodes the game slug and cursor for game logs", async () => {
-    await getGameLogs("a/b?c", "x&y");
+    await getGameLogs("a/b?c", { cursor: "x&y" });
 
     expect(mockApi).toHaveBeenCalledWith(`/v1/games/${encodeURIComponent("a/b?c")}/logs?cursor=x%26y`);
   });
@@ -47,6 +48,18 @@ describe("page queries", () => {
       `/v1/users/${encodeURIComponent("bob/../x")}/logs?status=playing&cursor=n`,
     );
     expect(mockApi).toHaveBeenNthCalledWith(2, "/v1/users/bob/logs");
+  });
+});
+
+describe("getLibraryPage", () => {
+  it("sends only the sort, rating and page that differ from the default", async () => {
+    await getLibraryPage("bob", "played", { sort: "recent", rating: null, page: 1 });
+    await getLibraryPage("bob", "backlog", { sort: "title", rating: 9, page: 3 });
+
+    expect(mockApi.mock.calls).toEqual([
+      ["/v1/users/bob/library/played"],
+      ["/v1/users/bob/library/backlog?sort=title&rating=9&page=3"],
+    ]);
   });
 });
 
@@ -127,7 +140,7 @@ describe("stale pages", () => {
   });
 });
 
-describe("shelves", () => {
+describe("library", () => {
   it("returns null for a missing user and throws other errors", async () => {
     mockApi.mockRejectedValueOnce(new ApiError(404, "not_found", "missing"));
     await expect(getLibrary("ghost")).resolves.toBeNull();

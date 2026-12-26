@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { TileSkeleton } from "@/components/row-skeletons";
+import { TabBar } from "@/components/tab-bar";
 import { getCurrentUser } from "@/lib/api";
 import { pickableGames } from "@/lib/favourites";
-import { leadGame } from "@/lib/shelf";
-import { getLibrary, getProfile } from "@/lib/social";
+import { LOG_STATUSES, STATUS_LABEL } from "@/lib/log";
+import { getLibrary, getProfile, type Profile } from "@/lib/social";
 import { DiaryView } from "./diary-view";
 import { Favourites } from "./favourites";
+import { LibraryView } from "./library-view";
 import { ProfileHeader } from "./profile-header";
-import { parseView, profileMetadata, type ProfileQuery } from "./profile-info";
-import { ProfileNav } from "./profile-nav";
+import { parseView, profileHref, profileMetadata, type ProfileQuery, type ProfileView } from "./profile-info";
 import { ProfileSkeleton } from "./profile-skeleton";
-import { ProfileStage } from "./profile-stage";
-import { ShelfView } from "./shelf-view";
 
 type Props = { params: Promise<{ username: string }>; searchParams: Promise<ProfileQuery> };
 
@@ -21,37 +21,46 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   return profile ? profileMetadata(profile) : { title: "Page not found" };
 }
 
+async function loadPickable(username: string) {
+  const library = await getLibrary(username);
+  return library ? pickableGames(LOG_STATUSES.flatMap((status) => library[status].items)) : [];
+}
+
+function profileTabs({ user, playedCount, playingCount, backlogCount }: Profile, current: ProfileView["tab"]) {
+  const counts = { played: playedCount, playing: playingCount, backlog: backlogCount };
+  const statuses = LOG_STATUSES.map((tab) => ({
+    href: profileHref(user.username, { tab, sort: "recent", rating: null, page: 1 }),
+    label: STATUS_LABEL[tab],
+    current: tab === current,
+    count: counts[tab],
+  }));
+  const diary = { href: profileHref(user.username, { tab: "diary", cursor: undefined }), label: "Diary" };
+  return [...statuses, { ...diary, current: current === "diary" }];
+}
+
 async function ProfileScreen({ params, searchParams }: Props) {
   const [{ username }, query] = await Promise.all([params, searchParams]);
-  const [viewer, profile, library] = await Promise.all([getCurrentUser(), getProfile(username), getLibrary(username)]);
-  if (!profile || !library) notFound();
+  const [viewer, profile] = await Promise.all([getCurrentUser(), getProfile(username)]);
+  if (!profile) notFound();
 
   const { user, favourites } = profile;
   const own = viewer?.id === user.id;
-  const visitor = viewer !== null && !own;
-  const current = parseView(query);
-  const { played, playing, backlog } = library;
-  const lead = leadGame(favourites, library);
-  const pickable = own ? pickableGames([...played.items, ...playing.items, ...backlog.items]) : [];
+  const view = parseView(query);
+  const pickable = own ? await loadPickable(user.username) : [];
   return (
-    <ProfileStage key={user.username} lead={lead}>
-      <div className="profile">
-        <div className="profile-head gutter">
-          <ProfileHeader profile={profile} library={library} own={own} canFollow={visitor} />
-          <Favourites games={favourites} own={own} pickable={pickable} />
-        </div>
-        <div className="profile-body">
-          <ProfileNav username={user.username} view={current.view} library={library} />
-          <div className="mt-8">
-            {current.view === "diary" ? (
-              <DiaryView username={user.username} status={current.status} cursor={current.cursor} canLike={visitor} own={own} />
-            ) : (
-              <ShelfView username={user.username} name={user.displayName} own={own} library={library} sort={current.sort} />
-            )}
-          </div>
-        </div>
-      </div>
-    </ProfileStage>
+    <div className="page-width pb-12">
+      <ProfileHeader profile={profile} viewerId={viewer?.id}>
+        <Favourites games={favourites} own={own} pickable={pickable} />
+      </ProfileHeader>
+      <TabBar label="Library" tabs={profileTabs(profile, view.tab)} />
+      <Suspense key={profileHref(user.username, view)} fallback={<TileSkeleton />}>
+        {view.tab === "diary" ? (
+          <DiaryView username={user.username} cursor={view.cursor} canLike={viewer !== null && !own} own={own} />
+        ) : (
+          <LibraryView username={user.username} view={view} own={own} signedIn={viewer !== null} />
+        )}
+      </Suspense>
+    </div>
   );
 }
 
