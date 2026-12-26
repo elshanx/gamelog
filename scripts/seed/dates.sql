@@ -10,7 +10,7 @@ with bounds as (
   select l.id, case when g.release_date <= current_date then greatest(u.created_at, g.release_date::timestamptz) else u.created_at end as earliest
   from logs l join seeded s on s.id = l.user_id join users u on u.id = l.user_id join games g on g.id = l.game_id
 ), picked as (
-  select id, earliest + (1 - random() ^ 2) * (now() - earliest) as at from bounds
+  select id, earliest + sqrt(random()) * (now() - earliest) as at from bounds
 )
 update logs l set created_at = p.at, updated_at = p.at, played_at = case when l.status = 'played' then p.at end
 from picked p where p.id = l.id;
