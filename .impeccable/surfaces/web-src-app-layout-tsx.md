@@ -1,22 +1,26 @@
 ---
-version: 2
+version: 1
 slug: "web-src-app-layout-tsx"
 primary_target: "web/src/app/layout.tsx"
 related_targets: []
 ---
 
-Mode: Operate. Scope: the whole web app.
+Mode: Operate. Scope: the whole web app, being prepared for public launch.
 
-Audience and job: a dedicated player logs a game in a few taps, then sees what friends played. Close to Letterboxd in purpose, unmistakably about games. Not cartoonish, not a spreadsheet.
+Audience and job: a player sees what is popular, newly released and announced, what friends played, and logs a game in one or two taps.
 
-The owner rejected the first direction (Cross-Review Page) and approved the console direction on 2026-12-24. Rules are in DESIGN.md.
+The owner rejected the console direction on 2026-12-26 ("looks like a cartoon page", 3D boxes and shelf). They named Backloggd as the reference. Mock: .impeccable/mocks/library/.
 
 ## Direction contract
 
-THESIS: the game you are on takes over the room.
+THESIS: a dense, quiet game library. Covers carry the colour; the interface stays neutral.
 
-HOME: full-page artwork of the focused log, its title, the friend's hearts and words, and a dock of covers. Lanes: Friends, Now playing, Your backlog. A scannable feed sits below.
+OWN-WORLD: one dark neutral palette, one coral accent, system UI font, flat 3:4 covers with 6px radius, thin dividers, small hearts, GG. No 3D, shelf, pile, dock or per-game recolouring.
 
-GAME PAGE: the same art, the case, and the log panel with status, hearts and review as the main interaction.
+STORY: browse popular, new and announced games, read friends, log from any cover.
 
-PROFILE: a shelf. Played games stand as spines by year, the backlog lies in a pile, four favourites face out.
+FIRST VIEWPORT: compact header with search and "Log a game", then the Popular and New releases cover rows.
+
+FORM: the reference's library layout. seed: none (pinned) "Backloggd".
+
+FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"
