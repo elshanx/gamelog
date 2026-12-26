@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	SimilarLimit  = 8
+	similarLimit  = 8
 	seriesLimit   = 3
 	seriesFilter  = "total_rating_count >= 10 & game_type = (0,4,8)"
 	byRatingCount = "; sort total_rating_count desc"
@@ -33,7 +33,7 @@ func (c *Client) Similar(ctx context.Context, id int64) ([]Game, error) {
 		return nil, err
 	}
 	games := interleave(series[:min(len(series), seriesLimit)], listed)
-	return games[:min(len(games), SimilarLimit)], nil
+	return games[:min(len(games), similarLimit)], nil
 }
 
 func (c *Client) relatedGames(ctx context.Context, field string, ids []int64, where string) ([]Game, error) {
