@@ -60,6 +60,9 @@ func (s *Server) handleGetProfile(w http.ResponseWriter, r *http.Request) {
 		FollowerCount:  profile.FollowerCount,
 		FollowingCount: profile.FollowingCount,
 		LogCount:       profile.LogCount,
+		PlayedCount:    profile.PlayedCount,
+		PlayingCount:   profile.PlayingCount,
+		BacklogCount:   profile.BacklogCount,
 		ViewerFollows:  profile.ViewerFollows,
 		Favourites:     favourites,
 	})

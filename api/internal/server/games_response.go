@@ -39,6 +39,7 @@ func newGameResponse(game db.Game) apitypes.Game {
 		Theme:      game.Theme,
 	}
 	response.ReleaseDate = formatReleaseDate(game)
+	response.ReleasePrecision = releasePrecision(game)
 	return response
 }
 
@@ -50,31 +51,42 @@ func formatReleaseDate(game db.Game) *string {
 	return &releaseDate
 }
 
-func newGameListItemResponse(game db.Game) apitypes.GameListItem {
-	summary := newGameSummaryResponse(game)
-	item := apitypes.GameListItem{
-		ID:          summary.ID,
-		Slug:        summary.Slug,
-		Name:        summary.Name,
-		CoverURL:    summary.CoverURL,
-		ArtworkURL:  summary.ArtworkURL,
-		Theme:       summary.Theme,
-		ReleaseYear: summary.ReleaseYear,
-		ReleaseDate: formatReleaseDate(game),
+func releasePrecision(game db.Game) *apitypes.ReleasePrecision {
+	if !game.ReleaseDate.Valid || game.ReleasePrecision == "" {
+		return nil
 	}
-	if item.ReleaseDate != nil && game.ReleasePrecision != "" {
-		precision := apitypes.GameListItemReleasePrecision(game.ReleasePrecision)
-		item.ReleasePrecision = &precision
-	}
-	return item
+	precision := apitypes.ReleasePrecision(game.ReleasePrecision)
+	return &precision
 }
 
-func newGameStatsResponse(stats db.GetGameStatsRow) apitypes.GameStats {
-	return apitypes.GameStats{
-		AverageRating: averageRating(stats.RatingSum, stats.RatingCount),
-		RatingCount:   stats.RatingCount,
-		LogCount:      stats.LogCount,
+func newGameListItemResponse(game db.Game) apitypes.GameListItem {
+	summary := newGameSummaryResponse(game)
+	return apitypes.GameListItem{
+		ID:               summary.ID,
+		Slug:             summary.Slug,
+		Name:             summary.Name,
+		CoverURL:         summary.CoverURL,
+		ArtworkURL:       summary.ArtworkURL,
+		Theme:            summary.Theme,
+		ReleaseYear:      summary.ReleaseYear,
+		ReleaseDate:      formatReleaseDate(game),
+		ReleasePrecision: releasePrecision(game),
 	}
+}
+
+func newGameStatsResponse(counts []db.ListRatingCountsRow) apitypes.GameStats {
+	stats := apitypes.GameStats{Ratings: make([]int64, maxRating)}
+	var sum int64
+	for _, row := range counts {
+		stats.LogCount += row.LogCount
+		if row.Rating.Valid {
+			stats.Ratings[row.Rating.Int16-1] = row.LogCount
+			stats.RatingCount += row.LogCount
+			sum += int64(row.Rating.Int16) * row.LogCount
+		}
+	}
+	stats.AverageRating = averageRating(sum, stats.RatingCount)
+	return stats
 }
 
 func averageRating(sum, count int64) *float64 {

@@ -54,7 +54,15 @@ func (s *Server) handleGameLogs(w http.ResponseWriter, r *http.Request) {
 		s.writeInternalError(w, r, fmt.Errorf("get game: %w", err))
 		return
 	}
-	s.writeLogPage(w, r, db.ListLogsParams{GameID: pgInt8(game.ID), ReviewedOnly: true})
+	params := db.ListLogsParams{GameID: pgInt8(game.ID), ReviewedOnly: true}
+	if r.URL.Query().Get("following") == "true" {
+		viewer, ok := s.requireUser(w, r)
+		if !ok {
+			return
+		}
+		params.FollowedBy = pgInt8(viewer.ID)
+	}
+	s.writeLogPage(w, r, params)
 }
 
 func (s *Server) handleUserLogs(w http.ResponseWriter, r *http.Request) {

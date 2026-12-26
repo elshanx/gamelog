@@ -226,9 +226,14 @@ paths:
       security: [{}, {cookieAuth: []}]
       parameters:
         - $ref: "#/components/parameters/Cursor"
+        - name: following
+          in: query
+          description: When true, only logs of users the viewer follows. Needs a session.
+          schema: {type: boolean}
       responses:
         "200": {$ref: "#/components/responses/LogPage"}
         "400": {$ref: "#/components/responses/Error", description: invalid_cursor}
+        "401": {$ref: "#/components/responses/Error", description: "unauthenticated, only with following"}
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
@@ -303,6 +308,39 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Library"}
+        "404": {$ref: "#/components/responses/Error", description: not_found}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
+  /v1/users/{username}/library/{status}:
+    parameters:
+      - $ref: "#/components/parameters/Username"
+      - name: status
+        in: path
+        required: true
+        schema: {$ref: "#/components/schemas/LogStatus"}
+    get:
+      operationId: getLibraryShelf
+      description: >-
+        One shelf, 48 logs a page. total counts every log that matches the filter. Unrated or undated logs sort last.
+      security: [{}, {cookieAuth: []}]
+      parameters:
+        - name: sort
+          in: query
+          description: recent is the default. It uses playedAt on the played shelf and updatedAt elsewhere.
+          schema: {type: string, enum: [recent, rating, released, title]}
+        - name: rating
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10}
+        - name: page
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 10000}
+      responses:
+        "200":
+          description: The page. Empty past the last page.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/LibraryShelf"}
+        "400": {$ref: "#/components/responses/Error", description: "invalid_status, invalid_sort, invalid_rating or invalid_page"}
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
@@ -492,11 +530,14 @@ components:
               type: [string, "null"]
               description: Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day.
             releasePrecision:
-              description: How much of releaseDate is known. Null when releaseDate is null.
+              description: How much of releaseDate is known. Null when releaseDate is null or the precision is unknown.
               anyOf:
-                - type: string
-                  enum: [day, month, quarter, year]
+                - $ref: "#/components/schemas/ReleasePrecision"
                 - type: "null"
+
+    ReleasePrecision:
+      type: string
+      enum: [day, month, quarter, year]
 
     GameList:
       type: object
@@ -509,7 +550,7 @@ components:
 
     Game:
       type: object
-      required: [id, slug, name, summary, coverUrl, releaseDate, genres, platforms, stats, viewerLog, artworkUrl, developer, theme]
+      required: [id, slug, name, summary, coverUrl, releaseDate, releasePrecision, genres, platforms, stats, viewerLog, artworkUrl, developer, theme]
       properties:
         id: {type: integer, format: int64}
         slug: {type: string}
@@ -529,7 +570,12 @@ components:
             - type: "null"
         releaseDate:
           type: [string, "null"]
-          description: Calendar date as YYYY-MM-DD.
+          description: Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day.
+        releasePrecision:
+          description: How much of releaseDate is known. Null when releaseDate is null or the precision is unknown.
+          anyOf:
+            - $ref: "#/components/schemas/ReleasePrecision"
+            - type: "null"
         genres:
           type: array
           items: {type: string}
@@ -545,8 +591,14 @@ components:
 
     GameStats:
       type: object
-      required: [averageRating, ratingCount, logCount]
+      required: [averageRating, ratingCount, logCount, ratings]
       properties:
+        ratings:
+          type: array
+          description: Count of ratings for each value from 1 to 10, in order.
+          minItems: 10
+          maxItems: 10
+          items: {type: integer, format: int64}
         averageRating:
           type: [number, "null"]
           format: double
@@ -602,12 +654,15 @@ components:
 
     Profile:
       type: object
-      required: [user, followerCount, followingCount, logCount, viewerFollows, favourites]
+      required: [user, followerCount, followingCount, logCount, playedCount, playingCount, backlogCount, viewerFollows, favourites]
       properties:
         user: {$ref: "#/components/schemas/PublicUser"}
         followerCount: {type: integer, format: int64}
         followingCount: {type: integer, format: int64}
         logCount: {type: integer, format: int64}
+        playedCount: {type: integer, format: int64}
+        playingCount: {type: integer, format: int64}
+        backlogCount: {type: integer, format: int64}
         viewerFollows: {type: boolean}
         favourites:
           type: array

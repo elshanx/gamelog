@@ -11,6 +11,26 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const countShelf = `-- name: CountShelf :one
+select count(*) from logs
+where user_id = $1
+  and status = $2
+  and ($3::smallint is null or rating = $3)
+`
+
+type CountShelfParams struct {
+	UserID int64
+	Status string
+	Rating pgtype.Int2
+}
+
+func (q *Queries) CountShelf(ctx context.Context, arg CountShelfParams) (int64, error) {
+	row := q.db.QueryRow(ctx, countShelf, arg.UserID, arg.Status, arg.Rating)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const deleteLogByGameSlug = `-- name: DeleteLogByGameSlug :execrows
 delete from logs l
 using games g
@@ -42,28 +62,6 @@ type DeleteLogLikeParams struct {
 func (q *Queries) DeleteLogLike(ctx context.Context, arg DeleteLogLikeParams) error {
 	_, err := q.db.Exec(ctx, deleteLogLike, arg.UserID, arg.LogID)
 	return err
-}
-
-const getGameStats = `-- name: GetGameStats :one
-select
-    count(rating) as rating_count,
-    count(*) as log_count,
-    coalesce(sum(rating), 0)::bigint as rating_sum
-from logs
-where game_id = $1
-`
-
-type GetGameStatsRow struct {
-	RatingCount int64
-	LogCount    int64
-	RatingSum   int64
-}
-
-func (q *Queries) GetGameStats(ctx context.Context, gameID int64) (GetGameStatsRow, error) {
-	row := q.db.QueryRow(ctx, getGameStats, gameID)
-	var i GetGameStatsRow
-	err := row.Scan(&i.RatingCount, &i.LogCount, &i.RatingSum)
-	return i, err
 }
 
 const getLibraryStats = `-- name: GetLibraryStats :one
@@ -129,16 +127,20 @@ where ($3::bigint is null or l.user_id = $3)
   and ($5::bigint is null or l.game_id = $5)
   and ($6::text is null or l.status = $6)
   and ($2::bigint is null or f.follower_id is not null)
-  and (not $7::boolean or l.rating is not null or l.review <> '')
+  and ($7::smallint is null or l.rating = $7)
+  and (not $8::boolean or l.rating is not null or l.review <> '')
   and (
-      $8::timestamptz is null
-      or (l.updated_at, l.id) < ($8::timestamptz, $9::bigint)
+      $9::timestamptz is null
+      or (l.updated_at, l.id) < ($9::timestamptz, $10::bigint)
   )
 order by
-    case when $10::boolean then l.played_at end desc nulls last,
+    case when $11::text = 'rating' then l.rating end desc nulls last,
+    case when $11::text = 'released' then g.release_date end desc nulls last,
+    case when $11::text = 'title' then lower(g.name) end,
+    case when $12::boolean then l.played_at end desc nulls last,
     l.updated_at desc,
     l.id desc
-limit $11
+limit $14 offset $13
 `
 
 type ListLogsParams struct {
@@ -148,10 +150,13 @@ type ListLogsParams struct {
 	Ids             []int64
 	GameID          pgtype.Int8
 	Status          pgtype.Text
+	Rating          pgtype.Int2
 	ReviewedOnly    bool
 	CursorUpdatedAt pgtype.Timestamptz
 	CursorID        pgtype.Int8
+	Sort            pgtype.Text
 	ByPlayedAt      bool
+	PageOffset      int32
 	PageSize        int32
 }
 
@@ -171,10 +176,13 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 		arg.Ids,
 		arg.GameID,
 		arg.Status,
+		arg.Rating,
 		arg.ReviewedOnly,
 		arg.CursorUpdatedAt,
 		arg.CursorID,
+		arg.Sort,
 		arg.ByPlayedAt,
+		arg.PageOffset,
 		arg.PageSize,
 	)
 	if err != nil {
@@ -218,6 +226,38 @@ func (q *Queries) ListLogs(ctx context.Context, arg ListLogsParams) ([]ListLogsR
 			&i.LikeCount,
 			&i.LikedByViewer,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRatingCounts = `-- name: ListRatingCounts :many
+select rating, count(*) as log_count
+from logs
+where game_id = $1
+group by rating
+`
+
+type ListRatingCountsRow struct {
+	Rating   pgtype.Int2
+	LogCount int64
+}
+
+func (q *Queries) ListRatingCounts(ctx context.Context, gameID int64) ([]ListRatingCountsRow, error) {
+	rows, err := q.db.Query(ctx, listRatingCounts, gameID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListRatingCountsRow
+	for rows.Next() {
+		var i ListRatingCountsRow
+		if err := rows.Scan(&i.Rating, &i.LogCount); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

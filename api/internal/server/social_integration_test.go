@@ -208,6 +208,9 @@ func TestGameStatsAndPublicLogs(t *testing.T) {
 	if detail.Stats.AverageRating == nil || *detail.Stats.AverageRating != 3.7 || detail.Stats.RatingCount != 3 || detail.Stats.LogCount != 5 {
 		t.Errorf("stats = %+v", detail.Stats)
 	}
+	if want := []int64{0, 0, 1, 2, 0, 0, 0, 0, 0, 0}; !slices.Equal(detail.Stats.Ratings, want) {
+		t.Errorf("ratings = %v, want %v", detail.Stats.Ratings, want)
+	}
 	if detail.ViewerLog != nil {
 		t.Errorf("anonymous viewerLog = %+v, want nil", detail.ViewerLog)
 	}
@@ -302,7 +305,7 @@ func TestFollowAndProfile(t *testing.T) {
 	for range 2 {
 		expectStatus(t, send(t, bob.client, http.MethodPut, followURL, nil), http.StatusNoContent)
 	}
-	if got := profileAs(bob.client); got.FollowerCount != 1 || got.FollowingCount != 0 || got.LogCount != 1 || !got.ViewerFollows || got.User.ID != alice.self.ID {
+	if got := profileAs(bob.client); got.FollowerCount != 1 || got.FollowingCount != 0 || got.LogCount != 1 || got.PlayedCount != 1 || got.PlayingCount != 0 || got.BacklogCount != 0 || !got.ViewerFollows || got.User.ID != alice.self.ID {
 		t.Errorf("profile as bob = %+v", got)
 	}
 	if got := profileAs(alice.client); got.ViewerFollows {

@@ -31,6 +31,9 @@ select
     (select count(*) from follows f where f.followee_id = u.id) as follower_count,
     (select count(*) from follows f where f.follower_id = u.id) as following_count,
     (select count(*) from logs l where l.user_id = u.id) as log_count,
+    (select count(*) from logs l where l.user_id = u.id and l.status = 'played') as played_count,
+    (select count(*) from logs l where l.user_id = u.id and l.status = 'playing') as playing_count,
+    (select count(*) from logs l where l.user_id = u.id and l.status = 'backlog') as backlog_count,
     exists (
         select 1 from follows f
         where f.follower_id = $1 and f.followee_id = u.id
@@ -49,6 +52,9 @@ type GetProfileRow struct {
 	FollowerCount  int64
 	FollowingCount int64
 	LogCount       int64
+	PlayedCount    int64
+	PlayingCount   int64
+	BacklogCount   int64
 	ViewerFollows  bool
 }
 
@@ -67,6 +73,9 @@ func (q *Queries) GetProfile(ctx context.Context, arg GetProfileParams) (GetProf
 		&i.FollowerCount,
 		&i.FollowingCount,
 		&i.LogCount,
+		&i.PlayedCount,
+		&i.PlayingCount,
+		&i.BacklogCount,
 		&i.ViewerFollows,
 	)
 	return i, err

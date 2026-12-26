@@ -265,6 +265,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/{username}/library/{status}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+                status: components["schemas"]["LogStatus"];
+            };
+            cookie?: never;
+        };
+        /** @description One shelf, 48 logs a page. total counts every log that matches the filter. Unrated or undated logs sort last. */
+        get: operations["getLibraryShelf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{username}/follow": {
         parameters: {
             query?: never;
@@ -373,9 +393,11 @@ export interface components {
         GameListItem: components["schemas"]["GameSummary"] & {
             /** @description Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day. */
             releaseDate: string | null;
-            /** @description How much of releaseDate is known. Null when releaseDate is null. */
-            releasePrecision: ("day" | "month" | "quarter" | "year") | null;
+            /** @description How much of releaseDate is known. Null when releaseDate is null or the precision is unknown. */
+            releasePrecision: components["schemas"]["ReleasePrecision"] | null;
         };
+        /** @enum {string} */
+        ReleasePrecision: "day" | "month" | "quarter" | "year";
         GameList: {
             games: components["schemas"]["GameListItem"][];
         };
@@ -392,8 +414,10 @@ export interface components {
             developer: string;
             /** @description Null when there are no images or they are unavailable. */
             theme: components["schemas"]["Theme"] | null;
-            /** @description Calendar date as YYYY-MM-DD. */
+            /** @description Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day. */
             releaseDate: string | null;
+            /** @description How much of releaseDate is known. Null when releaseDate is null or the precision is unknown. */
+            releasePrecision: components["schemas"]["ReleasePrecision"] | null;
             genres: string[];
             platforms: string[];
             stats: components["schemas"]["GameStats"];
@@ -401,6 +425,8 @@ export interface components {
             viewerLog: components["schemas"]["Log"] | null;
         };
         GameStats: {
+            /** @description Count of ratings for each value from 1 to 10, in order. */
+            ratings: number[];
             /**
              * Format: double
              * @description Rounded to one decimal. Null without ratings.
@@ -451,6 +477,12 @@ export interface components {
             followingCount: number;
             /** Format: int64 */
             logCount: number;
+            /** Format: int64 */
+            playedCount: number;
+            /** Format: int64 */
+            playingCount: number;
+            /** Format: int64 */
+            backlogCount: number;
             viewerFollows: boolean;
             favourites: components["schemas"]["GameSummary"][];
         };
@@ -903,6 +935,8 @@ export interface operations {
             query?: {
                 /** @description The nextCursor of the previous page. */
                 cursor?: components["parameters"]["Cursor"];
+                /** @description When true, only logs of users the viewer follows. Needs a session. */
+                following?: boolean;
             };
             header?: never;
             path: {
@@ -915,6 +949,8 @@ export interface operations {
             200: components["responses"]["LogPage"];
             /** @description invalid_cursor */
             400: components["responses"]["Error"];
+            /** @description unauthenticated, only with following */
+            401: components["responses"]["Error"];
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */
@@ -1048,6 +1084,40 @@ export interface operations {
                     "application/json": components["schemas"]["Library"];
                 };
             };
+            /** @description not_found */
+            404: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    getLibraryShelf: {
+        parameters: {
+            query?: {
+                /** @description recent is the default. It uses playedAt on the played shelf and updatedAt elsewhere. */
+                sort?: "recent" | "rating" | "released" | "title";
+                rating?: number;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                username: components["parameters"]["Username"];
+                status: components["schemas"]["LogStatus"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The page. Empty past the last page. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryShelf"];
+                };
+            };
+            /** @description invalid_status, invalid_sort, invalid_rating or invalid_page */
+            400: components["responses"]["Error"];
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */

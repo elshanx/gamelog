@@ -16,13 +16,13 @@ func (s *Server) handleGetGame(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	stats, err := s.queries.GetGameStats(r.Context(), game.ID)
+	counts, err := s.queries.ListRatingCounts(r.Context(), game.ID)
 	if err != nil {
-		s.writeInternalError(w, r, fmt.Errorf("get game stats: %w", err))
+		s.writeInternalError(w, r, fmt.Errorf("list rating counts: %w", err))
 		return
 	}
 	response := newGameResponse(game)
-	response.Stats = newGameStatsResponse(stats)
+	response.Stats = newGameStatsResponse(counts)
 
 	if viewer, ok := auth.UserFromContext(r.Context()); ok {
 		response.ViewerLog, err = findLog(r.Context(), s.queries, viewer.ID, game.ID)

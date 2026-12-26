@@ -7,30 +7,6 @@ import (
 	"time"
 )
 
-// Defines values for GameListItemReleasePrecision.
-const (
-	Day     GameListItemReleasePrecision = "day"
-	Month   GameListItemReleasePrecision = "month"
-	Quarter GameListItemReleasePrecision = "quarter"
-	Year    GameListItemReleasePrecision = "year"
-)
-
-// Valid indicates whether the value is a known member of the GameListItemReleasePrecision enum.
-func (e GameListItemReleasePrecision) Valid() bool {
-	switch e {
-	case Day:
-		return true
-	case Month:
-		return true
-	case Quarter:
-		return true
-	case Year:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for LogStatus.
 const (
 	Backlog LogStatus = "backlog"
@@ -52,6 +28,30 @@ func (e LogStatus) Valid() bool {
 	}
 }
 
+// Defines values for ReleasePrecision.
+const (
+	Day     ReleasePrecision = "day"
+	Month   ReleasePrecision = "month"
+	Quarter ReleasePrecision = "quarter"
+	Year    ReleasePrecision = "year"
+)
+
+// Valid indicates whether the value is a known member of the ReleasePrecision enum.
+func (e ReleasePrecision) Valid() bool {
+	switch e {
+	case Day:
+		return true
+	case Month:
+		return true
+	case Quarter:
+		return true
+	case Year:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetGameListParamsList.
 const (
 	New      GetGameListParamsList = "new"
@@ -67,6 +67,30 @@ func (e GetGameListParamsList) Valid() bool {
 	case Popular:
 		return true
 	case Upcoming:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetLibraryShelfParamsSort.
+const (
+	Rating   GetLibraryShelfParamsSort = "rating"
+	Recent   GetLibraryShelfParamsSort = "recent"
+	Released GetLibraryShelfParamsSort = "released"
+	Title    GetLibraryShelfParamsSort = "title"
+)
+
+// Valid indicates whether the value is a known member of the GetLibraryShelfParamsSort enum.
+func (e GetLibraryShelfParamsSort) Valid() bool {
+	switch e {
+	case Rating:
+		return true
+	case Recent:
+		return true
+	case Released:
+		return true
+	case Title:
 		return true
 	default:
 		return false
@@ -103,11 +127,14 @@ type Game struct {
 	Name      string   `json:"name"`
 	Platforms []string `json:"platforms"`
 
-	// ReleaseDate Calendar date as YYYY-MM-DD.
-	ReleaseDate *string   `json:"releaseDate"`
-	Slug        string    `json:"slug"`
-	Stats       GameStats `json:"stats"`
-	Summary     string    `json:"summary"`
+	// ReleaseDate Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day.
+	ReleaseDate *string `json:"releaseDate"`
+
+	// ReleasePrecision How much of releaseDate is known. Null when releaseDate is null or the precision is unknown.
+	ReleasePrecision *ReleasePrecision `json:"releasePrecision"`
+	Slug             string            `json:"slug"`
+	Stats            GameStats         `json:"stats"`
+	Summary          string            `json:"summary"`
 
 	// Theme Null when there are no images or they are unavailable.
 	Theme *Theme `json:"theme"`
@@ -132,17 +159,14 @@ type GameListItem struct {
 	// ReleaseDate Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day.
 	ReleaseDate *string `json:"releaseDate"`
 
-	// ReleasePrecision How much of releaseDate is known. Null when releaseDate is null.
-	ReleasePrecision *GameListItemReleasePrecision `json:"releasePrecision"`
-	ReleaseYear      *int                          `json:"releaseYear"`
-	Slug             string                        `json:"slug"`
+	// ReleasePrecision How much of releaseDate is known. Null when releaseDate is null or the precision is unknown.
+	ReleasePrecision *ReleasePrecision `json:"releasePrecision"`
+	ReleaseYear      *int              `json:"releaseYear"`
+	Slug             string            `json:"slug"`
 
 	// Theme Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable.
 	Theme *Theme `json:"theme"`
 }
-
-// GameListItemReleasePrecision defines model for GameListItem.ReleasePrecision.
-type GameListItemReleasePrecision string
 
 // GameSearchResult defines model for GameSearchResult.
 type GameSearchResult struct {
@@ -155,6 +179,9 @@ type GameStats struct {
 	AverageRating *float64 `json:"averageRating"`
 	LogCount      int64    `json:"logCount"`
 	RatingCount   int64    `json:"ratingCount"`
+
+	// Ratings Count of ratings for each value from 1 to 10, in order.
+	Ratings []int64 `json:"ratings"`
 }
 
 // GameSummary defines model for GameSummary.
@@ -244,10 +271,13 @@ type LoginInput struct {
 
 // Profile defines model for Profile.
 type Profile struct {
+	BacklogCount   int64         `json:"backlogCount"`
 	Favourites     []GameSummary `json:"favourites"`
 	FollowerCount  int64         `json:"followerCount"`
 	FollowingCount int64         `json:"followingCount"`
 	LogCount       int64         `json:"logCount"`
+	PlayedCount    int64         `json:"playedCount"`
+	PlayingCount   int64         `json:"playingCount"`
 	User           PublicUser    `json:"user"`
 	ViewerFollows  bool          `json:"viewerFollows"`
 }
@@ -269,6 +299,9 @@ type PublicUser struct {
 	ID          int64     `json:"id"`
 	Username    string    `json:"username"`
 }
+
+// ReleasePrecision defines model for ReleasePrecision.
+type ReleasePrecision string
 
 // SignupInput defines model for SignupInput.
 type SignupInput struct {
@@ -339,7 +372,21 @@ type SearchGamesParams struct {
 type ListGameLogsParams struct {
 	// Cursor The nextCursor of the previous page.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Following When true, only logs of users the viewer follows. Needs a session.
+	Following *bool `form:"following,omitempty" json:"following,omitempty"`
 }
+
+// GetLibraryShelfParams defines parameters for GetLibraryShelf.
+type GetLibraryShelfParams struct {
+	// Sort recent is the default. It uses playedAt on the played shelf and updatedAt elsewhere.
+	Sort   *GetLibraryShelfParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+	Rating *int                       `form:"rating,omitempty" json:"rating,omitempty"`
+	Page   *int                       `form:"page,omitempty" json:"page,omitempty"`
+}
+
+// GetLibraryShelfParamsSort defines parameters for GetLibraryShelf.
+type GetLibraryShelfParamsSort string
 
 // ListUserLogsParams defines parameters for ListUserLogs.
 type ListUserLogsParams struct {

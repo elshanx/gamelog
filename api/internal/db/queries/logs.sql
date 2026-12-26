@@ -50,24 +50,32 @@ where (sqlc.narg('user_id')::bigint is null or l.user_id = sqlc.narg('user_id'))
   and (sqlc.narg('game_id')::bigint is null or l.game_id = sqlc.narg('game_id'))
   and (sqlc.narg('status')::text is null or l.status = sqlc.narg('status'))
   and (sqlc.narg('followed_by')::bigint is null or f.follower_id is not null)
+  and (sqlc.narg('rating')::smallint is null or l.rating = sqlc.narg('rating'))
   and (not @reviewed_only::boolean or l.rating is not null or l.review <> '')
   and (
       sqlc.narg('cursor_updated_at')::timestamptz is null
       or (l.updated_at, l.id) < (sqlc.narg('cursor_updated_at')::timestamptz, sqlc.narg('cursor_id')::bigint)
   )
 order by
+    case when sqlc.narg('sort')::text = 'rating' then l.rating end desc nulls last,
+    case when sqlc.narg('sort')::text = 'released' then g.release_date end desc nulls last,
+    case when sqlc.narg('sort')::text = 'title' then lower(g.name) end,
     case when @by_played_at::boolean then l.played_at end desc nulls last,
     l.updated_at desc,
     l.id desc
-limit @page_size;
+limit @page_size offset @page_offset;
 
--- name: GetGameStats :one
-select
-    count(rating) as rating_count,
-    count(*) as log_count,
-    coalesce(sum(rating), 0)::bigint as rating_sum
+-- name: ListRatingCounts :many
+select rating, count(*) as log_count
 from logs
-where game_id = $1;
+where game_id = $1
+group by rating;
+
+-- name: CountShelf :one
+select count(*) from logs
+where user_id = @user_id
+  and status = @status
+  and (sqlc.narg('rating')::smallint is null or rating = sqlc.narg('rating'));
 
 -- name: PutLogLike :exec
 insert into log_likes (user_id, log_id)

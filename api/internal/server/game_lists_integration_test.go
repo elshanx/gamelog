@@ -49,7 +49,11 @@ func TestGameListIsCachedAndItsGamesOpen(t *testing.T) {
 			t.Errorf("game = %+v", got)
 		}
 	}
-	expectStatus(t, send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+secondSlug, nil), http.StatusOK)
+	opened := send(t, newClient(t), http.MethodGet, ts.URL+"/v1/games/"+secondSlug, nil)
+	expectStatus(t, opened, http.StatusOK)
+	if got := decode[apitypes.Game](t, opened).ReleasePrecision; got == nil || *got != apitypes.Year {
+		t.Errorf("game precision = %v, want year", got)
+	}
 	if fake.callCount() != 5 {
 		t.Errorf("igdb calls = %d, want 5", fake.callCount())
 	}
