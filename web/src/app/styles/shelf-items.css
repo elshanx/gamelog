@@ -95,4 +95,11 @@
       margin-top: -2rem;
     }
   }
+
+  @keyframes rise {
+    from {
+      opacity: 0.001;
+      transform: translateY(12px);
+    }
+  }
 }

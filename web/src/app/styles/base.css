@@ -12,6 +12,12 @@
     caret-color: var(--accent);
   }
 
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 4rem;
+    }
+  }
+
   body {
     background: var(--deep);
     color: var(--ink);

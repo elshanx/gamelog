@@ -14,7 +14,7 @@ export type LogEntryProps = { log: Log; showUser: boolean; canLike: boolean; eag
 const PHRASE: Record<LogStatus, string> = { played: "played", playing: "is playing", backlog: "wants to play" };
 
 export function LogEntry({ log, showUser, canLike, eagerCover, returnTo }: LogEntryProps) {
-  const { id, status, rating, review, createdAt, likeCount, likedByViewer, user, game } = log;
+  const { id, status, rating, review, updatedAt, likeCount, likedByViewer, user, game } = log;
   const href = gameHref(game.slug);
   return (
     <article className="flex gap-3 py-3">
@@ -47,7 +47,7 @@ export function LogEntry({ log, showUser, canLike, eagerCover, returnTo }: LogEn
           </div>
         )}
         <div className="flex items-center gap-2 text-xs text-mute">
-          <DateText value={createdAt} />
+          <DateText value={updatedAt} />
           <GgButton logId={id} count={likeCount} liked={likedByViewer} canGive={canLike} name={user.displayName} returnTo={returnTo} />
         </div>
       </div>
