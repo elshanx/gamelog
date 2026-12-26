@@ -68,13 +68,13 @@ async function GameScreen({ params, searchParams }: Props) {
             )}
             <Ratings stats={stats} />
             <FriendRatings logs={friends?.items ?? []} />
+            <Suspense fallback={null}>
+              <SimilarGames slug={game.slug} signedIn={Boolean(viewer)} />
+            </Suspense>
             <Reviews slug={slug} page={page} older={cursor !== undefined} viewerId={viewer?.id} />
           </div>
         </div>
       </div>
-      <Suspense fallback={null}>
-        <SimilarGames slug={game.slug} signedIn={Boolean(viewer)} />
-      </Suspense>
     </div>
   );
 }
