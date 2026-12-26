@@ -43,7 +43,7 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
             <div className="grid sm:justify-start">
               <SubmitButton pendingLabel="Saving">Save profile</SubmitButton>
             </div>
-            <p role="status" className="text-soft empty:-mt-4">
+            <p role="status" className="text-soft empty:absolute">
               {saved && (
                 <>
                   Saved.{" "}

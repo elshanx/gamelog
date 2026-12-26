@@ -9,7 +9,7 @@ export function SettingsSkeleton() {
         profile={
           <Section title="Profile">
             <div className="space-y-4">
-              {["h-11 pointer-fine:h-9", "h-24"].map((height) => (
+              {["h-11 pointer-fine:h-9", "h-25.5"].map((height) => (
                 <div key={height} className="space-y-1.5">
                   <Bar className="h-5 w-28" />
                   <Bar className={height} />

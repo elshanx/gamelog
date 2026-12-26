@@ -12,7 +12,7 @@ import { Favourites } from "./favourites";
 import { LibraryView } from "./library-view";
 import { ProfileHeader } from "./profile-header";
 import { parseView, profileHref, profileMetadata, type ProfileQuery, type ProfileView } from "./profile-info";
-import { ProfileSkeleton } from "./profile-skeleton";
+import { LibrarySkeleton, ProfileSkeleton } from "./profile-skeleton";
 
 type Props = { params: Promise<{ username: string }>; searchParams: Promise<ProfileQuery> };
 
@@ -53,7 +53,7 @@ async function ProfileScreen({ params, searchParams }: Props) {
         <Favourites games={favourites} own={own} pickable={pickable} />
       </ProfileHeader>
       <TabBar label="Library" tabs={profileTabs(profile, view.tab)} />
-      <Suspense key={view.tab} fallback={<TileSkeleton />}>
+      <Suspense key={view.tab} fallback={view.tab === "diary" ? <TileSkeleton /> : <LibrarySkeleton />}>
         {view.tab === "diary" ? (
           <DiaryView username={user.username} cursor={view.cursor} canLike={viewer !== null && !own} own={own} />
         ) : (

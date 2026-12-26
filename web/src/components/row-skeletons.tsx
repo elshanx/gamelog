@@ -4,10 +4,10 @@ const TILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 const ROWS = ["a", "b", "c", "d"];
 
-export function TileSkeleton() {
+export function TileSkeleton({ className = "mt-8" }: { className?: string }) {
   return (
     <Loading>
-      <div className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+      <div className={`${className} grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8`}>
         {TILES.map((tile) => (
           <Bar key={tile} className="aspect-[3/4] w-full" />
         ))}
