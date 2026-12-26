@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { tidyBreaks } from "@/lib/format";
 
 type ClampedTextProps = { text: string; clamp: string; openClass?: string; moreLabel?: string };
 
@@ -14,8 +15,8 @@ export function ClampedText({ text, clamp, openClass = "", moreLabel = "Read all
   }, []);
   return (
     <>
-      <p ref={measure} className={`wrap-anywhere whitespace-pre-line ${open ? openClass : clamp}`}>
-        {text}
+      <p ref={measure} className={`wrap-anywhere whitespace-pre-line [unicode-bidi:plaintext] ${open ? openClass : clamp}`}>
+        {tidyBreaks(text)}
       </p>
       {(clipped || open) && (
         <button

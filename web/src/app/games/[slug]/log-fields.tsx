@@ -13,6 +13,7 @@ export function ReviewField({ id, value, onChange }: { id: string; value: string
       <textarea
         id={id}
         name="review"
+        dir="auto"
         rows={3}
         maxLength={MAX_REVIEW_LENGTH}
         placeholder="Add a review (optional)"

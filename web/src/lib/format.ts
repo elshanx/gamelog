@@ -48,12 +48,19 @@ export function dayHeading(isoDate: string, now: Date): string {
   return formatDate(isoDate);
 }
 
+const graphemes = new Intl.Segmenter();
+
 export function initials(name: string): string {
-  const words = name.trim().split(/[\s_-]+/u).filter(Boolean);
-  return words
-    .slice(0, 2)
-    .map((word) => [...word][0].toUpperCase())
-    .join("");
+  const letters = name
+    .split(/[\s_-]+/u)
+    .map((word) => word.match(/[\p{L}\p{N}]/u)?.[0])
+    .filter((letter) => letter !== undefined);
+  if (letters.length) return letters.slice(0, 2).join("").toUpperCase();
+  return graphemes.segment(name.trim()).containing(0)?.segment ?? "";
+}
+
+export function tidyBreaks(text: string): string {
+  return text.trim().replace(/(?:\r?\n[^\S\r\n]*){3,}/g, "\n\n");
 }
 
 export function truncate(text: string, max: number): string {

@@ -17,7 +17,7 @@ export function AccountMenu({ username, avatar, children }: AccountMenuProps) {
     <>
       <button {...trigger} aria-label={`Account menu for ${username}`} className={`${buttonClass("quiet")} min-w-11 px-1!`}>
         {avatar}
-        <span className="max-md:hidden">{username}</span>
+        <span className="max-w-32 truncate max-md:hidden lg:max-w-56">{username}</span>
       </button>
       <div {...menu}>
         <Link href={profilePath(username)} onClick={close} className={ITEM}>

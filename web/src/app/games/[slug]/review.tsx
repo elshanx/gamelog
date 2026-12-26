@@ -21,7 +21,7 @@ export function Review({ log, viewerId }: { log: Log; viewerId: number | undefin
       <div className="min-w-0 flex-1">
         <h3 className="wrap-anywhere">
           <Link href={profile} className="title-link font-semibold">
-            {user.displayName}
+            <bdi>{user.displayName}</bdi>
           </Link>{" "}
           {own && <span className="text-mute">(you) </span>}
           {rating !== null && <Hearts rating={rating} size="s" />}{" "}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/avatar";
 import { ClampedText } from "@/components/clamped-text";
 import { DateText } from "@/components/date-text";
 import { GameCover } from "@/components/game-cover";
@@ -27,7 +28,8 @@ export function LogEntry({ log, showUser, canLike, eagerCover, returnTo, editabl
           {showUser && (
             <>
               <Link href={profilePath(user.username)} className="title-link font-semibold">
-                {user.displayName}
+                <Avatar name={user.displayName} src={user.avatarUrl} size="s" className="mr-1.5 align-middle" />
+                <bdi>{user.displayName}</bdi>
               </Link>{" "}
               {PHRASE[status]}{" "}
             </>

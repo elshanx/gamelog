@@ -1,4 +1,4 @@
-import { dayHeading, formatDate, formatRelease, initials, plural, relativeDay } from "@/lib/format";
+import { dayHeading, formatDate, formatRelease, initials, plural, relativeDay, tidyBreaks } from "@/lib/format";
 
 describe("formatDate", () => {
   it.each([
@@ -52,8 +52,24 @@ describe("initials", () => {
     ["qa_bex27i", "QB"],
     ["Inés del Mar", "ID"],
     ["  ", ""],
+    ["Sam (save scummer)", "SS"],
+    ["<b>bold</b> & \"quotes\"", "BQ"],
+    ["Z\u0338\u0322algo", "Z"],
+    ["✦ ✧ ✦", "✦"],
+    ["👨‍👩‍👧‍👦🔥", "👨‍👩‍👧‍👦"],
   ])("shortens %j", (name, expected) => {
     expect(initials(name)).toBe(expected);
+  });
+});
+
+describe("tidyBreaks", () => {
+  it.each([
+    ["one\n\ntwo", "one\n\ntwo"],
+    ["one\n\n\n\n\ntwo", "one\n\ntwo"],
+    ["one\r\n \r\n\r\n\ttwo", "one\n\ntwo"],
+    ["\n\nindented\n", "indented"],
+  ])("limits the blank lines in %j", (text, expected) => {
+    expect(tidyBreaks(text)).toBe(expected);
   });
 });
 

@@ -37,8 +37,8 @@ export function SettingsForm({ action, user, favourites, aside }: SettingsFormPr
       profile={
         <Section title="Profile">
           <form ref={form} action={formAction} className="grid grid-cols-1 gap-4">
-            <Field label="Display name" name="displayName" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="nickname" {...fieldState("displayName", name, MAX_DISPLAY_NAME_LENGTH)} />
-            <TextAreaField label="Bio" name="bio" value={bio} onChange={(event) => setBio(event.target.value)} rows={4} {...fieldState("bio", bio, MAX_BIO_LENGTH)} />
+            <Field label="Display name" name="displayName" dir="auto" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="nickname" {...fieldState("displayName", name, MAX_DISPLAY_NAME_LENGTH)} />
+            <TextAreaField label="Bio" name="bio" dir="auto" value={bio} onChange={(event) => setBio(event.target.value)} rows={4} {...fieldState("bio", bio, MAX_BIO_LENGTH)} />
             <FormError id={errorId} message={invalid.length === 1 ? null : error} />
             <div className="grid sm:justify-start">
               <SubmitButton pendingLabel="Saving">Save profile</SubmitButton>

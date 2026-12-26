@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
+import { ClampedText } from "@/components/clamped-text";
 import type { PublicUser } from "@/lib/social";
 
 type ProfileIdentityProps = {
@@ -13,9 +14,15 @@ export function ProfileIdentity({ user: { displayName, username, avatarUrl, bio 
     <div className="flex min-w-0 items-start gap-4">
       <Avatar name={displayName} src={avatarUrl} size="xl" />
       <div className="min-w-0 flex-1">
-        <Name className="text-xl font-bold wrap-anywhere">{displayName}</Name>
+        <Name className="overflow-clip text-xl font-bold wrap-anywhere">
+          <bdi>{displayName}</bdi>
+        </Name>
         <p className="wrap-anywhere text-mute">@{username}</p>
-        {bio && <p className="mt-1 max-w-[60ch] wrap-anywhere whitespace-pre-line text-soft">{bio}</p>}
+        {bio && (
+          <div className="mt-1 max-w-[60ch] text-soft">
+            <ClampedText key={bio} text={bio} clamp="line-clamp-6" />
+          </div>
+        )}
         {children}
       </div>
     </div>
