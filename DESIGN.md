@@ -1,63 +1,57 @@
 # Design
 
-The game you are on takes over the room. Its artwork fills the page and its colours tint the whole interface. gamelog feels like a console home screen for your friends' game diary. The owner approved this look on 2026-12-24 from the mockup in `.impeccable/mocks/console/` (local only).
+gamelog is a dense, quiet game library. Covers carry the colour; the interface stays neutral. The reference is the library layout of Backloggd, without its branding. The mockup is `.impeccable/mocks/library/` (local only).
 
-Tokens live in `web/src/app/globals.css`. Shared classes live in `web/src/components/class-names.ts`. Use them instead of new values.
+Tokens live in `web/src/app/globals.css` and `web/src/app/styles/base.css`. Shared classes live in `web/src/components/class-names.ts`. Use them instead of new values.
 
 ## Colour
 
-Dark only. There is no fixed brand accent: six colours come from the API as each game's `theme`.
+Dark only, one palette. No page or game changes it.
 
-| Token | Use |
-|---|---|
-| `deep` | Page background and scrim |
-| `panel` | Raised surfaces |
-| `accent` | Primary button, hearts, focus ring, selection |
-| `soft` | Large light accents |
-| `ink` | Text |
-| `mute` | Secondary text |
+| Token | Value | Use |
+|---|---|---|
+| `deep` | `#14161a` | Page background, text on accent |
+| `panel` | `#1d2026` | Inputs, menus, secondary buttons |
+| `rule` | `#2c3038` | Dividers and borders |
+| `ink` | `#e8e9ec` | Text |
+| `soft` | `#c5c8ce` | Review text |
+| `mute` | `#9aa0aa` | Secondary text |
+| `accent` | `#ff6b5e` | Primary button, hearts, focus ring, current tab |
 
-- Pages without a game, and games without a theme, use the default theme.
-- Colours change over 450ms.
-- The scrim keeps text at 4.5:1 or better on any artwork, including pure white. Never rely on the art being dark.
-- Error text uses its own token and always comes with words.
+Error text uses `danger` and always comes with words. Text keeps at least 4.5:1 contrast.
 
 ## Type
 
-- **Anybody**, wide and heavy: game titles, names, section titles and scores.
-- **Onest**: everything people read or click.
-- No monospace. No small capitals above headings.
+- The system UI font for everything. Body 14px.
+- Section titles 15px bold. No display type and no huge headings.
 
-## Shape and depth
+## Shape and layout
 
-- Covers 14px, panels 20px, buttons and tabs fully rounded, inputs 12px.
-- Depth comes from light and overlap. Artwork or a case breaks out of its frame once per screen.
-- Controls are at least 44px high.
+- Flat 3:4 covers with 6px radius. No shadows, no 3D, no tilt.
+- Buttons and inputs 6px radius. Menus 8px.
+- Page width 75rem. Sections have a compact heading over a thin divider.
+- Cover rows: eight across on desktop, six on tablets, sideways scroll on phones. Browse grids start at three across.
+
+## Controls
+
+- Controls are 44px high. With a mouse they may shrink to 36px or less.
+- Fields use 16px text on touch screens, so phones do not zoom.
+- The header holds the only search field. "Log a game" opens `/games` and focuses it.
 
 ## Signature elements
 
-- **Hearts:** ratings are five hearts with halves, stored as 1 to 10. Never stars.
+- **Hearts:** ratings are five small hearts with halves, stored as 1 to 10. Never stars.
 - **GG:** the word for a like. Never a heart.
-- **Case:** a game is a physical box with a spine. It stands on the shelf, pulls out on hover or focus, and lies flat in the backlog pile.
-- **Dock:** the row of covers on home. The focused cover grows and drives the artwork and colours.
+- **Quick log:** the "+" on a cover opens status and whole hearts. It is anchored to the cover on wide screens and a bottom sheet on phones. It never changes the review.
 
 ## Patterns
 
-- Artwork falls back to a screenshot, then to a blurred cover, then to the default theme. Every state must look intended.
+- Each home section loads and fails on its own, with a retry.
+- Empty states say what to do next.
+- Release dates show only what is known: `23 Feb 2027`, `Feb 2027`, `Q2 2027`, `2027` or `TBA`.
 - Players without an avatar show initials.
-- On phones, the log form comes before the case.
-- Label numbers by what they count. An average over all players is never called "friends".
 - Leave missing facts out. Never invent them.
-- Icons are authored SVG, never text characters.
-- A failed form keeps everything the user typed except the password.
-- Loading states are quiet skeletons shaped like the content.
 
-## Motion
+## Not yet redesigned
 
-- Animate transform, opacity and the registered colour tokens only. The heart fill is the one exception.
-- Motion is fast, interruptible and eases out. It never blocks input.
-- Honour reduced motion.
-
-## Avoid
-
-Fixed neon accents, purple to blue gradients, glass effects everywhere, stat tiles, Letterboxd's green, orange and blue, and light pages with ruled boxes.
+The game page, profile, login, sign-up, settings and error pages still use the case, shelf and artwork backdrop. Remove those with their pages.
