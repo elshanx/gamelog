@@ -1,7 +1,7 @@
 import { authHref, gamePath, returnPath, gameSlugFrom } from "@/lib/return-path";
 
 describe("returnPath", () => {
-  it.each(["/games/hades", gamePath("a b/c?d"), "/", "/activity", "/games", "/games?list=new", "/games?q=half+life%3A2"])("accepts %s", (path) => {
+  it.each(["/games/hades", gamePath("a b/c?d"), "/", "/activity", "/games", "/games?list=new", "/games?q=half+life%3A2", "/u/demo", "/u/gunel_ex?tab=playing&sort=rating&page=2"])("accepts %s", (path) => {
     expect(returnPath(path)).toBe(path);
   });
 
@@ -17,6 +17,9 @@ describe("returnPath", () => {
     "/games?list=new&next=//evil.example",
     "/games?q=a#b",
     "/activity/../settings",
+    "/u/demo/../../settings",
+    "/u/demo?next=//evil.example",
+    "/u/ab",
     null,
   ])("rejects %s", (path) => {
     expect(returnPath(path)).toBeNull();

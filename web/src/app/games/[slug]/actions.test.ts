@@ -1,13 +1,11 @@
 import { ApiError } from "@/lib/api";
-import { removeLogAction, saveLogAction } from "./actions";
+import { saveLogAction } from "./actions";
 
 jest.mock("server-only", () => ({}));
 
 const mockSaveLog = jest.fn();
-const mockRemoveLog = jest.fn();
 jest.mock("@/lib/social", () => ({
   saveLog: (...args: unknown[]) => mockSaveLog(...args),
-  removeLog: (...args: unknown[]) => mockRemoveLog(...args),
 }));
 
 const mockRevalidatePath = jest.fn();
@@ -23,7 +21,6 @@ const initial = { error: null };
 
 beforeEach(() => {
   mockSaveLog.mockReset();
-  mockRemoveLog.mockReset();
   mockRevalidatePath.mockReset();
 });
 
@@ -88,28 +85,5 @@ describe("saveLogAction", () => {
     await expect(
       saveLogAction("zelda", initial, form({ status: "played", rating: "", review: "" })),
     ).rejects.toMatchObject({ digest: expect.stringContaining("/login?next=%2Fgames%2Fzelda") });
-  });
-});
-
-describe("removeLogAction", () => {
-  it("removes the log and revalidates", async () => {
-    await removeLogAction("zelda");
-
-    expect(mockRemoveLog).toHaveBeenCalledWith("zelda");
-    expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
-  });
-
-  it("reports a failed removal", async () => {
-    mockRemoveLog.mockRejectedValue(new ApiError(500, "internal", "boom"));
-
-    await expect(removeLogAction("zelda")).resolves.toEqual({
-      error: "Could not remove it just now. Try again.",
-    });
-    expect(mockRevalidatePath).not.toHaveBeenCalled();
-  });
-
-  it("rejects an invalid slug", async () => {
-    await expect(removeLogAction("")).rejects.toThrow("Invalid slug");
-    expect(mockRemoveLog).not.toHaveBeenCalled();
   });
 });

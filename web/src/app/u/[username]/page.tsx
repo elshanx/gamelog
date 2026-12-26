@@ -44,7 +44,7 @@ async function ProfileScreen({ params, searchParams }: Props) {
           <ProfileNav username={user.username} view={current.view} library={library} />
           <div className="mt-8">
             {current.view === "diary" ? (
-              <DiaryView username={user.username} status={current.status} cursor={current.cursor} canLike={visitor} />
+              <DiaryView username={user.username} status={current.status} cursor={current.cursor} canLike={visitor} own={own} />
             ) : (
               <ShelfView username={user.username} name={user.displayName} own={own} library={library} sort={current.sort} />
             )}

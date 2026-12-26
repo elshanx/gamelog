@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/api";
-import { quickLogAction, readQuickLogAction, wantGameAction } from "./quick-log-actions";
+import { quickLogAction, readQuickLogAction, removeLogAction, wantGameAction } from "./quick-log-actions";
 
 jest.mock("server-only", () => ({}));
 
@@ -7,9 +7,14 @@ const mockGetGame = jest.fn();
 jest.mock("@/lib/games", () => ({ getGame: (slug: string) => mockGetGame(slug) }));
 
 const mockSaveLog = jest.fn();
-jest.mock("@/lib/social", () => ({ saveLog: (...args: unknown[]) => mockSaveLog(...args) }));
+const mockRemoveLog = jest.fn();
+jest.mock("@/lib/social", () => ({
+  saveLog: (...args: unknown[]) => mockSaveLog(...args),
+  removeLog: (...args: unknown[]) => mockRemoveLog(...args),
+}));
 
-jest.mock("next/cache", () => ({ revalidatePath: jest.fn() }));
+const mockRevalidatePath = jest.fn();
+jest.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args) }));
 
 jest.mock("next/navigation", () => ({
   redirect: (url: string) => {
@@ -25,6 +30,8 @@ const viewerLog = { status: "played", rating: 9, review: "Kept" };
 beforeEach(() => {
   mockGetGame.mockReset().mockResolvedValue({ viewerLog });
   mockSaveLog.mockReset().mockImplementation((_slug, input) => Promise.resolve(input));
+  mockRemoveLog.mockReset().mockResolvedValue(undefined);
+  mockRevalidatePath.mockReset();
 });
 
 describe("quickLogAction", () => {
@@ -75,5 +82,35 @@ describe("readQuickLogAction", () => {
     mockGetGame.mockResolvedValue(null);
 
     expect((await readQuickLogAction("missing")).error).toContain("Could not load your log");
+  });
+});
+
+describe("removeLogAction", () => {
+  it("removes the log and revalidates", async () => {
+    const result = await removeLogAction("hades", "/");
+
+    expect(mockRemoveLog).toHaveBeenCalledWith("hades");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
+    expect(result).toEqual({ log: null, error: null, saved: true });
+  });
+
+  it("reports a failed removal without revalidating", async () => {
+    mockRemoveLog.mockRejectedValue(new ApiError(500, "internal", "boom"));
+
+    const result = await removeLogAction("hades", "/");
+
+    expect(result.error).toBe("Could not remove it. Try again.");
+    expect(mockRevalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("sends an expired session to login with the way back", async () => {
+    mockRemoveLog.mockRejectedValue(new ApiError(401, "unauthorized", "log in"));
+
+    await expect(removeLogAction("hades", "/games/hades")).rejects.toThrow("redirect:/login?next=%2Fgames%2Fhades");
+  });
+
+  it("rejects an invalid slug", async () => {
+    await expect(removeLogAction("", "/")).rejects.toThrow("Invalid slug");
+    expect(mockRemoveLog).not.toHaveBeenCalled();
   });
 });

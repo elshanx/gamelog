@@ -2,11 +2,11 @@
 
 import { useId, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FormError } from "@/components/form-error";
+import { RemoveLog } from "@/components/remove-log";
 import { formatDate } from "@/lib/format";
 import type { SavedLog } from "./draft";
 import { HeartInput } from "./heart-input";
 import { ReviewField, SaveButton } from "./log-fields";
-import { RemoveLog } from "./remove-log";
 import { StatusPicker } from "./status-picker";
 import { useDraft } from "./use-draft";
 import { useLogActions } from "./use-log-actions";
@@ -80,7 +80,13 @@ export function LogForm({ slug, name, draftKey, log }: LogFormProps) {
           {removed && `${name} is out of your diary.`}
         </p>
       </form>
-      {log && <RemoveLog pending={pending} onRemove={() => run({ type: "remove" })} />}
+      {log && (
+        <RemoveLog
+          hasReview={Boolean(log.review || values.review)}
+          pending={pending}
+          onRemove={() => run({ type: "remove" })}
+        />
+      )}
     </>
   );
 }

@@ -4,16 +4,17 @@ import { DateText } from "@/components/date-text";
 import { GameCover } from "@/components/game-cover";
 import { GgButton } from "@/components/gg-button";
 import { Hearts } from "@/components/hearts";
+import { QuickLog } from "@/components/quick-log";
 import { StatusMark } from "@/components/status-mark";
 import type { LogStatus } from "@/lib/log";
 import { gameHref, profilePath } from "@/lib/params";
 import type { Log } from "@/lib/social";
 
-export type LogEntryProps = { log: Log; showUser: boolean; canLike: boolean; eagerCover?: boolean; returnTo?: string };
+export type LogEntryProps = { log: Log; showUser: boolean; canLike: boolean; eagerCover?: boolean; returnTo?: string; editable?: boolean };
 
 const PHRASE: Record<LogStatus, string> = { played: "played", playing: "is playing", backlog: "wants to play" };
 
-export function LogEntry({ log, showUser, canLike, eagerCover, returnTo }: LogEntryProps) {
+export function LogEntry({ log, showUser, canLike, eagerCover, returnTo, editable }: LogEntryProps) {
   const { id, status, rating, review, updatedAt, likeCount, likedByViewer, user, game } = log;
   const href = gameHref(game.slug);
   return (
@@ -49,6 +50,7 @@ export function LogEntry({ log, showUser, canLike, eagerCover, returnTo }: LogEn
         <div className="flex items-center gap-2 text-xs text-mute">
           <DateText value={updatedAt} />
           <GgButton logId={id} count={likeCount} liked={likedByViewer} canGive={canLike} name={user.displayName} returnTo={returnTo} />
+          {editable && <QuickLog slug={game.slug} name={game.name} returnTo={profilePath(user.username)} label="Edit log" />}
         </div>
       </div>
     </article>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeartIcon } from "@/components/heart-icon";
+import { RemoveLog } from "@/components/remove-log";
 import { heartFills, LOG_STATUSES, STATUS_LABEL } from "@/lib/log";
 import type { QuickLogChange, QuickLogResult } from "@/lib/quick-log";
 
@@ -9,16 +10,18 @@ type QuickLogPanelProps = {
   result: QuickLogResult;
   pending: boolean;
   onChange: (change: QuickLogChange) => void;
+  onRemove: () => void;
 };
 
 const HEART_VALUES = [2, 4, 6, 8, 10];
 
 const HEART_FILL: Record<number, string> = { 1: "fill-accent stroke-accent", 0.5: "fill-accent/50 stroke-accent", 0: "fill-transparent stroke-mute" };
 
-export function QuickLogPanel({ name, href, result, pending, onChange }: QuickLogPanelProps) {
+export function QuickLogPanel({ name, href, result, pending, onChange, onRemove }: QuickLogPanelProps) {
   const { log, error, saved } = result;
   const fills = heartFills(log?.rating ?? 0);
-  const note = pending ? "Working…" : (error ?? (saved ? "Saved" : log?.hasReview ? "Your review is kept." : ""));
+  const done = log ? "Saved" : "Removed from your library";
+  const note = pending ? "Working…" : (error ?? (saved ? done : log?.hasReview ? "Your review is kept." : ""));
   return (
     <>
       <p className="mb-2 truncate font-semibold">{name}</p>
@@ -55,6 +58,7 @@ export function QuickLogPanel({ name, href, result, pending, onChange }: QuickLo
       <Link href={href} className="link inline-flex min-h-11 items-center pointer-fine:min-h-7">
         {log?.hasReview ? "Edit review" : "Write a review"}
       </Link>
+      {log && <RemoveLog hasReview={log.hasReview} pending={pending} onRemove={onRemove} />}
     </>
   );
 }

@@ -8,7 +8,7 @@ import { groupByDay } from "@/lib/feed";
 import { diaryHref } from "./profile-info";
 import { StatusTabs } from "./status-tabs";
 
-type DiaryViewProps = { username: string; status: LogStatus | undefined; cursor: string | undefined; canLike: boolean };
+type DiaryViewProps = { username: string; status: LogStatus | undefined; cursor: string | undefined; canLike: boolean; own: boolean };
 
 const EMPTY: Record<LogStatus | "all", string> = {
   all: "No logs yet.",
@@ -17,7 +17,7 @@ const EMPTY: Record<LogStatus | "all", string> = {
   backlog: "Nothing in the backlog.",
 };
 
-export async function DiaryView({ username, status, cursor, canLike }: DiaryViewProps) {
+export async function DiaryView({ username, status, cursor, canLike, own }: DiaryViewProps) {
   await connection();
   const { items, nextCursor } = await getUserLogs(username, { status, cursor });
   const days = groupByDay(items, new Date());
@@ -27,7 +27,7 @@ export async function DiaryView({ username, status, cursor, canLike }: DiaryView
       {days.map(({ day, logs }, index) => (
         <div key={logs[0].id} className="mt-9">
           <h2 className="font-bold text-soft">{day}</h2>
-          <LogRows logs={logs} showUser={false} canLike={canLike} eagerFirst={index === 0} />
+          <LogRows logs={logs} showUser={false} canLike={canLike} editable={own} eagerFirst={index === 0} />
         </div>
       ))}
       {items.length === 0 && <p className="mt-9 text-mute">{cursor ? "No older logs." : EMPTY[status ?? "all"]}</p>}

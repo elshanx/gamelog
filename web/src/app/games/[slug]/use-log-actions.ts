@@ -1,6 +1,8 @@
 import { unstable_rethrow } from "next/navigation";
 import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { removeLogAction, saveLogAction } from "./actions";
+import { removeLogAction } from "@/app/quick-log-actions";
+import { gamePath } from "@/lib/return-path";
+import { saveLogAction } from "./actions";
 import { draftAfterSave, logFormData, parseDraft, type LogValues, type SavedLog } from "./draft";
 import { readDraft, writeDraft } from "./draft-store";
 
@@ -17,7 +19,7 @@ async function send(slug: string, intent: LogIntent): Promise<LogResult> {
     const state =
       intent.type === "save"
         ? await saveLogAction(slug, { error: null }, logFormData(intent.values))
-        : await removeLogAction(slug);
+        : await removeLogAction(slug, gamePath(slug));
     return state ? { error: state.error, done: intent } : IDLE;
   } catch (error) {
     unstable_rethrow(error);
