@@ -36,7 +36,7 @@
   }
 
   .picker > .picker-list {
-    flex: 1 1 10rem;
+    flex: 1 1 auto;
     min-height: 10rem;
     overflow-y: auto;
     overscroll-behavior: contain;

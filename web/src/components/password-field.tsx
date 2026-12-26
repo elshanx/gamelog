@@ -26,7 +26,7 @@ export function PasswordField(props: ComponentProps<typeof Field>) {
       trailing={
         <button
           type="button"
-          className="icon-button absolute top-0.5 right-1"
+          className="icon-button absolute top-1/2 right-1 -translate-y-1/2"
           aria-label="Show password"
           aria-pressed={shown}
           onClick={() => setShown((current) => !current)}
