@@ -283,7 +283,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** @description Up to 3 of the most rated games in the same series, alternated with IGDB's similar games, most rated first. Cached for a week; an old list is served while a refresh runs or fails. For a signed-in player, games they play or have played come last. */
+        /** @description Up to 3 of the most rated games in the same series, alternated with the games IGDB links as similar in either direction, most rated first. Cached for a week; an old list is served while a refresh runs or fails. For a signed-in player, games they play or have played come last. */
         get: operations["getSimilarGames"];
         put?: never;
         post?: never;

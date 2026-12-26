@@ -10,7 +10,8 @@ import (
 const (
 	similarLimit  = 8
 	seriesLimit   = 3
-	seriesFilter  = "total_rating_count >= 10 & game_type = (0,4,8)"
+	wellRated     = "total_rating_count >= 10"
+	seriesTypes   = "game_type = (0,4,8)"
 	byRatingCount = "; sort total_rating_count desc"
 )
 
@@ -24,23 +25,35 @@ func (c *Client) Similar(ctx context.Context, id int64) ([]Game, error) {
 	if err := c.query(ctx, "/games", fmt.Sprintf("fields similar_games,collections; where id = %d;", id), &found); err != nil || len(found) == 0 {
 		return nil, err
 	}
-	series, err := c.relatedGames(ctx, "collections", found[0].Collections, fmt.Sprintf("id != %d & %s", id, seriesFilter))
+	series, err := c.seriesGames(ctx, id, found[0].Collections)
 	if err != nil {
 		return nil, err
 	}
-	listed, err := c.relatedGames(ctx, "id", found[0].Similar, fmt.Sprintf("id != %d", id))
+	linked, err := c.linkedGames(ctx, id, found[0].Similar)
 	if err != nil {
 		return nil, err
 	}
-	games := interleave(series[:min(len(series), seriesLimit)], listed)
+	games := interleave(series[:min(len(series), seriesLimit)], linked)
 	return games[:min(len(games), similarLimit)], nil
 }
 
-func (c *Client) relatedGames(ctx context.Context, field string, ids []int64, where string) ([]Game, error) {
-	if len(ids) == 0 {
+func (c *Client) seriesGames(ctx context.Context, id int64, collections []int64) ([]Game, error) {
+	if len(collections) == 0 {
 		return nil, nil
 	}
-	return c.listGames(ctx, fmt.Sprintf("%s = (%s) & %s & %s%s", field, joinIDs(ids), where, listFilter, byRatingCount))
+	return c.ratedGames(ctx, id, fmt.Sprintf("collections = (%s) & %s & %s", joinIDs(collections), wellRated, seriesTypes))
+}
+
+func (c *Client) linkedGames(ctx context.Context, id int64, listed []int64) ([]Game, error) {
+	where := fmt.Sprintf("similar_games = (%d) & %s", id, wellRated)
+	if len(listed) > 0 {
+		where = fmt.Sprintf("(id = (%s) | %s)", joinIDs(listed), where)
+	}
+	return c.ratedGames(ctx, id, where)
+}
+
+func (c *Client) ratedGames(ctx context.Context, self int64, where string) ([]Game, error) {
+	return c.listGames(ctx, fmt.Sprintf("%s & id != %d & %s%s", where, self, listFilter, byRatingCount))
 }
 
 func joinIDs(ids []int64) string {

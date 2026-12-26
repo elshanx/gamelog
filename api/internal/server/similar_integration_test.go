@@ -104,7 +104,12 @@ func TestPlayedGamesComeLastForTheirPlayerOnly(t *testing.T) {
 
 func TestNoSimilarGamesIsCached(t *testing.T) {
 	f := newSimilarFixture(t)
-	f.answer(func(string) string { return `[{}]` })
+	f.answer(func(body string) string {
+		if strings.HasPrefix(body, "fields similar_games,collections;") {
+			return `[{}]`
+		}
+		return `[]`
+	})
 
 	for range 2 {
 		if got := getSimilar(t, newClient(t), f.ts, f.source.slug); len(got) != 0 {
@@ -112,8 +117,8 @@ func TestNoSimilarGamesIsCached(t *testing.T) {
 		}
 	}
 
-	if f.fake.callCount() != 1 {
-		t.Errorf("igdb calls = %d, want 1", f.fake.callCount())
+	if f.fake.callCount() != 2 {
+		t.Errorf("igdb calls = %d, want 2", f.fake.callCount())
 	}
 }
 
