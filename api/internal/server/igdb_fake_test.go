@@ -22,7 +22,6 @@ type fakeIGDB struct {
 	status int
 	body   string
 	ranks  string
-	images *fakeImages
 }
 
 func (f *fakeIGDB) respond(status int, body string) {
@@ -62,7 +61,7 @@ func newGameTestApp(t *testing.T) (*httptest.Server, *pgxpool.Pool, *fakeIGDB) {
 func startGameTestApp(t *testing.T) (*httptest.Server, *Server, *fakeIGDB) {
 	t.Helper()
 
-	fake := &fakeIGDB{status: http.StatusOK, body: `[]`, ranks: `[]`, images: newFakeImages(t)}
+	fake := &fakeIGDB{status: http.StatusOK, body: `[]`, ranks: `[]`}
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /token", func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"access_token":"token","expires_in":3600}`)
@@ -72,7 +71,7 @@ func startGameTestApp(t *testing.T) (*httptest.Server, *Server, *fakeIGDB) {
 	upstream := httptest.NewServer(mux)
 	t.Cleanup(upstream.Close)
 
-	ts, srv := startTestApp(t, igdb.NewClient("id", "secret", upstream.URL+"/token", upstream.URL+"/v4"), fake.images)
+	ts, srv := startTestApp(t, igdb.NewClient("id", "secret", upstream.URL+"/token", upstream.URL+"/v4"))
 	return ts, srv, fake
 }
 

@@ -31,11 +31,8 @@ on conflict (id) do update set
     artwork_url = excluded.artwork_url,
     developer = excluded.developer,
     release_precision = excluded.release_precision,
-    theme = case
-        when games.artwork_url = excluded.artwork_url and games.cover_url = excluded.cover_url then games.theme
-    end,
     fetched_at = now()
-returning id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme, release_precision
+returning id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, release_precision
 `
 
 type UpsertGameBatchResults struct {
@@ -103,7 +100,6 @@ func (b *UpsertGameBatchResults) QueryRow(f func(int, Game, error)) {
 			&i.FetchedAt,
 			&i.ArtworkUrl,
 			&i.Developer,
-			&i.Theme,
 			&i.ReleasePrecision,
 		)
 		if f != nil {

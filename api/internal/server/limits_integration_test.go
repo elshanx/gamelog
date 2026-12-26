@@ -25,7 +25,7 @@ func expectRateLimited(t *testing.T, resp *http.Response) {
 }
 
 func TestParallelFailedLoginsAreLimited(t *testing.T) {
-	ts, pool := newTestApp(t, igdb.NewClient("", "", "", ""), newFakeImages(t))
+	ts, pool := newTestApp(t, igdb.NewClient("", "", "", ""))
 	user := signUp(t, ts, pool)
 
 	for name, login := range map[string]string{"real": user.self.Username, "unknown": "it_nobody_here"} {
@@ -69,7 +69,7 @@ func TestParallelFailedLoginsAreLimited(t *testing.T) {
 }
 
 func TestSignupsShareOneRateCap(t *testing.T) {
-	ts, srv := startTestApp(t, igdb.NewClient("", "", "", ""), newFakeImages(t))
+	ts, srv := startTestApp(t, igdb.NewClient("", "", "", ""))
 	if srv.signups.Burst() < 100 {
 		t.Errorf("burst = %d, want room for 100 sign-ups at once", srv.signups.Burst())
 	}
@@ -83,7 +83,7 @@ func TestSignupsShareOneRateCap(t *testing.T) {
 }
 
 func TestSweepSessionsDeletesOnlyExpiredAndStops(t *testing.T) {
-	ts, srv := startTestApp(t, igdb.NewClient("", "", "", ""), newFakeImages(t))
+	ts, srv := startTestApp(t, igdb.NewClient("", "", "", ""))
 	user := signUp(t, ts, srv.pool)
 	count := func() (total int) {
 		t.Helper()

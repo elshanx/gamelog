@@ -52,7 +52,6 @@ func (s *Server) handlePutFavourites(w http.ResponseWriter, r *http.Request) {
 		s.writeInternalError(w, r, err)
 		return
 	}
-	s.paintInBackground(games...)
 	w.WriteHeader(http.StatusNoContent)
 }
 

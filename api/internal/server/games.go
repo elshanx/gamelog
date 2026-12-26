@@ -10,7 +10,7 @@ import (
 )
 
 func (s *Server) handleGetGame(w http.ResponseWriter, r *http.Request) {
-	game, err := s.resolveGame(r.Context(), r.PathValue("slug"))
+	game, err := s.loadGame(r.Context(), r.PathValue("slug"))
 	if err != nil {
 		s.writeGameError(w, r, err)
 		return

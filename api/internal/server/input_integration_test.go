@@ -25,7 +25,7 @@ func sendRaw(t *testing.T, client *http.Client, method, url, body string) *http.
 func TestRejectsBadText(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 1)
-	paintSeeded(t, pool, games)
+	seedArt(t, pool, games)
 	user := signUp(t, ts, pool)
 	logPath := "/v1/games/" + games[0].slug + "/log"
 

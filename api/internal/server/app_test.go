@@ -15,23 +15,22 @@ import (
 	"github.com/elshanx/gamelog/api/internal/config"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
-	"github.com/elshanx/gamelog/api/internal/theme"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func newTestServer(t *testing.T) *httptest.Server {
 	t.Helper()
-	ts, _ := newTestApp(t, igdb.NewClient("", "", "", ""), newFakeImages(t))
+	ts, _ := newTestApp(t, igdb.NewClient("", "", "", ""))
 	return ts
 }
 
-func newTestApp(t *testing.T, igdbClient *igdb.Client, images *fakeImages) (*httptest.Server, *pgxpool.Pool) {
+func newTestApp(t *testing.T, igdbClient *igdb.Client) (*httptest.Server, *pgxpool.Pool) {
 	t.Helper()
-	ts, srv := startTestApp(t, igdbClient, images)
+	ts, srv := startTestApp(t, igdbClient)
 	return ts, srv.pool
 }
 
-func startTestApp(t *testing.T, igdbClient *igdb.Client, images *fakeImages) (*httptest.Server, *Server) {
+func startTestApp(t *testing.T, igdbClient *igdb.Client) (*httptest.Server, *Server) {
 	t.Helper()
 
 	databaseURL := os.Getenv("TEST_DATABASE_URL")
@@ -50,7 +49,7 @@ func startTestApp(t *testing.T, igdbClient *igdb.Client, images *fakeImages) (*h
 		t.Fatalf("migrate: %v", err)
 	}
 
-	srv, err := New(config.Config{AllowedOrigin: "http://localhost:3000"}, pool, igdbClient, theme.NewPainter(images), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	srv, err := New(config.Config{AllowedOrigin: "http://localhost:3000"}, pool, igdbClient, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatalf("new server: %v", err)
 	}

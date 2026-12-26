@@ -39,7 +39,6 @@ func (s *Server) handlePutLog(w http.ResponseWriter, r *http.Request) {
 		s.writeInternalError(w, r, err)
 		return
 	}
-	s.paintInBackground(game)
 	s.writeJSON(w, http.StatusOK, saved)
 }
 

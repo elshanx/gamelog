@@ -7,8 +7,6 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type gate struct {
@@ -40,11 +38,6 @@ func eventually(t *testing.T, what string, done func() bool) {
 			t.Fatalf("timed out waiting for %s", what)
 		}
 	}
-}
-
-func waitForTheme(t *testing.T, pool *pgxpool.Pool, id int64) {
-	t.Helper()
-	eventually(t, "a stored theme", func() bool { return storedTheme(t, pool, id) })
 }
 
 func statusOf(ctx context.Context, client *http.Client, url string) int {

@@ -47,7 +47,7 @@ func TestFavouritesReplaceInOrder(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 5)
 	user, other := signUp(t, ts, pool), signUp(t, ts, pool)
-	paintSeeded(t, pool, games)
+	seedArt(t, pool, games)
 	expectFavourites(t, getFavourites(t, ts, newClient(t), user.self.Username))
 
 	body := apitypes.FavouritesInput{Slugs: []string{games[2].slug, games[0].slug, games[3].slug, games[1].slug}}
@@ -69,7 +69,7 @@ func TestFavouritesRejectBadInput(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 5)
 	user := signUp(t, ts, pool)
-	paintSeeded(t, pool, games)
+	seedArt(t, pool, games)
 	expectStatus(t, putFavourites(t, ts, user, apitypes.FavouritesInput{Slugs: []string{games[0].slug}}), http.StatusNoContent)
 
 	for name, tt := range map[string]struct {
@@ -110,20 +110,17 @@ func TestFavouritesFetchUncachedGame(t *testing.T) {
 	fake.respond(http.StatusOK, "["+artGameJSON(id, slug, "art1", "cov1")+"]")
 
 	expectStatus(t, putFavourites(t, ts, user, apitypes.FavouritesInput{Slugs: []string{slug}}), http.StatusNoContent)
-	waitForTheme(t, pool, id)
-
 	got := getFavourites(t, ts, user.client, user.self.Username)
 	if len(got) != 1 || got[0].ID != id || got[0].ArtworkURL != artPrefix+"art1.jpg" {
 		t.Fatalf("favourites = %+v", got)
 	}
-	expectTheme(t, got[0].Theme)
 }
 
 func TestFavouritesConcurrentReplace(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 2)
 	user := signUp(t, ts, pool)
-	paintSeeded(t, pool, games)
+	seedArt(t, pool, games)
 
 	var wg sync.WaitGroup
 	for i := range 8 {

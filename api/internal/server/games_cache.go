@@ -19,17 +19,6 @@ const gameCacheTTL = 7 * 24 * time.Hour
 
 var igdbSlug = regexp.MustCompile(`^[a-z0-9_-]+$`)
 
-func (s *Server) resolveGame(ctx context.Context, slug string) (db.Game, error) {
-	game, err := s.loadGame(ctx, slug)
-	if err != nil {
-		return db.Game{}, err
-	}
-	if game.Theme == nil {
-		game.Theme = s.paintGame(ctx, game)
-	}
-	return game, nil
-}
-
 func (s *Server) loadGame(ctx context.Context, slug string) (db.Game, error) {
 	cached, err := s.cachedGame(ctx, slug)
 	switch {

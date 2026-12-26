@@ -7,12 +7,10 @@ package db
 
 import (
 	"context"
-
-	"github.com/elshanx/gamelog/api/internal/apitypes"
 )
 
 const getGameBySlug = `-- name: GetGameBySlug :one
-select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme, release_precision from games where slug = $1
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, release_precision from games where slug = $1
 `
 
 func (q *Queries) GetGameBySlug(ctx context.Context, slug string) (Game, error) {
@@ -30,7 +28,6 @@ func (q *Queries) GetGameBySlug(ctx context.Context, slug string) (Game, error) 
 		&i.FetchedAt,
 		&i.ArtworkUrl,
 		&i.Developer,
-		&i.Theme,
 		&i.ReleasePrecision,
 	)
 	return i, err
@@ -48,7 +45,7 @@ func (q *Queries) GetGameList(ctx context.Context, name string) (GameList, error
 }
 
 const listGamesByIDs = `-- name: ListGamesByIDs :many
-select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme, release_precision from games where id = any($1::bigint[]) order by array_position($1::bigint[], id)
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, release_precision from games where id = any($1::bigint[]) order by array_position($1::bigint[], id)
 `
 
 func (q *Queries) ListGamesByIDs(ctx context.Context, ids []int64) ([]Game, error) {
@@ -72,7 +69,6 @@ func (q *Queries) ListGamesByIDs(ctx context.Context, ids []int64) ([]Game, erro
 			&i.FetchedAt,
 			&i.ArtworkUrl,
 			&i.Developer,
-			&i.Theme,
 			&i.ReleasePrecision,
 		); err != nil {
 			return nil, err
@@ -129,7 +125,7 @@ func (q *Queries) SaveGameList(ctx context.Context, arg SaveGameListParams) (Gam
 }
 
 const searchStoredGames = `-- name: SearchStoredGames :many
-select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, theme, release_precision from games
+select id, slug, name, summary, cover_url, release_date, genres, platforms, fetched_at, artwork_url, developer, release_precision from games
 where strpos(slug, '~') = 0
     and (strpos(lower(name), $1::text) > 0 or slug ~ ('(^|-)' || nullif($2::text, '') || '(-|$)'))
 order by coalesce(starts_with(lower(name), $1::text) or slug ~ ('^' || nullif($2::text, '') || '(-|$)'), false) desc,
@@ -164,7 +160,6 @@ func (q *Queries) SearchStoredGames(ctx context.Context, arg SearchStoredGamesPa
 			&i.FetchedAt,
 			&i.ArtworkUrl,
 			&i.Developer,
-			&i.Theme,
 			&i.ReleasePrecision,
 		); err != nil {
 			return nil, err
@@ -175,26 +170,4 @@ func (q *Queries) SearchStoredGames(ctx context.Context, arg SearchStoredGamesPa
 		return nil, err
 	}
 	return items, nil
-}
-
-const setGameTheme = `-- name: SetGameTheme :exec
-update games set theme = $1
-where id = $2 and artwork_url = $3 and cover_url = $4
-`
-
-type SetGameThemeParams struct {
-	Theme      *apitypes.Theme
-	ID         int64
-	ArtworkUrl string
-	CoverUrl   string
-}
-
-func (q *Queries) SetGameTheme(ctx context.Context, arg SetGameThemeParams) error {
-	_, err := q.db.Exec(ctx, setGameTheme,
-		arg.Theme,
-		arg.ID,
-		arg.ArtworkUrl,
-		arg.CoverUrl,
-	)
-	return err
 }

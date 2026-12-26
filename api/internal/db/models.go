@@ -7,7 +7,6 @@ package db
 import (
 	"time"
 
-	"github.com/elshanx/gamelog/api/internal/apitypes"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -35,7 +34,6 @@ type Game struct {
 	FetchedAt        time.Time
 	ArtworkUrl       string
 	Developer        string
-	Theme            *apitypes.Theme
 	ReleasePrecision string
 }
 

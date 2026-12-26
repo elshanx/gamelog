@@ -15,7 +15,7 @@ import (
 func TestLikeOnALogBeingDeletedIsNotFound(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 1)
-	paintSeeded(t, pool, games)
+	seedArt(t, pool, games)
 	author, fan := signUp(t, ts, pool), signUp(t, ts, pool)
 	log := putLog(t, ts, author, games[0].slug, apitypes.LogInput{Status: apitypes.Played})
 
@@ -52,7 +52,7 @@ func TestLikeOnALogBeingDeletedIsNotFound(t *testing.T) {
 func TestPutLogRacingDeleteNeverReturnsNull(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 1)
-	paintSeeded(t, pool, games)
+	seedArt(t, pool, games)
 	user := signUp(t, ts, pool)
 	url := ts.URL + "/v1/games/" + games[0].slug + "/log"
 

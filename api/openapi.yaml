@@ -482,21 +482,9 @@ components:
           properties:
             email: {type: string, description: Email address., maxLength: 254}
 
-    Theme:
-      description: Six colours computed from the artwork and cover.
-      type: object
-      required: [deep, panel, accent, soft, ink, mute]
-      properties:
-        deep: {type: string, pattern: "^#[0-9a-f]{6}$"}
-        panel: {type: string, pattern: "^#[0-9a-f]{6}$"}
-        accent: {type: string, pattern: "^#[0-9a-f]{6}$"}
-        soft: {type: string, pattern: "^#[0-9a-f]{6}$"}
-        ink: {type: string, pattern: "^#[0-9a-f]{6}$"}
-        mute: {type: string, pattern: "^#[0-9a-f]{6}$"}
-
     GameSummary:
       type: object
-      required: [id, slug, name, coverUrl, releaseYear, artworkUrl, theme]
+      required: [id, slug, name, coverUrl, releaseYear, artworkUrl]
       properties:
         id: {type: integer, format: int64}
         slug: {type: string}
@@ -506,11 +494,6 @@ components:
         artworkUrl:
           type: string
           description: Empty when the game has no suitable artwork.
-        theme:
-          description: Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable.
-          anyOf:
-            - $ref: "#/components/schemas/Theme"
-            - type: "null"
 
     GameSearchResult:
       type: object
@@ -550,7 +533,7 @@ components:
 
     Game:
       type: object
-      required: [id, slug, name, summary, coverUrl, releaseDate, releasePrecision, genres, platforms, stats, viewerLog, artworkUrl, developer, theme]
+      required: [id, slug, name, summary, coverUrl, releaseDate, releasePrecision, genres, platforms, stats, viewerLog, artworkUrl, developer]
       properties:
         id: {type: integer, format: int64}
         slug: {type: string}
@@ -563,11 +546,6 @@ components:
         developer:
           type: string
           description: Empty when unknown.
-        theme:
-          description: Null when there are no images or they are unavailable.
-          anyOf:
-            - $ref: "#/components/schemas/Theme"
-            - type: "null"
         releaseDate:
           type: [string, "null"]
           description: Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day.

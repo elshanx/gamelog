@@ -13,15 +13,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-const seededTheme = `{"deep":"#000001","panel":"#000002","accent":"#000003","soft":"#000004","ink":"#000005","mute":"#000006"}`
-
-var wantSeededTheme = apitypes.Theme{Deep: "#000001", Panel: "#000002", Accent: "#000003", Soft: "#000004", Ink: "#000005", Mute: "#000006"}
-
-func paintSeeded(t *testing.T, pool *pgxpool.Pool, games []testGame) {
+func seedArt(t *testing.T, pool *pgxpool.Pool, games []testGame) {
 	t.Helper()
 	for _, game := range games {
 		_, err := pool.Exec(context.Background(),
-			"update games set artwork_url = 'art', cover_url = 'cover', release_date = '2015-05-19', theme = $2 where id = $1", game.id, seededTheme)
+			"update games set artwork_url = 'art', cover_url = 'cover', release_date = '2015-05-19' where id = $1", game.id)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -31,7 +27,7 @@ func paintSeeded(t *testing.T, pool *pgxpool.Pool, games []testGame) {
 func expectSeededSummary(t *testing.T, got apitypes.GameSummary, want testGame) {
 	t.Helper()
 	if got.ID != want.id || got.Slug != want.slug || got.Name == "" || got.CoverURL != "cover" || got.ArtworkURL != "art" ||
-		got.ReleaseYear == nil || *got.ReleaseYear != 2015 || got.Theme == nil || *got.Theme != wantSeededTheme {
+		got.ReleaseYear == nil || *got.ReleaseYear != 2015 {
 		t.Errorf("summary = %+v, want seeded %s", got, want.slug)
 	}
 }
@@ -61,7 +57,7 @@ func TestLibraryShelves(t *testing.T) {
 	ts, pool, _ := newGameTestApp(t)
 	games := seedGames(t, pool, 5)
 	owner, fan := signUp(t, ts, pool), signUp(t, ts, pool)
-	paintSeeded(t, pool, games)
+	seedArt(t, pool, games)
 
 	older := putLog(t, ts, owner, games[0].slug, map[string]any{"status": "played", "rating": 9})
 	newer := putLog(t, ts, owner, games[1].slug, map[string]any{"status": "played", "rating": 8})

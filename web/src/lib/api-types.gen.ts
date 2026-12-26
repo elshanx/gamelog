@@ -366,15 +366,6 @@ export interface components {
             /** @description Email address. */
             email: string;
         };
-        /** @description Six colours computed from the artwork and cover. */
-        Theme: {
-            deep: string;
-            panel: string;
-            accent: string;
-            soft: string;
-            ink: string;
-            mute: string;
-        };
         GameSummary: {
             /** Format: int64 */
             id: number;
@@ -384,8 +375,6 @@ export interface components {
             releaseYear: number | null;
             /** @description Empty when the game has no suitable artwork. */
             artworkUrl: string;
-            /** @description Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable. */
-            theme: components["schemas"]["Theme"] | null;
         };
         GameSearchResult: {
             games: components["schemas"]["GameSummary"][];
@@ -412,8 +401,6 @@ export interface components {
             artworkUrl: string;
             /** @description Empty when unknown. */
             developer: string;
-            /** @description Null when there are no images or they are unavailable. */
-            theme: components["schemas"]["Theme"] | null;
             /** @description Calendar date as YYYY-MM-DD. A placeholder unless releasePrecision is day. */
             releaseDate: string | null;
             /** @description How much of releaseDate is known. Null when releaseDate is null or the precision is unknown. */

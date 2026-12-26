@@ -24,15 +24,15 @@ func openConcurrently(t *testing.T, release func(), urls ...string) {
 	wg.Wait()
 }
 
-func TestConcurrentOpensShareOneFetchAndPaint(t *testing.T) {
+func TestConcurrentOpensShareOneFetch(t *testing.T) {
 	ts, pool, fake := newGameTestApp(t)
 	id, slug := uniqueGame(t, pool)
 	fake.respond(http.StatusOK, "["+artGameJSON(id, slug, "art1", "cov1")+"]")
 
 	openConcurrently(t, fake.hold(t), ts.URL+"/v1/games/"+slug)
 
-	if fake.callCount() != 1 || len(fake.images.paths()) != 2 {
-		t.Errorf("igdb calls = %d, image requests = %d, want 1 and 2", fake.callCount(), len(fake.images.paths()))
+	if fake.callCount() != 1 {
+		t.Errorf("igdb calls = %d, want 1", fake.callCount())
 	}
 }
 

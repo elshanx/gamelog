@@ -16,7 +16,6 @@ func newGameSummaryResponse(game db.Game) apitypes.GameSummary {
 		Name:       game.Name,
 		CoverURL:   game.CoverUrl,
 		ArtworkURL: game.ArtworkUrl,
-		Theme:      game.Theme,
 	}
 	if game.ReleaseDate.Valid {
 		year := game.ReleaseDate.Time.Year()
@@ -36,7 +35,6 @@ func newGameResponse(game db.Game) apitypes.Game {
 		Platforms:  game.Platforms,
 		ArtworkURL: game.ArtworkUrl,
 		Developer:  game.Developer,
-		Theme:      game.Theme,
 	}
 	response.ReleaseDate = formatReleaseDate(game)
 	response.ReleasePrecision = releasePrecision(game)
@@ -67,7 +65,6 @@ func newGameListItemResponse(game db.Game) apitypes.GameListItem {
 		Name:             summary.Name,
 		CoverURL:         summary.CoverURL,
 		ArtworkURL:       summary.ArtworkURL,
-		Theme:            summary.Theme,
 		ReleaseYear:      summary.ReleaseYear,
 		ReleaseDate:      formatReleaseDate(game),
 		ReleasePrecision: releasePrecision(game),

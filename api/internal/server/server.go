@@ -12,7 +12,6 @@ import (
 	"github.com/elshanx/gamelog/api/internal/config"
 	"github.com/elshanx/gamelog/api/internal/db"
 	"github.com/elshanx/gamelog/api/internal/igdb"
-	"github.com/elshanx/gamelog/api/internal/theme"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/time/rate"
 )
@@ -23,21 +22,19 @@ type Server struct {
 	queries   *db.Queries
 	sessions  *auth.Sessions
 	igdb      *igdb.Client
-	painter   *theme.Painter
 	logger    *slog.Logger
 	logins    *auth.LoginThrottle
 	signups   *rate.Limiter
 	dummyHash string
 	shared    *detached
 
-	paintFailures     failures
 	refreshFailures   failures
 	refreshing        atomic.Bool
 	searchBudget      time.Duration
 	favouritesTimeout time.Duration
 }
 
-func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, painter *theme.Painter, logger *slog.Logger) (*Server, error) {
+func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, logger *slog.Logger) (*Server, error) {
 	dummyHash, err := auth.HashPassword(context.Background(), "dummy-password-for-timing-equalization")
 	if err != nil {
 		return nil, fmt.Errorf("hash dummy password: %w", err)
@@ -50,14 +47,12 @@ func New(cfg config.Config, pool *pgxpool.Pool, igdbClient *igdb.Client, painter
 		queries:   queries,
 		sessions:  auth.NewSessions(queries, cfg.CookieSecure),
 		igdb:      igdbClient,
-		painter:   painter,
 		logger:    logger,
 		logins:    auth.NewLoginThrottle(),
 		signups:   rate.NewLimiter(signupsPerSecond, signupBurst),
 		dummyHash: dummyHash,
 		shared:    newDetached(),
 
-		paintFailures:     failures{retryAt: map[string]time.Time{}},
 		refreshFailures:   failures{retryAt: map[string]time.Time{}},
 		searchBudget:      defaultSearchBudget,
 		favouritesTimeout: defaultFavouritesTimeout,

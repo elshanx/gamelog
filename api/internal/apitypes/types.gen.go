@@ -136,9 +136,6 @@ type Game struct {
 	Stats            GameStats         `json:"stats"`
 	Summary          string            `json:"summary"`
 
-	// Theme Null when there are no images or they are unavailable.
-	Theme *Theme `json:"theme"`
-
 	// ViewerLog Null when signed out or when the viewer has not logged the game.
 	ViewerLog *Log `json:"viewerLog"`
 }
@@ -163,9 +160,6 @@ type GameListItem struct {
 	ReleasePrecision *ReleasePrecision `json:"releasePrecision"`
 	ReleaseYear      *int              `json:"releaseYear"`
 	Slug             string            `json:"slug"`
-
-	// Theme Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable.
-	Theme *Theme `json:"theme"`
 }
 
 // GameSearchResult defines model for GameSearchResult.
@@ -193,9 +187,6 @@ type GameSummary struct {
 	Name        string `json:"name"`
 	ReleaseYear *int   `json:"releaseYear"`
 	Slug        string `json:"slug"`
-
-	// Theme Null until the game is opened by slug, logged or made a favourite, or when the images are unavailable.
-	Theme *Theme `json:"theme"`
 }
 
 // Health defines model for Health.
@@ -313,16 +304,6 @@ type SignupInput struct {
 
 	// Username Trimmed and lowercased, then 3-30 characters of a-z, 0-9 or underscore.
 	Username string `json:"username"`
-}
-
-// Theme Six colours computed from the artwork and cover.
-type Theme struct {
-	Accent string `json:"accent"`
-	Deep   string `json:"deep"`
-	Ink    string `json:"ink"`
-	Mute   string `json:"mute"`
-	Panel  string `json:"panel"`
-	Soft   string `json:"soft"`
 }
 
 // User The private view of the signed-in user.

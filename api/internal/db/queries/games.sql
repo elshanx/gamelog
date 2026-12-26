@@ -12,18 +12,11 @@ on conflict (id) do update set
     artwork_url = excluded.artwork_url,
     developer = excluded.developer,
     release_precision = excluded.release_precision,
-    theme = case
-        when games.artwork_url = excluded.artwork_url and games.cover_url = excluded.cover_url then games.theme
-    end,
     fetched_at = now()
 returning *;
 
 -- name: GetGameBySlug :one
 select * from games where slug = $1;
-
--- name: SetGameTheme :exec
-update games set theme = @theme
-where id = @id and artwork_url = @artwork_url and cover_url = @cover_url;
 
 -- name: LockGames :exec
 select pg_advisory_xact_lock(hashtext('games'));
