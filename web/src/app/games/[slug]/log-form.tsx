@@ -16,7 +16,7 @@ import { useLogActions } from "./use-log-actions";
 
 type LogFormProps = { slug: string; name: string; draftKey: string; log: SavedLog };
 
-const PICK_STATUS = "Choose Played, Playing or Backlog first.";
+const PICK_STATUS = "Choose Played, Playing or Want to play first.";
 
 const neverChanges = () => () => undefined;
 

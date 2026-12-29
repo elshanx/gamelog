@@ -8,7 +8,7 @@ export const LOG_STATUSES = Object.keys(statuses) as LogStatus[];
 
 export const MAX_RATING = 10;
 
-export const STATUS_LABEL: Record<LogStatus, string> = { played: "Played", playing: "Playing", backlog: "Backlog" };
+export const STATUS_LABEL: Record<LogStatus, string> = { played: "Played", playing: "Playing", backlog: "Want to play" };
 
 export function isLogStatus(value: unknown): value is LogStatus {
   return LOG_STATUSES.some((status) => status === value);

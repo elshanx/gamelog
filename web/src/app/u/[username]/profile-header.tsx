@@ -42,7 +42,7 @@ export function ProfileHeader({ profile, viewerId, children }: ProfileHeaderProp
   const counts = [
     `${playedCount} played`,
     `${playingCount} playing`,
-    `${backlogCount} backlog`,
+    `${backlogCount} want to play`,
     plural(followerCount, "follower"),
     `${followingCount} following`,
   ];

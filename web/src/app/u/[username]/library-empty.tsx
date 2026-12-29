@@ -14,7 +14,7 @@ type LibraryEmptyProps = {
 const EMPTY: Record<LogStatus, { message: string; hint: string }> = {
   played: { message: "Nothing finished yet.", hint: "Find a game and mark it as played." },
   playing: { message: "Nothing in play.", hint: "Find a game and mark it as playing." },
-  backlog: { message: "Nothing in the backlog.", hint: "Find a game you want to play." },
+  backlog: { message: "No games to play yet.", hint: "Find a game you want to play." },
 };
 
 export function LibraryEmpty({ username, view, own, total }: LibraryEmptyProps) {

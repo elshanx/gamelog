@@ -5,7 +5,7 @@ import type { Log } from "@/lib/social";
 export const STATUS_VERB: Record<LogStatus, string> = {
   played: "played it",
   playing: "is playing it",
-  backlog: "added it to the backlog",
+  backlog: "wants to play it",
 };
 
 export function groupByDay(logs: Log[], now: Date): { day: string; logs: Log[] }[] {
