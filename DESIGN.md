@@ -1,6 +1,6 @@
 # Design
 
-gamelog is a dense, quiet game library. Covers carry the colour; the interface stays neutral. The reference is the library layout of Backloggd, without its branding. The mockup is `.impeccable/mocks/library/` (local only).
+gamelog is a dense, quiet game library. Covers carry the colour; the interface stays neutral. The reference is the library layout of Backloggd, without its branding.
 
 Tokens live in `web/src/app/globals.css` and `web/src/app/styles/base.css`. Components are shadcn/ui on Base UI in `web/src/components/ui`, trimmed to what the app uses. Use them and their variants instead of new values.
 

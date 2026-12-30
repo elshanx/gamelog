@@ -2,7 +2,7 @@
 .env
 .env.local
 .dev-account
-.impeccable/mocks/
+.impeccable/
 .sim/
 web/public/seed-avatars/
 deploy/backups/
