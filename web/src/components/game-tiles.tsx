@@ -1,8 +1,10 @@
 import Link from "next/link";
+import type { ElementType, ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { GameCover } from "@/components/game-cover";
 import { Hearts } from "@/components/hearts";
 import { QuickLog } from "@/components/quick-log";
+import { ScrollRail } from "@/components/scroll-rail";
 import { ScrollRow } from "@/components/scroll-row";
 import { formatRelease } from "@/lib/format";
 import type { GameListItem, GameSummary } from "@/lib/games";
@@ -17,7 +19,7 @@ const RAIL = "-m-1 flex gap-3 overflow-x-auto p-1 [&_a]:scroll-mx-1 [&_button]:s
 
 const LAYOUTS = {
   row: `${RAIL} md:grid md:grid-cols-6 md:*:w-auto md:max-lg:*:nth-[n+7]:hidden lg:grid-cols-8`,
-  column: `${RAIL} lg:grid lg:grid-cols-8 lg:*:w-auto`,
+  rail: `${RAIL} snap-x scroll-px-1 *:snap-start lg:*:w-32`,
   grid: "grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8",
 };
 
@@ -58,7 +60,7 @@ function GameTile({ game, date, viewer, eager }: { game: TileGame; date: string;
 type GameTilesProps = { games: TileGame[]; layout: keyof typeof LAYOUTS; viewer: TileViewer; showDate?: boolean; lazy?: boolean };
 
 export function GameTiles({ games, layout, viewer, showDate, lazy }: GameTilesProps) {
-  const List = layout === "grid" ? "ul" : ScrollRow;
+  const List = { grid: "ul", row: ScrollRow, rail: ScrollRail }[layout] as ElementType<{ className: string; children: ReactNode }>;
   return (
     <List className={LAYOUTS[layout]}>
       {games.map((game, index) => (

@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	similarLimit  = 8
+	similarLimit  = 24
 	seriesLimit   = 3
 	wellRated     = "total_rating_count >= 10"
 	seriesTypes   = "game_type = (0,4,8)"

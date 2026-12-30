@@ -24,7 +24,7 @@ func TestSimilarAlternatesSeriesAndListedGames(t *testing.T) {
 
 	found, err := client.Similar(context.Background(), 99)
 
-	if err != nil || !slices.Equal(ids(found), []int64{1, 3, 2, 4, 5, 6, 7, 8}) {
+	if err != nil || !slices.Equal(ids(found), []int64{1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12}) {
 		t.Fatalf("ids = %v, err = %v", ids(found), err)
 	}
 	for i, wants := range [][]string{

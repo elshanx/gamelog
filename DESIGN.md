@@ -72,7 +72,9 @@ In shadcn code `accent` is the hover surface, not the coral. The default Tailwin
 
 ## Motion
 
-- Only `transform` and `opacity` move. Dialogs and sheets rise in 220ms. Reduced motion turns it off.
+- Only `transform` and `opacity` move, always with `ease-snap`. Reduced motion turns it off.
+- Overlays animate in and out with `motion-pop` (popovers, dialogs, menus), `motion-sheet` (bottom sheets) and `motion-fade` (backdrops).
+- A pressed button shrinks slightly. A new page fades and rises in through `app/template.tsx`.
 - A fade uses the multi-stop `fade-down` mask, never a two-stop gradient.
 
 ## Patterns
@@ -85,8 +87,10 @@ In shadcn code `accent` is the hover surface, not the coral. The default Tailwin
 
 ## Pages
 
-- **Game:** a faded artwork banner, the cover with the log panel under it, then the facts, summary, ratings, friends and reviews. Phones put a small cover beside the title, then the log panel. A "Similar games" cover row spans the page at the bottom; it streams in and is left out when there is nothing to show.
+- **Game:** a faded artwork banner, the cover with the log panel under it, then the facts, summary, ratings, friends and reviews. Phones put a small cover beside the title, then the log panel. A "Similar games" cover row sits above the reviews and scrolls sideways, with arrow buttons for a mouse; it streams in and is left out when there is nothing to show.
 - **Profile:** avatar, name, bio, counts and four favourite covers, then Played, Playing, Want to play and Diary tabs. Sort, rating filter and page live in the URL.
+- **Activity:** logs grouped by day. A log with a rating or review gets a larger cover and hearts; the others stay compact. "Popular with friends" lists games that two or more followed players logged in 30 days, as a right column on desktop and a sideways row above the feed on phones.
+- **Games:** Trending, New, Announced and All games tabs. All games has 48 games a page, most rated first.
 - **Removing a log:** "Remove log" sits in the quick log menu and the game page panel. A log with a review asks first, inline.
 - **Login and sign-up:** one narrow column with a heading over a divider. A visit from a game page shows its cover and name.
 - **Settings:** Photo, Profile, Preview, Favourites, Password and Delete account sections. The preview sits beside the forms on wide screens and after the profile form on phones.
