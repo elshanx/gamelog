@@ -89,7 +89,7 @@ In shadcn code `accent` is the hover surface, not the coral. The default Tailwin
 
 - **Game:** a faded artwork banner, the cover with the log panel under it, then the facts, summary, ratings, friends and reviews. Phones put a small cover beside the title, then the log panel. A "Similar games" cover row sits above the reviews and scrolls sideways, with arrow buttons for a mouse; it streams in and is left out when there is nothing to show.
 - **Profile:** avatar, name, bio, counts and four favourite covers, then Played, Playing, Want to play and Diary tabs. Sort, rating filter and page live in the URL.
-- **Activity:** logs grouped by day. A log with a rating or review gets a larger cover and hearts; the others stay compact. "Popular with friends" lists games that two or more followed players logged in 30 days, as a right column on desktop and a sideways row above the feed on phones.
+- **Activity:** logs grouped by day. Every cover is the same size. A log with a rating or review gets larger hearts and review text. "Popular with friends" lists games that two or more followed players logged in 30 days, as a right column on desktop and a sideways row above the feed on phones.
 - **Games:** Trending, New, Announced and All games tabs. All games has 48 games a page, most rated first.
 - **Removing a log:** "Remove log" sits in the quick log menu and the game page panel. A log with a review asks first, inline.
 - **Login and sign-up:** one narrow column with a heading over a divider. A visit from a game page shows its cover and name.

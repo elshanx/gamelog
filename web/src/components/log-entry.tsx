@@ -22,8 +22,8 @@ export function LogEntry({ log, showUser, canLike, eagerCover, returnTo, editabl
   const featured = feed && (rating !== null || review !== "");
   return (
     <article className="flex gap-3 py-3">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className={`${featured ? "w-20" : "w-12"} shrink-0 self-start`}>
-        <GameCover name={game.name} coverUrl={game.coverUrl} sizes={featured ? "5rem" : "3rem"} className="w-full rounded-sm!" eager={eagerCover} />
+      <Link href={href} tabIndex={-1} aria-hidden="true" className={`${feed ? "w-16" : "w-12"} shrink-0 self-start`}>
+        <GameCover name={game.name} coverUrl={game.coverUrl} sizes={feed ? "4rem" : "3rem"} className="w-full rounded-sm!" eager={eagerCover} />
       </Link>
       <div className="min-w-0 flex-1">
         <h3 className="wrap-anywhere">
