@@ -14,6 +14,7 @@ const TRIGGERS = {
   add: { text: "+", action: "Log ", style: { variant: "tile", size: "tile" } },
   cover: { text: "⋯", action: "Edit log: ", style: { variant: "tile", size: "tile", className: "opacity-100 pointer-fine:opacity-100" } },
   row: { text: "Edit log", action: "Edit log: ", style: { variant: "ghost" } },
+  text: { text: "Log it", action: "Log ", style: { variant: "muted", size: "text" } },
 } satisfies Record<string, Trigger>;
 
 type QuickLogProps = { slug: string; name: string; returnTo: string; variant?: keyof typeof TRIGGERS };

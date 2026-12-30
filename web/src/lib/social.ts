@@ -14,6 +14,8 @@ export type LogPage = components["schemas"]["LogPage"];
 
 export type Profile = components["schemas"]["Profile"];
 
+export type FeedGame = components["schemas"]["FeedGame"];
+
 export type GameStats = components["schemas"]["GameStats"];
 
 export type GamePage = components["schemas"]["GamePage"];
@@ -65,6 +67,15 @@ export async function loadFeed(cursor?: string): Promise<LogPage | null> {
   } catch (error) {
     unstable_rethrow(error);
     return null;
+  }
+}
+
+export async function loadFeedGames(): Promise<FeedGame[]> {
+  try {
+    return (await api<components["schemas"]["FeedGames"]>("/v1/feed/games")).items;
+  } catch (error) {
+    unstable_rethrow(error);
+    return [];
   }
 }
 

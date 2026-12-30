@@ -125,6 +125,108 @@ func (q *Queries) GetUserByUsername(ctx context.Context, username string) (User,
 	return i, err
 }
 
+const listFeedGames = `-- name: ListFeedGames :many
+select
+    g.id, g.slug, g.name, g.summary, g.cover_url, g.release_date, g.genres, g.platforms, g.fetched_at, g.artwork_url, g.developer, g.release_precision,
+    count(*) as player_count,
+    coalesce(avg(l.rating), 0)::float8 as average_rating,
+    ((array_agg(l.user_id order by l.updated_at desc))[1:3])::bigint[] as player_ids
+from follows f
+join users u on u.id = f.followee_id and u.suspended_at is null
+join logs l on l.user_id = u.id and l.updated_at > now() - interval '30 days'
+join games g on g.id = l.game_id
+where f.follower_id = $1
+  and not exists (select 1 from blocks b where b.blocker_id = $1 and b.blocked_id = u.id)
+  and not exists (select 1 from blocks b where b.blocker_id = u.id and b.blocked_id = $1)
+group by g.id
+having count(*) > 1
+order by count(*) desc, max(l.updated_at) desc, g.id
+limit $2
+`
+
+type ListFeedGamesParams struct {
+	FollowerID int64
+	PageSize   int32
+}
+
+type ListFeedGamesRow struct {
+	Game          Game
+	PlayerCount   int64
+	AverageRating float64
+	PlayerIds     []int64
+}
+
+func (q *Queries) ListFeedGames(ctx context.Context, arg ListFeedGamesParams) ([]ListFeedGamesRow, error) {
+	rows, err := q.db.Query(ctx, listFeedGames, arg.FollowerID, arg.PageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListFeedGamesRow
+	for rows.Next() {
+		var i ListFeedGamesRow
+		if err := rows.Scan(
+			&i.Game.ID,
+			&i.Game.Slug,
+			&i.Game.Name,
+			&i.Game.Summary,
+			&i.Game.CoverUrl,
+			&i.Game.ReleaseDate,
+			&i.Game.Genres,
+			&i.Game.Platforms,
+			&i.Game.FetchedAt,
+			&i.Game.ArtworkUrl,
+			&i.Game.Developer,
+			&i.Game.ReleasePrecision,
+			&i.PlayerCount,
+			&i.AverageRating,
+			&i.PlayerIds,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listUsersByIDs = `-- name: ListUsersByIDs :many
+select id, username, email, password_hash, display_name, bio, avatar_url, created_at, is_admin, suspended_at from users where id = any($1::bigint[])
+`
+
+func (q *Queries) ListUsersByIDs(ctx context.Context, ids []int64) ([]User, error) {
+	rows, err := q.db.Query(ctx, listUsersByIDs, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []User
+	for rows.Next() {
+		var i User
+		if err := rows.Scan(
+			&i.ID,
+			&i.Username,
+			&i.Email,
+			&i.PasswordHash,
+			&i.DisplayName,
+			&i.Bio,
+			&i.AvatarUrl,
+			&i.CreatedAt,
+			&i.IsAdmin,
+			&i.SuspendedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const putFollow = `-- name: PutFollow :exec
 insert into follows (follower_id, followee_id)
 values ($1, $2)

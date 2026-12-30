@@ -15,10 +15,10 @@ export async function Feed({ cursor }: { cursor: string | undefined }) {
   if (page.items.length === 0 && !cursor) return <FeedEmpty />;
   return (
     <>
-      {groupByDay(page.items, new Date()).map(({ day, logs }) => (
+      {groupByDay(page.items, new Date()).map(({ day, logs }, index) => (
         <section key={logs[0].id} aria-label={day}>
           <h2 className="pt-4 text-xs font-semibold text-mute">{day}</h2>
-          <LogRows logs={logs} showUser canLike returnTo="/activity" />
+          <LogRows logs={logs} showUser canLike feed eagerFirst={index === 0} returnTo="/activity" />
         </section>
       ))}
       {page.items.length === 0 && <p className="py-4 text-mute">No older logs.</p>}
