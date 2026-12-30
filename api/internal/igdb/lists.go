@@ -45,6 +45,11 @@ func (c *Client) Upcoming(ctx context.Context) ([]Game, error) {
 	return capped(interleave(hyped, wishlisted)), nil
 }
 
+func (c *Client) All(ctx context.Context, page int) ([]Game, error) {
+	return c.queryGames(ctx, fmt.Sprintf("%s where %s & total_rating_count != null%s; limit %d; offset %d;",
+		gameFields, listFilter, byRatingCount, ListLimit, (page-1)*ListLimit))
+}
+
 func (c *Client) listGames(ctx context.Context, where string) ([]Game, error) {
 	return c.queryGames(ctx, fmt.Sprintf("%s where %s; limit %d;", gameFields, where, listCandidates))
 }

@@ -4,19 +4,19 @@ import { TileSkeleton } from "@/components/row-skeletons";
 import { getCurrentUser } from "@/lib/api";
 import { truncate } from "@/lib/format";
 import { firstParam, withQuery } from "@/lib/params";
-import { BROWSE, parseBrowse } from "./browse";
+import { BROWSE, parseBrowse, parseCatalogPage } from "./browse";
 import { Listing } from "./listing";
 import { parseQuery } from "./query";
 import { Results } from "./results";
 import { Tabs } from "./tabs";
 
-type SearchParams = Promise<{ q?: string | string[]; list?: string | string[] }>;
+type SearchParams = Promise<{ q?: string | string[]; list?: string | string[]; page?: string | string[] }>;
 
 type Props = { searchParams: SearchParams };
 
 async function readParams(searchParams: SearchParams) {
-  const { q, list } = await searchParams;
-  return { query: parseQuery(firstParam(q)), tab: parseBrowse(firstParam(list)) };
+  const { q, list, page } = await searchParams;
+  return { query: parseQuery(firstParam(q)), tab: parseBrowse(firstParam(list)), page: parseCatalogPage(firstParam(page)) };
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
@@ -27,14 +27,14 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 async function Games({ searchParams }: Props) {
-  const [{ query, tab }, user] = await Promise.all([readParams(searchParams), getCurrentUser()]);
+  const [{ query, tab, page }, user] = await Promise.all([readParams(searchParams), getCurrentUser()]);
   const signedIn = user !== null;
   if (query.kind === "blank") {
     return (
       <>
         <Tabs current={tab} />
-        <Suspense key={tab} fallback={<TileSkeleton />}>
-          <Listing tab={tab} viewer={{ signedIn, returnTo: BROWSE[tab].href }} />
+        <Suspense key={`${tab}:${page}`} fallback={<TileSkeleton />}>
+          <Listing tab={tab} page={page} viewer={{ signedIn, returnTo: BROWSE[tab].href }} />
         </Suspense>
       </>
     );

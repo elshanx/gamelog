@@ -335,19 +335,25 @@ paths:
       operationId: getGameList
       description: >-
         popular ranks trending games by fusing IGDB visits, want to play, Steam peak players and Twitch hours watched, new holds games released in the last 75 days
-        by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games.
+        by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games, all pages
+        through every game ordered by how many people rated it.
         Lists are cached and refreshed every few hours; an old list is served while a refresh runs or fails.
       parameters:
         - name: list
           in: path
           required: true
-          schema: {type: string, enum: [popular, new, upcoming]}
+          schema: {type: string, enum: [popular, new, upcoming, all]}
+        - name: page
+          in: query
+          description: Page of the all list. The other lists ignore it.
+          schema: {type: integer, minimum: 1, maximum: 40, default: 1}
       responses:
         "200":
           description: Up to 48 games in display order.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/GameList"}
+        "400": {$ref: "#/components/responses/Error", description: invalid_page}
         "404": {$ref: "#/components/responses/Error", description: not_found}
         "500": {$ref: "#/components/responses/Error", description: internal}
         "502": {$ref: "#/components/responses/Error", description: "upstream_unavailable, and the list was never fetched"}
@@ -692,6 +698,20 @@ paths:
         "401": {$ref: "#/components/responses/Error", description: unauthenticated}
         "500": {$ref: "#/components/responses/Error", description: internal}
 
+  /v1/feed/games:
+    get:
+      operationId: getFeedGames
+      description: Games that two or more followed users logged in the last 30 days, most players first.
+      security: [{cookieAuth: []}]
+      responses:
+        "200":
+          description: Up to 10 games.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FeedGames"}
+        "401": {$ref: "#/components/responses/Error", description: unauthenticated}
+        "500": {$ref: "#/components/responses/Error", description: internal}
+
   /v1/feed/spotlight:
     get:
       operationId: getFeedSpotlight
@@ -946,6 +966,31 @@ components:
           type: array
           maxItems: 20
           items: {$ref: "#/components/schemas/Log"}
+
+    FeedGames:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items: {$ref: "#/components/schemas/FeedGame"}
+
+    FeedGame:
+      type: object
+      required: [game, playerCount, averageRating, players]
+      properties:
+        game: {$ref: "#/components/schemas/GameSummary"}
+        playerCount: {type: integer, format: int64}
+        averageRating:
+          type: [number, "null"]
+          format: double
+          description: Mean of the followed players' ratings from 1 to 10. Null when none of them rated.
+        players:
+          type: array
+          maxItems: 3
+          description: The most recent of those players.
+          items: {$ref: "#/components/schemas/PublicUser"}
 
     Profile:
       type: object

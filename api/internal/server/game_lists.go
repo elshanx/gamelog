@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strconv"
 	"sync/atomic"
 	"time"
 
@@ -41,9 +42,33 @@ var gameLists = map[apitypes.GetGameListParamsList]listFetcher{
 	apitypes.Upcoming: (*igdb.Client).Upcoming,
 }
 
+const maxCatalogPage = 40
+
+func parseCatalogPage(value string) (int, bool) {
+	if value == "" {
+		return 1, true
+	}
+	page, err := strconv.Atoi(value)
+	return page, err == nil && page >= 1 && page <= maxCatalogPage
+}
+
+func allGames(page int) listFetcher {
+	return func(client *igdb.Client, ctx context.Context) ([]igdb.Game, error) {
+		return client.All(ctx, page)
+	}
+}
+
 func (s *Server) handleGameList(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("list")
 	fetch, ok := gameLists[apitypes.GetGameListParamsList(name)]
+	if apitypes.GetGameListParamsList(name) == apitypes.All {
+		page, valid := parseCatalogPage(r.URL.Query().Get("page"))
+		if !valid {
+			s.writeError(w, http.StatusBadRequest, "invalid_page", "page must be 1-40")
+			return
+		}
+		name, fetch, ok = name+":"+strconv.Itoa(page), allGames(page), true
+	}
 	if !ok {
 		s.writeError(w, http.StatusNotFound, "not_found", "list not found")
 		return

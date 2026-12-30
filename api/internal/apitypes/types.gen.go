@@ -123,6 +123,7 @@ func (e ReportReason) Valid() bool {
 
 // Defines values for GetGameListParamsList.
 const (
+	All      GetGameListParamsList = "all"
 	New      GetGameListParamsList = "new"
 	Popular  GetGameListParamsList = "popular"
 	Upcoming GetGameListParamsList = "upcoming"
@@ -131,6 +132,8 @@ const (
 // Valid indicates whether the value is a known member of the GetGameListParamsList enum.
 func (e GetGameListParamsList) Valid() bool {
 	switch e {
+	case All:
+		return true
 	case New:
 		return true
 	case Popular:
@@ -191,6 +194,22 @@ type ErrorDetail struct {
 type FavouritesInput struct {
 	// Slugs Game slugs in display order. Replaces the whole list.
 	Slugs []string `json:"slugs"`
+}
+
+// FeedGame defines model for FeedGame.
+type FeedGame struct {
+	// AverageRating Mean of the followed players' ratings from 1 to 10. Null when none of them rated.
+	AverageRating *float64    `json:"averageRating"`
+	Game          GameSummary `json:"game"`
+	PlayerCount   int64       `json:"playerCount"`
+
+	// Players The most recent of those players.
+	Players []PublicUser `json:"players"`
+}
+
+// FeedGames defines model for FeedGames.
+type FeedGames struct {
+	Items []FeedGame `json:"items"`
 }
 
 // Game defines model for Game.
@@ -493,6 +512,12 @@ type RateLimited = ErrorBody
 type GetFeedParams struct {
 	// Cursor The nextCursor of the previous page.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// GetGameListParams defines parameters for GetGameList.
+type GetGameListParams struct {
+	// Page Page of the all list. The other lists ignore it.
+	Page *int `form:"page,omitempty" json:"page,omitempty"`
 }
 
 // GetGameListParamsList defines parameters for GetGameList.

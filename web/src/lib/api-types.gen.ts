@@ -246,7 +246,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description popular ranks trending games by fusing IGDB visits, want to play, Steam peak players and Twitch hours watched, new holds games released in the last 75 days by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games. Lists are cached and refreshed every few hours; an old list is served while a refresh runs or fails. */
+        /** @description popular ranks trending games by fusing IGDB visits, want to play, Steam peak players and Twitch hours watched, new holds games released in the last 75 days by anticipation, upcoming alternates the most anticipated and the most wishlisted unreleased games, all pages through every game ordered by how many people rated it. Lists are cached and refreshed every few hours; an old list is served while a refresh runs or fails. */
         get: operations["getGameList"];
         put?: never;
         post?: never;
@@ -550,6 +550,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/feed/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Games that two or more followed users logged in the last 30 days, most players first. */
+        get: operations["getFeedGames"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/feed/spotlight": {
         parameters: {
             query?: never;
@@ -687,6 +704,21 @@ export interface components {
         };
         LogSpotlight: {
             items: components["schemas"]["Log"][];
+        };
+        FeedGames: {
+            items: components["schemas"]["FeedGame"][];
+        };
+        FeedGame: {
+            game: components["schemas"]["GameSummary"];
+            /** Format: int64 */
+            playerCount: number;
+            /**
+             * Format: double
+             * @description Mean of the followed players' ratings from 1 to 10. Null when none of them rated.
+             */
+            averageRating: number | null;
+            /** @description The most recent of those players. */
+            players: components["schemas"]["PublicUser"][];
         };
         Profile: {
             user: components["schemas"]["PublicUser"];
@@ -1362,10 +1394,13 @@ export interface operations {
     };
     getGameList: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page of the all list. The other lists ignore it. */
+                page?: number;
+            };
             header?: never;
             path: {
-                list: "popular" | "new" | "upcoming";
+                list: "popular" | "new" | "upcoming" | "all";
             };
             cookie?: never;
         };
@@ -1380,6 +1415,8 @@ export interface operations {
                     "application/json": components["schemas"]["GameList"];
                 };
             };
+            /** @description invalid_page */
+            400: components["responses"]["Error"];
             /** @description not_found */
             404: components["responses"]["Error"];
             /** @description internal */
@@ -1959,6 +1996,30 @@ export interface operations {
             200: components["responses"]["LogPage"];
             /** @description invalid_cursor */
             400: components["responses"]["Error"];
+            /** @description unauthenticated */
+            401: components["responses"]["Error"];
+            /** @description internal */
+            500: components["responses"]["Error"];
+        };
+    };
+    getFeedGames: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 10 games. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedGames"];
+                };
+            };
             /** @description unauthenticated */
             401: components["responses"]["Error"];
             /** @description internal */

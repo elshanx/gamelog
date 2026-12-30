@@ -109,6 +109,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /v1/me/favourites", s.handlePutFavourites)
 	mux.HandleFunc("GET /v1/feed", s.handleFeed)
 	mux.HandleFunc("GET /v1/feed/spotlight", s.handleFeedSpotlight)
+	mux.HandleFunc("GET /v1/feed/games", s.handleFeedGames)
 	mux.HandleFunc("PATCH /v1/me", s.handlePatchMe)
 	mux.HandleFunc("GET /v1/me/blocks", s.handleListBlocks)
 	mux.HandleFunc("PUT /v1/users/{username}/block", s.handlePutBlock)

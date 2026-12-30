@@ -9,11 +9,15 @@ export type Game = components["schemas"]["Game"];
 
 export type GameListItem = components["schemas"]["GameListItem"];
 
-export type GameListName = "popular" | "new" | "upcoming";
+export type GameListName = "popular" | "new" | "upcoming" | "all";
 
-export async function loadGameList(list: GameListName): Promise<GameListItem[] | null> {
+export const MAX_CATALOG_PAGE = 40;
+export const LIST_PAGE_SIZE = 48;
+
+export async function loadGameList(list: GameListName, page = 1): Promise<GameListItem[] | null> {
+  const query = page > 1 ? `?page=${page}` : "";
   try {
-    return (await api<components["schemas"]["GameList"]>(`/v1/game-lists/${list}`)).games;
+    return (await api<components["schemas"]["GameList"]>(`/v1/game-lists/${list}${query}`)).games;
   } catch (error) {
     unstable_rethrow(error);
     return null;
