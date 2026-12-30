@@ -26,7 +26,7 @@ func Load() (Config, error) {
 	cfg := Config{
 		DatabaseURL:        os.Getenv("DATABASE_URL"),
 		Port:               getenv("PORT", "8080"),
-		AllowedOrigin:      getenv("ALLOWED_ORIGIN", "http://localhost:3000"),
+		AllowedOrigin:      getenv("ALLOWED_ORIGIN", "http://localhost:4310"),
 		TwitchClientID:     os.Getenv("TWITCH_CLIENT_ID"),
 		TwitchClientSecret: os.Getenv("TWITCH_CLIENT_SECRET"),
 	}

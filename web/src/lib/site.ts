@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
+export const SITE_URL = process.env.SITE_URL || "http://localhost:4310";
 
 export const SITE_NAME = "gamelog";
 
