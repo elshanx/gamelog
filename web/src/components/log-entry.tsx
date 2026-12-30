@@ -47,7 +47,7 @@ export function LogEntry({ log, showUser, canLike, eagerCover, returnTo, editabl
           </p>
         )}
         {featured && rating !== null && (
-          <p className="pt-1">
+          <p className="py-1">
             <Hearts rating={rating} size="m" />
           </p>
         )}

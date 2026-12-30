@@ -15,7 +15,7 @@ function FriendsGame({ game, playerCount, averageRating, players, eager }: FeedG
           <span className="block truncate font-semibold">{game.name}</span>
           {averageRating !== null && <Hearts rating={Math.round(averageRating)} size="s" />}
           <span className="mt-1 flex items-center gap-2 text-xs text-mute">
-            <span className="flex -space-x-2">
+            <span className="flex -space-x-1">
               {players.map((player) => (
                 <Avatar key={player.id} name={player.displayName} src={player.avatarUrl} size="s" className="ring-2 [--ring:var(--deep)]" />
               ))}
