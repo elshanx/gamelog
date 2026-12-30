@@ -11,14 +11,6 @@
   --radius-lg: 8px;
   --radius-cover: 6px;
   --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
-  --animate-rise: rise 220ms var(--ease-snap);
-
-  @keyframes rise {
-    from {
-      opacity: 0.001;
-      transform: translateY(12px);
-    }
-  }
 }
 
 @theme inline {
@@ -85,6 +77,41 @@
   );
 }
 
+@utility motion-fade {
+  transition: opacity 200ms var(--ease-snap);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+@utility motion-pop {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 160ms var(--ease-snap),
+    transform 160ms var(--ease-snap);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@utility motion-sheet {
+  transition: transform 320ms var(--ease-snap);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(100%);
+  }
+
+  &[data-ending-style] {
+    transition-duration: 200ms;
+  }
+}
+
 @utility link {
   color: var(--soft);
   text-decoration-line: underline;
@@ -101,5 +128,29 @@
     text-decoration-line: underline;
     text-decoration-color: var(--primary);
     text-decoration-thickness: 2px;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-new(.page-enter) {
+  animation: page-enter 200ms var(--ease-snap);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

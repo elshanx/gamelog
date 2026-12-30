@@ -8,7 +8,7 @@ export const Popover = PopoverPrimitive.Root;
 export const PopoverTrigger = PopoverPrimitive.Trigger;
 
 const POPUP_CLASS =
-  "max-h-(--available-height) w-64 overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-[0_12px_32px_-12px_var(--shade)]";
+  "motion-pop max-h-(--available-height) w-64 overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-[0_12px_32px_-12px_var(--shade)]";
 
 export function PopoverContent({ className, ...props }: ComponentProps<"div">) {
   return (

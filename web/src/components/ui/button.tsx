@@ -2,7 +2,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
-const variants = cva("inline-flex cursor-pointer items-center justify-center gap-2 rounded-md disabled:cursor-progress disabled:opacity-60", {
+const variants = cva("inline-flex cursor-pointer items-center justify-center gap-2 rounded-md transition-[transform,opacity] duration-150 ease-snap active:scale-[0.97] disabled:cursor-progress disabled:opacity-60", {
   variants: {
     variant: {
       default: "bg-primary px-4 font-semibold text-primary-foreground hover:brightness-110",
