@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { GameCover } from "@/components/game-cover";
 import { Hearts } from "@/components/hearts";
-import { Section } from "@/components/section";
+import { getCurrentUser } from "@/lib/api";
 import { gameHref } from "@/lib/params";
 import { loadFeedGames, type FeedGame } from "@/lib/social";
+import { COLUMN_HEADING } from "./heading";
 
 function FriendsGame({ game, playerCount, averageRating, players, eager }: FeedGame & { eager: boolean }) {
   return (
@@ -29,15 +30,17 @@ function FriendsGame({ game, playerCount, averageRating, players, eager }: FeedG
 }
 
 export async function FriendsGames() {
+  if (!(await getCurrentUser())) return null;
   const games = await loadFeedGames();
   if (games.length === 0) return null;
   return (
-    <Section title="Popular with friends">
+    <section aria-label="Popular with friends" className="min-w-0">
+      <h2 className={`mb-2 ${COLUMN_HEADING}`}>Popular with friends</h2>
       <ul className="flex snap-x gap-3 overflow-x-auto p-1 lg:flex-col lg:gap-0 lg:overflow-visible">
         {games.map((item, index) => (
           <FriendsGame key={item.game.id} eager={index < 4} {...item} />
         ))}
       </ul>
-    </Section>
+    </section>
   );
 }

@@ -3,10 +3,10 @@ import { connection } from "next/server";
 import { buttonVariants } from "@/components/ui/button";
 import { FeedEmpty } from "@/components/feed-empty";
 import { LoadError } from "@/components/load-error";
-import { LogRows } from "@/components/log-list";
 import { groupByDay } from "@/lib/feed";
 import { withQuery } from "@/lib/params";
 import { loadFeed } from "@/lib/social";
+import { FeedEntry } from "./feed-entry";
 
 export async function Feed({ cursor }: { cursor: string | undefined }) {
   await connection();
@@ -18,7 +18,13 @@ export async function Feed({ cursor }: { cursor: string | undefined }) {
       {groupByDay(page.items, new Date()).map(({ day, logs }, index) => (
         <section key={logs[0].id} aria-label={day}>
           <h2 className="pt-4 text-xs font-semibold text-mute">{day}</h2>
-          <LogRows logs={logs} showUser canLike feed eagerFirst={index === 0} returnTo="/activity" />
+          <ul className="divide-y divide-rule">
+            {logs.map((log, position) => (
+              <li key={log.id}>
+                <FeedEntry log={log} eager={index === 0 && position === 0} />
+              </li>
+            ))}
+          </ul>
         </section>
       ))}
       {page.items.length === 0 && <p className="py-4 text-mute">No older logs.</p>}
