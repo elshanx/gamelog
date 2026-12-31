@@ -114,7 +114,7 @@ jobs:
       - run: '! docker compose logs caddy | grep -E "remote_ip|client_ip"'
       - run: docker build -t gamelog-all-in-one --build-arg SITE_URL=http://localhost:10000 --build-arg LEGAL_NAME=CI --build-arg CONTACT_EMAIL=ci@example.test --build-arg LEGAL_JURISDICTION=CI ..
       - run: |
-          docker run -d --name all-in-one --network gamelog-prod_default --memory 512m -p 10000:10000 \
+          docker run -d --name all-in-one --network gamelog-prod_default --memory 512m --cap-drop ALL --security-opt no-new-privileges -p 10000:10000 \
             -e PORT=10000 -e ALLOWED_ORIGIN=http://localhost:10000 -e SITE_URL=http://localhost:10000 \
             -e DATABASE_URL="postgres://gamelog:ci@postgres:5432/gamelog?sslmode=disable" \
             -e TWITCH_CLIENT_ID -e TWITCH_CLIENT_SECRET -e LEGAL_NAME -e CONTACT_EMAIL -e LEGAL_JURISDICTION \

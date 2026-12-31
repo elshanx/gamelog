@@ -38,7 +38,7 @@ EXPOSE 3000
 CMD ["node", "server.js"]
 
 FROM caddy:2.11.9-builder-alpine AS caddy-build
-RUN xcaddy build --with github.com/mholt/caddy-ratelimit@5625512f24f6f59d6f64fb3aafe5eecff0b286db
+RUN XCADDY_SETCAP=0 xcaddy build --with github.com/mholt/caddy-ratelimit@5625512f24f6f59d6f64fb3aafe5eecff0b286db
 
 FROM caddy:2.11.9-alpine AS caddy
 COPY --from=caddy-build /usr/bin/caddy /usr/bin/caddy
