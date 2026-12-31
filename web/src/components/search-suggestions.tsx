@@ -4,7 +4,7 @@ import { GameCover } from "@/components/game-cover";
 import type { GameSummary } from "@/lib/games";
 import { gameHref } from "@/lib/params";
 
-export function SearchSuggestions({ games }: { games: GameSummary[] }) {
+export function SearchSuggestions({ games, onPick }: { games: GameSummary[]; onPick: () => void }) {
   if (games.length === 0) return null;
   return (
     <Autocomplete.Portal>
@@ -15,6 +15,7 @@ export function SearchSuggestions({ games }: { games: GameSummary[] }) {
               <Autocomplete.Item
                 key={game.id}
                 value={game}
+                onClick={onPick}
                 render={<Link href={gameHref(game.slug)} />}
                 className="flex items-center gap-3 rounded-md p-1.5 data-highlighted:bg-accent"
               >

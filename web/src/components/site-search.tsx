@@ -27,9 +27,14 @@ export function SiteSearch({ className }: { className: string }) {
   const [text, setText] = useState("");
   const { games, suggest } = useSuggestions();
 
-  function type(value: string, reason: string) {
+  function type(value: string) {
     setText(value);
-    suggest(reason === "item-press" ? "" : value);
+    suggest(value);
+  }
+
+  function leave() {
+    type("");
+    document.getElementById(SEARCH_ID)?.blur();
   }
 
   return (
@@ -42,7 +47,7 @@ export function SiteSearch({ className }: { className: string }) {
         filter={null}
         itemToStringValue={(game: GameSummary) => game.name}
         value={text}
-        onValueChange={(value, { reason }) => type(value, reason)}
+        onValueChange={(value, { reason }) => reason !== "item-press" && type(value)}
       >
         <Autocomplete.Input
           render={<Input />}
@@ -54,7 +59,7 @@ export function SiteSearch({ className }: { className: string }) {
           enterKeyHint="search"
           placeholder="Search games"
         />
-        <SearchSuggestions games={games} />
+        <SearchSuggestions games={games} onPick={leave} />
       </Autocomplete.Root>
       <Suspense fallback={null}>
         <QuerySync onQuery={setText} />
