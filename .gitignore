@@ -7,3 +7,5 @@
 web/public/seed-avatars/
 deploy/backups/
 deploy/.env.render
+DESIGN.md
+PRODUCT.md
