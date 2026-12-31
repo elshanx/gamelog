@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: gamelog-elshanx
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SITE_URL
+        value: https://gamelog-elshanx.onrender.com
+      - key: ALLOWED_ORIGIN
+        value: https://gamelog-elshanx.onrender.com
+      - key: TRUSTED_PROXIES
+        value: private_ranges
+      - key: DATABASE_URL
+        sync: false
+      - key: TWITCH_CLIENT_ID
+        sync: false
+      - key: TWITCH_CLIENT_SECRET
+        sync: false
+      - key: LEGAL_NAME
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: LEGAL_JURISDICTION
+        sync: false

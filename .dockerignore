@@ -1,0 +1,12 @@
+*
+!api
+!web
+!deploy/Caddyfile
+!deploy/start.sh
+**/node_modules
+**/.next
+**/.env*
+**/coverage
+**/*.tsbuildinfo
+api/bin
+web/public/seed-avatars
