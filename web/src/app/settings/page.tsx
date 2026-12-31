@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { FavouriteCovers } from "@/components/favourite-covers";
 import { requireUser } from "@/lib/auth";
 import { getProfile } from "@/lib/social";
 import { AccountForms } from "./account-forms";
@@ -9,6 +8,8 @@ import { AvatarForm } from "./avatar-form";
 import { BlockedPlayers } from "./blocked-players";
 import { FavouritesLink } from "./favourites-link";
 import { SettingsForm } from "./settings-form";
+import { SettingsFrame } from "./settings-frame";
+import { SettingsRow } from "./settings-row";
 import { SettingsSkeleton } from "./settings-skeleton";
 
 export const metadata: Metadata = {
@@ -20,29 +21,16 @@ export const metadata: Metadata = {
 async function Settings() {
   const user = await requireUser();
   const profile = await getProfile(user.username);
-  const favourites = profile?.favourites ?? [];
-  const hasGames = (profile?.logCount ?? 0) > 0;
   return (
-    <SettingsForm
-      key={user.username}
-      action={updateProfileAction}
-      user={user}
-      favourites={
-        favourites.length > 0 && (
-          <div inert>
-            <FavouriteCovers games={favourites} />
-          </div>
-        )
-      }
-      aside={<FavouritesLink username={user.username} hasGames={hasGames} />}
-      photo={<AvatarForm user={user} />}
-      account={
-        <>
-          <BlockedPlayers />
-          <AccountForms />
-        </>
-      }
-    />
+    <SettingsFrame>
+      <SettingsRow title="Photo" hint="Shown next to your logs and reviews.">
+        <AvatarForm user={user} />
+      </SettingsRow>
+      <SettingsForm key={user.username} action={updateProfileAction} user={user} />
+      <FavouritesLink username={user.username} hasGames={(profile?.logCount ?? 0) > 0} games={profile?.favourites ?? []} />
+      <BlockedPlayers />
+      <AccountForms />
+    </SettingsFrame>
   );
 }
 

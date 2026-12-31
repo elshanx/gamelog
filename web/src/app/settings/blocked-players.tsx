@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
-import { Section } from "@/components/section";
 import { UnblockButton } from "@/components/unblock-button";
 import { getBlockedUsers } from "@/lib/moderation";
 import { profilePath } from "@/lib/params";
+import { SettingsRow } from "./settings-row";
 
 export async function BlockedPlayers() {
   const users = await getBlockedUsers();
   if (users.length === 0) return null;
   return (
-    <Section title="Blocked players">
+    <SettingsRow title="Blocked players" hint="They cannot follow you or see your logs.">
       <ul className="divide-y divide-rule">
         {users.map(({ id, username, displayName, avatarUrl }) => (
           <li key={id} className="flex items-center gap-3 py-2">
@@ -21,6 +21,6 @@ export async function BlockedPlayers() {
           </li>
         ))}
       </ul>
-    </Section>
+    </SettingsRow>
   );
 }

@@ -1,21 +1,22 @@
 import Link from "next/link";
+import { FavouriteCovers } from "@/components/favourite-covers";
 import { buttonVariants } from "@/components/ui/button";
-import { Section } from "@/components/section";
 import { profilePath } from "@/lib/params";
+import type { Profile } from "@/lib/social";
+import { SettingsRow } from "./settings-row";
 
-export function FavouritesLink({ username, hasGames }: { username: string; hasGames: boolean }) {
+type FavouritesLinkProps = { username: string; hasGames: boolean; games: Profile["favourites"] };
+
+export function FavouritesLink({ username, hasGames, games }: FavouritesLinkProps) {
   return (
-    <Section title="Favourites">
-      <div className="grid justify-items-start gap-2">
-        <p className="text-mute">
-          {hasGames
-            ? "Pick up to four. They show at the top of your profile."
-            : "Log a game first. Then you can pick four favourites for your profile."}
-        </p>
+    <SettingsRow title="Favourites" hint="Up to four games at the top of your profile.">
+      <div className="grid justify-items-start gap-3">
+        {games.length > 0 && <FavouriteCovers games={games} />}
+        {!hasGames && <p className="text-mute">Log a game first. Then you can pick your favourites.</p>}
         <Link href={hasGames ? `${profilePath(username)}#favourites` : "/games"} className={buttonVariants({ variant: "secondary" })}>
-          {hasGames ? "Edit them on your profile" : "Find a game"}
+          {hasGames ? "Edit on your profile" : "Find a game"}
         </Link>
       </div>
-    </Section>
+    </SettingsRow>
   );
 }

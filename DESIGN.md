@@ -93,7 +93,7 @@ In shadcn code `accent` is the hover surface, not the coral. The default Tailwin
 - **Games:** Trending, New, Announced and All games tabs. All games has 48 games a page, most rated first.
 - **Removing a log:** "Remove log" sits in the quick log menu and the game page panel. A log with a review asks first, inline.
 - **Login and sign-up:** one narrow column with a heading over a divider. A visit from a game page shows its cover and name.
-- **Settings:** Photo, Profile, Preview, Favourites, Password and Delete account sections. The preview sits beside the forms on wide screens and after the profile form on phones.
+- **Settings:** Photo, Profile, Favourites, Blocked players, Password and Delete account rows. From 768px each row names the setting on the left and holds its controls on the right. A chosen photo previews in the avatar until it is saved or cancelled. Delete account stays folded until asked for.
 - **Forgot and new password:** the login column. The answer never says whether an account exists.
 - **Favourites picker:** searches the player's whole library and shows 48 games at a time.
 - **404 and errors:** left-aligned heading over a divider, one line of advice, then the actions. The global error screen keeps the wordmark.

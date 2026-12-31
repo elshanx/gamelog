@@ -1,7 +1,8 @@
 import { FieldsForm } from "@/components/fields-form";
-import { Section } from "@/components/section";
 import { ToneIcon } from "@/components/tone-icon";
+import { buttonVariants } from "@/components/ui/button";
 import { changePasswordAction, deleteAccountAction } from "./account-actions";
+import { SettingsRow } from "./settings-row";
 
 const passwordFields = [
   { name: "currentPassword", label: "Current password", type: "password", autoComplete: "current-password" },
@@ -13,7 +14,7 @@ const deleteFields = [{ name: "password", label: "Your password", type: "passwor
 export function AccountForms() {
   return (
     <>
-      <Section title="Password">
+      <SettingsRow title="Password" hint="Changing it signs out your other devices.">
         <FieldsForm
           action={changePasswordAction}
           fields={passwordFields}
@@ -28,20 +29,24 @@ export function AccountForms() {
             </p>
           }
         />
-      </Section>
-      <Section title="Delete account">
-        <p className="mb-3 text-mute">
-          This removes your profile, logs, ratings, reviews, favourites, follows and photo. It cannot be undone.
-        </p>
-        <FieldsForm
+      </SettingsRow>
+      <SettingsRow title="Delete account" hint="Removes your profile, logs, ratings, reviews, favourites, follows and photo. It cannot be undone.">
+        <details>
+          <summary className={buttonVariants({ variant: "destructive", className: "w-fit list-none [&::-webkit-details-marker]:hidden" })}>
+            Delete account
+          </summary>
+          <div className="mt-4">
+            <FieldsForm
           action={deleteAccountAction}
           fields={deleteFields}
           submitLabel="Delete my account"
           pendingLabel="Deleting"
           variant="destructive"
           inSettings
-        />
-      </Section>
+            />
+          </div>
+        </details>
+      </SettingsRow>
     </>
   );
 }

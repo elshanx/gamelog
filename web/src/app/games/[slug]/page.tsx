@@ -63,7 +63,7 @@ async function GameScreen({ params, searchParams }: Props) {
           <div className="col-span-2 row-start-3 min-w-0">
             {summary && (
               <section aria-label="About" className="mt-2 max-w-[70ch] text-soft md:mt-4">
-                <ClampedText text={summary} clamp="line-clamp-4" />
+                <ClampedText text={summary} clamp="line-clamp-4" collapsible={false} />
               </section>
             )}
             <Ratings stats={stats} />
