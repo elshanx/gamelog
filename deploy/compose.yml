@@ -11,6 +11,7 @@ x-service: &service
 services:
   caddy:
     <<: *service
+    image: ghcr.io/elshanx/gamelog-caddy:${TAG:-latest}
     build:
       context: .
       dockerfile: caddy.Dockerfile
@@ -29,6 +30,7 @@ services:
 
   web:
     <<: *service
+    image: ghcr.io/elshanx/gamelog-web:${TAG:-latest}
     build:
       context: ../web
       args:
@@ -52,6 +54,7 @@ services:
 
   api:
     <<: *service
+    image: ghcr.io/elshanx/gamelog-api:${TAG:-latest}
     build: ../api
     environment:
       DATABASE_URL: postgres://gamelog:${POSTGRES_PASSWORD:?}@postgres:5432/gamelog?sslmode=disable

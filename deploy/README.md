@@ -32,21 +32,22 @@ Run one copy of `api` and `web`. Do not scale them.
 
 `compose.yml` sets the rest: `DATABASE_URL`, `ALLOWED_ORIGIN` and `SITE_URL` (both `https://DOMAIN`), `API_URL` and `COOKIE_SECURE=true`. Never set `APP_ENV` in production.
 
-`DOMAIN` and the three legal values are built into pages, so run `sh deploy.sh` after you change them.
+`DOMAIN` and the three legal values are built into pages. CI takes them from the repository variables of the same names, so change them in both places, then re-run the `ci` workflow on `main` and deploy. `sh deploy.sh` without `pull` builds on the machine instead, which needs about 4 GB of memory.
 
 ## Release
 
 ```sh
-git pull && sh deploy.sh
+git pull && sh deploy.sh pull
 ```
 
-This builds the images, takes a backup, then replaces the containers. The new API applies migrations before it serves. The site is unavailable for a few seconds.
+This downloads the images that CI built for this commit (wait for CI to pass first), takes a backup, then replaces the containers. The new API applies migrations before it serves. The site is unavailable for a few seconds.
 
 To go back after a bad release:
 
 ```sh
 git checkout <previous commit>
-docker compose build
+sed -i '/^TAG=/d' .env && echo "TAG=$(git rev-parse HEAD)" >> .env
+docker compose pull caddy web api
 sh restore.sh backups/<the backup deploy.sh just printed>
 ```
 
@@ -91,7 +92,7 @@ Per IP address (IPv6 per /64), in `Caddyfile`:
 | Game searches (`/games?q=`) | 30 |
 | Everything except `/_next/static` | 600 |
 
-A form action can be sent to any page address, so the 60 limit is the one that holds against a script. Many mobile users can share one address: raise the numbers if real users hit them, then run `sh deploy.sh`.
+A form action can be sent to any page address, so the 60 limit is the one that holds against a script. Many mobile users can share one address: raise the numbers if real users hit them, then release as usual.
 
 The limits assume visitors reach Caddy directly. Publish only an `A` record: on the default Docker network, IPv6 visitors would all appear as one address. If you put a CDN or load balancer in front, configure Caddy's `trusted_proxies` and change the key, or every visitor shares one limit.
 

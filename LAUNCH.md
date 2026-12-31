@@ -2,9 +2,9 @@
 
 The steps only you can do, in order. Day-to-day operation is in [deploy/README.md](deploy/README.md).
 
-## 1. Choose what to deploy
+## 1. Repository variables
 
-The new design is on the `redesign` branch and is not merged. Look at it, then merge it into `main` yourself. The commands below clone the default branch. To launch without merging, add `-b redesign` to the clone.
+CI builds the images and publishes them to `ghcr.io`. At GitHub → the repository → Settings → Secrets and variables → Actions → Variables, set `DOMAIN`, `LEGAL_NAME`, `CONTACT_EMAIL` and `LEGAL_JURISDICTION` (see steps 2 and 5), then run the `ci` workflow on `main`. After the first run, make the three `gamelog-*` packages public in their package settings if they are not.
 
 ## 2. Domain
 
@@ -40,10 +40,17 @@ The API is free for non-commercial use. Before ads, payments or affiliate links,
 
 ## 7. Server
 
-1. Create a Linux server with Ubuntu 24.04 or 26.04 LTS, 2 vCPU, 4 GB RAM, with your SSH key. Hetzner Cloud is one choice. It blocks outgoing ports 25 and 465, so use 587.
+1. Create a Linux server with Ubuntu 24.04 or 26.04 LTS, 1 GB RAM or more (x86), with your SSH key. The Oracle Cloud Always Free `VM.Standard.E2.1.Micro` is one choice. It blocks outgoing ports 25 and 465, so use 587.
 2. In the provider's firewall allow inbound TCP 22, 80, 443 and UDP 443. Do not rely on `ufw`: ports published by Docker bypass it.
 3. DNS: one `A` record from your domain to the server's IPv4 address. No `AAAA` record.
-4. On the server, turn off SSH password login and turn on automatic security updates:
+4. On a server with less than 4 GB of memory, add swap:
+
+```sh
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+```
+
+5. On the server, turn off SSH password login and turn on automatic security updates:
 
 ```sh
 echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/00-keys-only.conf && systemctl reload ssh
@@ -70,17 +77,10 @@ SOURCES
 apt update && apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 ```
 
-The repository is private, so give the server a read-only deploy key:
+Then:
 
 ```sh
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ''
-cat ~/.ssh/id_ed25519.pub
-```
-
-Add that line at GitHub → the repository → Settings → Deploy keys (no write access), then:
-
-```sh
-git clone git@github.com:elshanx/gamelog.git /opt/gamelog
+git clone https://github.com/elshanx/gamelog.git /opt/gamelog
 ```
 
 ## 9. Secrets
@@ -98,7 +98,7 @@ Use the random string as `POSTGRES_PASSWORD`. Fill in `DOMAIN` and the values fr
 ## 10. First deploy
 
 ```sh
-sh deploy.sh
+sh deploy.sh pull
 ```
 
 The database starts empty and the API creates the tables. Do not run `scripts/seed` here. Then check:
