@@ -24,7 +24,7 @@ Run one copy of `api` and `web`. Do not scale them.
 2. In Supabase, open Connect and copy the **Session pooler** connection string. Put the database password in it and add `?sslmode=require`.
 3. In Render, choose New → Blueprint, pick this repository and fill in the values it asks for. If Render gives the service another address, change `SITE_URL` and `ALLOWED_ORIGIN` to it.
 
-Render deploys each push to `main` after CI passes. Compared with the server setup: the service sleeps after 15 minutes without traffic, there are no backups, and password reset is off because free services cannot send mail on the usual ports. After the first deploy, check that the rate limits count each visitor separately and not Render's proxy (`TRUSTED_PROXIES`).
+Render deploys each push to `main` after CI passes. Compared with the server setup: the service sleeps after 15 minutes without traffic, there are no backups, and password reset is off because free services cannot send mail on the usual ports. Render sits behind Cloudflare, so the rate limits read the visitor's address from `CF-Connecting-IP` (`CLIENT_IP_HEADER`). After changing hosting, check that an 11th quick POST to `/login` gets 429.
 
 ## Environment
 
