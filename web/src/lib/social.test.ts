@@ -27,8 +27,8 @@ beforeEach(() => mockApi.mockReset());
 
 describe("page queries", () => {
   it("builds the feed URL with and without a cursor", async () => {
-    await getFeed();
-    await getFeed("c 1");
+    await getFeed("friends");
+    await getFeed("friends", "c 1");
 
     expect(mockApi).toHaveBeenNthCalledWith(1, "/v1/feed");
     expect(mockApi).toHaveBeenNthCalledWith(2, "/v1/feed?cursor=c+1");

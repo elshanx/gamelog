@@ -540,7 +540,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Logs of followed users, newest first. */
+        /** @description Logs of followed users, or of everyone with scope=everyone, newest first. */
         get: operations["getFeed"];
         put?: never;
         post?: never;
@@ -1986,6 +1986,8 @@ export interface operations {
             query?: {
                 /** @description The nextCursor of the previous page. */
                 cursor?: components["parameters"]["Cursor"];
+                /** @description Without it the feed holds only followed users. */
+                scope?: "everyone";
             };
             header?: never;
             path?: never;

@@ -1,6 +1,6 @@
 const GAME_PATH = /^\/games\/(?!\.{1,2}$)(?:[A-Za-z0-9_.!~*'()-]|%[0-9A-Fa-f]{2})+$/;
 
-const BROWSE_PATH = /^(?:\/|\/activity|\/games(?:\?(?:list=(?:new|announced|all)|q=[A-Za-z0-9*._+%-]+))?)$/;
+const BROWSE_PATH = /^(?:\/|\/activity(?:\?tab=friends)?|\/games(?:\?(?:list=(?:new|announced|all)|q=[A-Za-z0-9*._+%-]+))?)$/;
 
 const PROFILE_PATH = /^\/u\/[a-z0-9_]{3,30}(?:\?[A-Za-z0-9=&._%+-]*)?$/;
 

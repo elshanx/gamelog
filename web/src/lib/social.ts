@@ -38,7 +38,7 @@ const userPath = (username: string) => `/v1/users/${encodeURIComponent(username)
 
 const toggleMethod = (on: boolean) => (on ? "PUT" : "DELETE");
 
-async function getLogPage(path: string, params: { status?: LogStatus; cursor?: string; following?: string }): Promise<LogPage> {
+async function getLogPage(path: string, params: { status?: LogStatus; cursor?: string; following?: string; scope?: string }): Promise<LogPage> {
   try {
     return await api(withQuery(path, params));
   } catch (error) {
@@ -57,13 +57,15 @@ async function ignoreMissing(request: Promise<void>): Promise<void> {
   }
 }
 
-export function getFeed(cursor?: string): Promise<LogPage> {
-  return getLogPage("/v1/feed", { cursor });
+export type FeedScope = "everyone" | "friends";
+
+export function getFeed(scope: FeedScope, cursor?: string): Promise<LogPage> {
+  return getLogPage("/v1/feed", { scope: scope === "everyone" ? scope : undefined, cursor });
 }
 
-export async function loadFeed(cursor?: string): Promise<LogPage | null> {
+export async function loadFeed(scope: FeedScope, cursor?: string): Promise<LogPage | null> {
   try {
-    return await getFeed(cursor);
+    return await getFeed(scope, cursor);
   } catch (error) {
     unstable_rethrow(error);
     return null;

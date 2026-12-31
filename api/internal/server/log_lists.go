@@ -86,5 +86,9 @@ func (s *Server) handleFeed(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	s.writeLogPage(w, r, db.ListLogsParams{FollowedBy: pgInt8(viewer.ID)})
+	params := db.ListLogsParams{FollowedBy: pgInt8(viewer.ID)}
+	if r.URL.Query().Get("scope") == "everyone" {
+		params = db.ListLogsParams{}
+	}
+	s.writeLogPage(w, r, params)
 }

@@ -121,6 +121,21 @@ func (e ReportReason) Valid() bool {
 	}
 }
 
+// Defines values for GetFeedParamsScope.
+const (
+	Everyone GetFeedParamsScope = "everyone"
+)
+
+// Valid indicates whether the value is a known member of the GetFeedParamsScope enum.
+func (e GetFeedParamsScope) Valid() bool {
+	switch e {
+	case Everyone:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetGameListParamsList.
 const (
 	All      GetGameListParamsList = "all"
@@ -512,7 +527,13 @@ type RateLimited = ErrorBody
 type GetFeedParams struct {
 	// Cursor The nextCursor of the previous page.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Scope Without it the feed holds only followed users.
+	Scope *GetFeedParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
 }
+
+// GetFeedParamsScope defines parameters for GetFeed.
+type GetFeedParamsScope string
 
 // GetGameListParams defines parameters for GetGameList.
 type GetGameListParams struct {

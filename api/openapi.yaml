@@ -688,10 +688,14 @@ paths:
   /v1/feed:
     get:
       operationId: getFeed
-      description: Logs of followed users, newest first.
+      description: Logs of followed users, or of everyone with scope=everyone, newest first.
       security: [{cookieAuth: []}]
       parameters:
         - $ref: "#/components/parameters/Cursor"
+        - name: scope
+          in: query
+          description: Without it the feed holds only followed users.
+          schema: {type: string, enum: [everyone]}
       responses:
         "200": {$ref: "#/components/responses/LogPage"}
         "400": {$ref: "#/components/responses/Error", description: invalid_cursor}

@@ -9,7 +9,9 @@ import { ReviewText } from "@/components/review-text";
 import { gameHref, profilePath } from "@/lib/params";
 import type { Log } from "@/lib/social";
 
-export function FeedEntry({ log, eager }: { log: Log; eager: boolean }) {
+type FeedEntryProps = { log: Log; viewer: string; returnTo: string; eager: boolean };
+
+export function FeedEntry({ log, viewer, returnTo, eager }: FeedEntryProps) {
   const { status, rating, review, reviewHidden, user, game } = log;
   const href = gameHref(game.slug);
   return (
@@ -32,8 +34,8 @@ export function FeedEntry({ log, eager }: { log: Log; eager: boolean }) {
           {rating !== null && <Hearts rating={rating} size="s" />}
         </h3>
         <ReviewText text={review} hidden={reviewHidden} clamp="line-clamp-3" className="max-w-[62ch] py-1 text-[0.9375rem]" />
-        <LogActions log={log} canLike returnTo="/activity" className="mt-auto pt-1">
-          <QuickLog slug={game.slug} name={game.name} returnTo="/activity" variant="text" />
+        <LogActions log={log} canLike={user.username !== viewer} returnTo={returnTo} className="mt-auto pt-1">
+          <QuickLog slug={game.slug} name={game.name} returnTo={returnTo} variant="text" />
         </LogActions>
       </div>
     </article>
