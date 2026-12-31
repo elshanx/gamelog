@@ -816,9 +816,10 @@ components:
       allOf:
         - $ref: "#/components/schemas/PublicUser"
         - type: object
-          required: [email]
+          required: [email, isAdmin]
           properties:
             email: {type: string, description: Email address., maxLength: 254}
+            isAdmin: {type: boolean, description: May resolve reports.}
 
     GameSummary:
       type: object

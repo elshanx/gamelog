@@ -33,6 +33,15 @@
 			events 30
 			window 1m
 		}
+		zone suggestions {
+			match {
+				path /search-suggestions
+			}
+			key {client_ip}
+			ipv6_prefix 64
+			events 90
+			window 1m
+		}
 		zone sign_in {
 			match {
 				method POST

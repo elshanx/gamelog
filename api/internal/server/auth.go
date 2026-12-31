@@ -16,6 +16,7 @@ func newSelfResponse(user db.User) apitypes.User {
 		ID:          user.ID,
 		Username:    user.Username,
 		Email:       user.Email,
+		IsAdmin:     user.IsAdmin,
 		DisplayName: user.DisplayName,
 		Bio:         user.Bio,
 		AvatarURL:   user.AvatarUrl,

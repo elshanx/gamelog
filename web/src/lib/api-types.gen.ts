@@ -612,6 +612,8 @@ export interface components {
         User: components["schemas"]["PublicUser"] & {
             /** @description Email address. */
             email: string;
+            /** @description May resolve reports. */
+            isAdmin: boolean;
         };
         GameSummary: {
             /** Format: int64 */

@@ -98,6 +98,7 @@ Per IP address (IPv6 per /64), in `Caddyfile`:
 | POSTs to `/login`, `/signup`, `/forgot-password`, `/reset-password` | 10 |
 | All POSTs (every save, like, follow and sign-in) | 60 |
 | Game searches (`/games?q=`) | 30 |
+| Search suggestions (`/search-suggestions`) | 90 |
 | Everything except `/_next/static` | 600 |
 
 A form action can be sent to any page address, so the 60 limit is the one that holds against a script. Many mobile users can share one address: raise the numbers if real users hit them, then release as usual.

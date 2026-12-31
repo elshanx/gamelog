@@ -503,8 +503,11 @@ type User struct {
 	DisplayName string    `json:"displayName"`
 
 	// Email Email address.
-	Email    string `json:"email"`
-	ID       int64  `json:"id"`
+	Email string `json:"email"`
+	ID    int64  `json:"id"`
+
+	// IsAdmin May resolve reports.
+	IsAdmin  bool   `json:"isAdmin"`
 	Username string `json:"username"`
 }
 

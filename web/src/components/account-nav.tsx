@@ -14,5 +14,5 @@ export async function AccountNav() {
       </Link>
     );
   }
-  return <AccountMenu username={user.username} avatar={<Avatar name={user.displayName} src={user.avatarUrl} size="s" />} />;
+  return <AccountMenu username={user.username} isAdmin={user.isAdmin} avatar={<Avatar name={user.displayName} src={user.avatarUrl} size="s" />} />;
 }

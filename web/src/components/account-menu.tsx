@@ -9,7 +9,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLinkIt
 import { profilePath } from "@/lib/params";
 import { useOverlay } from "@/lib/use-overlay";
 
-export function AccountMenu({ username, avatar }: { username: string; avatar: ReactNode }) {
+type AccountMenuProps = { username: string; avatar: ReactNode; isAdmin: boolean };
+
+export function AccountMenu({ username, avatar, isAdmin }: AccountMenuProps) {
   const { open, setOpen } = useOverlay();
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -20,6 +22,7 @@ export function AccountMenu({ username, avatar }: { username: string; avatar: Re
       <DropdownMenuContent>
         <DropdownMenuLinkItem render={<Link href={profilePath(username)} />}>Profile</DropdownMenuLinkItem>
         <DropdownMenuLinkItem render={<Link href="/settings" />}>Settings</DropdownMenuLinkItem>
+        {isAdmin && <DropdownMenuLinkItem render={<Link href="/admin/reports" />}>Reports</DropdownMenuLinkItem>}
         <form action={logoutAction}>
           <DropdownMenuItem nativeButton closeOnClick={false} render={<SubmitButton variant="ghost" pendingLabel="Logging out" />}>
             Log out
