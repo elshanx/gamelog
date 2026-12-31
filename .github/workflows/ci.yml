@@ -112,8 +112,23 @@ jobs:
           for i in $(seq 31); do code=$(curl -sk -o /dev/null -w '%{http_code}' "https://localhost/games?q=zelda"); done
           test "$code" = 429
       - run: '! docker compose logs caddy | grep -E "remote_ip|client_ip"'
+      - run: docker build -t gamelog-all-in-one --build-arg SITE_URL=http://localhost:10000 --build-arg LEGAL_NAME=CI --build-arg CONTACT_EMAIL=ci@example.test --build-arg LEGAL_JURISDICTION=CI ..
+      - run: |
+          docker run -d --name all-in-one --network gamelog-prod_default --memory 512m -p 10000:10000 \
+            -e PORT=10000 -e ALLOWED_ORIGIN=http://localhost:10000 -e SITE_URL=http://localhost:10000 \
+            -e DATABASE_URL="postgres://gamelog:ci@postgres:5432/gamelog?sslmode=disable" \
+            -e TWITCH_CLIENT_ID -e TWITCH_CLIENT_SECRET -e LEGAL_NAME -e CONTACT_EMAIL -e LEGAL_JURISDICTION \
+            gamelog-all-in-one
+          curl -fsS --retry 30 --retry-all-errors http://localhost:10000/healthz
+          curl -fsS --retry 10 --retry-all-errors -o /dev/null http://localhost:10000/
+          docker logs all-in-one 2>&1 | grep -m1 "token request: unexpected status"
+          docker stats --no-stream all-in-one
+          for i in $(seq 11); do code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:10000/login); done
+          test "$code" = 429
+          docker stop all-in-one
+          test "$(docker inspect -f '{{.State.ExitCode}}' all-in-one)" = 0
       - if: failure()
-        run: docker compose logs
+        run: docker compose logs; docker logs all-in-one
 
   images:
     needs: [api, web, stack]

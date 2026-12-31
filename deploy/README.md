@@ -14,9 +14,17 @@ One server with Docker Compose (`compose.yml`):
 | `postgres` | PostgreSQL 17 in the `postgres_data` volume. |
 | `backup` | `pg_dump` once a day into `backups/`, keeps 14 days. |
 
-The alternative is Vercel for the web app, a container host for the API and a managed PostgreSQL. It was not chosen: the API would have to be public, per-IP limits would depend on each provider, and the app keeps its throttles and caches in memory, so it needs a long-running single instance anyway.
-
 Run one copy of `api` and `web`. Do not scale them.
+
+## Free hosting: Render and Supabase
+
+`render.yaml` runs the whole site as one free Render service (the `all-in-one` stage of the root `Dockerfile`: Caddy, web and API in one container, API not public). The database is a free Supabase project.
+
+1. In Supabase, turn off the Data API (Project Settings → Data API). The app connects to Postgres directly, and the API would otherwise expose tables.
+2. In Supabase, open Connect and copy the **Session pooler** connection string. Put the database password in it and add `?sslmode=require`.
+3. In Render, choose New → Blueprint, pick this repository and fill in the values it asks for. If Render gives the service another address, change `SITE_URL` and `ALLOWED_ORIGIN` to it.
+
+Render deploys each push to `main` after CI passes. Compared with the server setup: the service sleeps after 15 minutes without traffic, there are no backups, and password reset is off because free services cannot send mail on the usual ports. After the first deploy, check that the rate limits count each visitor separately and not Render's proxy (`TRUSTED_PROXIES`).
 
 ## Environment
 

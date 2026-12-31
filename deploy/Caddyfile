@@ -1,4 +1,8 @@
 {
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+		trusted_proxies_strict
+	}
 	log {
 		format filter {
 			wrap json
@@ -12,7 +16,7 @@
 	}
 }
 
-{$DOMAIN} {
+{$SITE_ADDRESS} {
 	request_body {
 		max_size 6MB
 	}
@@ -23,7 +27,7 @@
 				path /games
 				query q=*
 			}
-			key {remote_host}
+			key {client_ip}
 			ipv6_prefix 64
 			events 30
 			window 1m
@@ -33,7 +37,7 @@
 				method POST
 				path /login /signup /forgot-password /reset-password
 			}
-			key {remote_host}
+			key {client_ip}
 			ipv6_prefix 64
 			events 10
 			window 1m
@@ -42,7 +46,7 @@
 			match {
 				method POST
 			}
-			key {remote_host}
+			key {client_ip}
 			ipv6_prefix 64
 			events 60
 			window 1m
@@ -51,7 +55,7 @@
 			match {
 				not path /_next/static/*
 			}
-			key {remote_host}
+			key {client_ip}
 			ipv6_prefix 64
 			events 600
 			window 1m
@@ -63,10 +67,10 @@
 	}
 
 	handle /healthz {
-		reverse_proxy api:8080
+		reverse_proxy {$API_UPSTREAM:api:8080}
 	}
 
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy {$WEB_UPSTREAM:web:3000}
 	}
 }
